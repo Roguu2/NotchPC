@@ -32,10 +32,9 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
     private const double DefaultTop = 110;
     private const double DefaultRightMargin = 28;
     private const double StackGap = 12;
-    private const double MinWidth = 170;
-    private const double MaxWidth = 560;
-    private const double MinScale = 0.75;
-    private const double MaxScale = 2.5;
+    private const double MinWidth = 200;
+    private const double MaxWidth = 640;
+    private const double MaxHeight = 640;
     private const double GridGap = 12; // minimum space between widgets in grid mode
 
     private readonly SettingsService _settings;
@@ -45,7 +44,9 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
     private readonly Dictionary<string, DesktopWidgetWindow> _windows = [];
     private readonly DispatcherTimer _recheck;
     private readonly DispatcherTimer _desktopFollowUp;
+    private static readonly int[] FollowUpDelaysMs = [350, 900, 1600, 2500];
     private GridOverlayWindow? _overlay;
+    private int _followUpStep;
     private bool _sessionLocked;
 
     public WidgetManager(SettingsService settings, HttpClient http, SensorsClient sensors)
@@ -64,18 +65,18 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
         _pinner.WindowsRearranged += (_, _) => ScheduleRecheck();
 
         // Show-desktop raises the desktop window after its animation: push the widgets above it again
-        // a little later (two one-shot attempts; nothing runs otherwise).
+        // a few times over the next seconds (its timing varies; nothing runs otherwise).
         _desktopFollowUp = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(350) };
         _desktopFollowUp.Tick += (_, _) =>
         {
             _pinner.PushAllAboveDesktop();
-            if (_desktopFollowUp!.Interval.TotalMilliseconds < 500)
+            if (++_followUpStep < FollowUpDelaysMs.Length)
             {
-                _desktopFollowUp.Interval = TimeSpan.FromMilliseconds(900);
+                _desktopFollowUp!.Interval = TimeSpan.FromMilliseconds(FollowUpDelaysMs[_followUpStep] - FollowUpDelaysMs[_followUpStep - 1]);
             }
             else
             {
-                _desktopFollowUp.Stop();
+                _desktopFollowUp!.Stop();
             }
 
             ScheduleRecheck();
@@ -83,7 +84,8 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
         _pinner.DesktopActivated += (_, _) =>
         {
             _desktopFollowUp.Stop();
-            _desktopFollowUp.Interval = TimeSpan.FromMilliseconds(350);
+            _followUpStep = 0;
+            _desktopFollowUp.Interval = TimeSpan.FromMilliseconds(FollowUpDelaysMs[0]);
             _desktopFollowUp.Start();
         };
 
@@ -154,12 +156,12 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
         if (IsGrid)
         {
             w = WidgetGrid.SnapLength(w, Grid.Cell, MinWidth);
-            h = WidgetGrid.SnapLength(h, Grid.Cell, window.NaturalHeight * MinScale);
+            h = WidgetGrid.SnapLength(h, Grid.Cell, window.NaturalHeight);
         }
 
         // Never grow past the work area (top-left stays put while resizing).
         w = Math.Min(w, Math.Max(MinWidth, work.Right - (IsGrid ? Grid.Margin : 0) - x));
-        h = Math.Min(h, Math.Max(window.NaturalHeight * MinScale, work.Bottom - (IsGrid ? Grid.Margin : 0) - y));
+        h = Math.Min(h, Math.Max(window.NaturalHeight, work.Bottom - (IsGrid ? Grid.Margin : 0) - y));
         return ToPlacement(monitor, new RectD(x, y, w, h));
     }
 
@@ -236,7 +238,8 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
 
     private static (double W, double H) ClampSize(DesktopWidgetWindow window, double w, double h)
     {
-        h = Math.Clamp(h, window.NaturalHeight * MinScale, window.NaturalHeight * MaxScale);
+        // Never smaller than the compact layout; bigger cards show more data.
+        h = Math.Clamp(h, window.NaturalHeight, Math.Max(window.NaturalHeight, MaxHeight));
         return (Math.Clamp(w, MinWidth, MaxWidth), h);
     }
 
@@ -374,7 +377,7 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
                 rect = rect with
                 {
                     Width = WidgetGrid.SnapLength(rect.Width, Grid.Cell, MinWidth),
-                    Height = WidgetGrid.SnapLength(rect.Height, Grid.Cell, window.NaturalHeight * MinScale),
+                    Height = WidgetGrid.SnapLength(rect.Height, Grid.Cell, window.NaturalHeight),
                 };
                 var others = placed.TryGetValue(monitor.DeviceName, out var list) ? list : (placed[monitor.DeviceName] = []);
                 rect = WidgetGrid.FindFreeSpot(rect, others, Grid, work, GridGap);

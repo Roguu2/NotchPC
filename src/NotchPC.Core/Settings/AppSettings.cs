@@ -94,6 +94,16 @@ public sealed class WidgetSettings
 
     public double? WeatherLongitude { get; set; }
 
+    /// <summary>What a large weather widget shows below the current conditions: "hourly" or "daily".</summary>
+    public string WeatherForecast { get; set; } = "hourly";
+
+    /// <summary>Day (yyyy-MM-dd) the focus counters below belong to; they reset on a new day.</summary>
+    public string? FocusStatsDay { get; set; }
+
+    public int FocusSessionsToday { get; set; }
+
+    public int FocusMinutesToday { get; set; }
+
     /// <summary>iCal link encrypted with DPAPI for the current Windows user (base64); never stored in plain text.</summary>
     public string? CalendarUrlProtected { get; set; }
 

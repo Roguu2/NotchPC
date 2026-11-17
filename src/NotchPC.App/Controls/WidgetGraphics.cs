@@ -120,6 +120,94 @@ public sealed class MiniBar : FrameworkElement
     }
 }
 
+/// <summary>Line chart of the last minute (0..100 %, newest on the right) for the stats widget.</summary>
+public sealed class SparkChart : FrameworkElement
+{
+    public static readonly DependencyProperty SeriesProperty = DependencyProperty.Register(
+        nameof(Series), typeof(System.Collections.IEnumerable), typeof(SparkChart),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Changed on every new sample (the series lists are updated in place).</summary>
+    public static readonly DependencyProperty VersionProperty = DependencyProperty.Register(
+        nameof(Version), typeof(int), typeof(SparkChart),
+        new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    private const int Points = 60;
+    private static readonly Pen GridPen = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0x1C, 255, 255, 255)), 1) { DashStyle = DashStyles.Dot });
+
+    /// <summary>Items with a Brush and a list of values (see the stats view model).</summary>
+    public System.Collections.IEnumerable? Series
+    {
+        get => (System.Collections.IEnumerable?)GetValue(SeriesProperty);
+        set => SetValue(SeriesProperty, value);
+    }
+
+    public int Version
+    {
+        get => (int)GetValue(VersionProperty);
+        set => SetValue(VersionProperty, value);
+    }
+
+    protected override void OnRender(DrawingContext drawingContext)
+    {
+        var w = ActualWidth;
+        var h = ActualHeight;
+        if (w <= 2 || h <= 2)
+        {
+            return;
+        }
+
+        drawingContext.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
+        foreach (var level in new[] { 0.25, 0.5, 0.75 })
+        {
+            var y = Math.Round(h * (1 - level)) + 0.5;
+            drawingContext.DrawLine(GridPen, new Point(0, y), new Point(w, y));
+        }
+
+        if (Series is null)
+        {
+            return;
+        }
+
+        var step = w / (Points - 1);
+        foreach (var item in Series)
+        {
+            var brush = (Brush?)item.GetType().GetProperty("Brush")?.GetValue(item);
+            if (item.GetType().GetProperty("Values")?.GetValue(item) is not IReadOnlyList<double> values || values.Count < 2 || brush is null)
+            {
+                continue;
+            }
+
+            var geometry = new StreamGeometry();
+            using (var ctx = geometry.Open())
+            {
+                var start = Points - values.Count;
+                for (var i = 0; i < values.Count; i++)
+                {
+                    var p = new Point((start + i) * step, h - (Math.Clamp(values[i], 0, 100) / 100 * (h - 2)) - 1);
+                    if (i == 0)
+                    {
+                        ctx.BeginFigure(p, isFilled: false, isClosed: false);
+                    }
+                    else
+                    {
+                        ctx.LineTo(p, isStroked: true, isSmoothJoin: true);
+                    }
+                }
+            }
+
+            geometry.Freeze();
+            drawingContext.DrawGeometry(null, new Pen(brush, 1.6) { LineJoin = PenLineJoin.Round }, geometry);
+        }
+    }
+
+    private static Pen Frozen(Pen p)
+    {
+        p.Freeze();
+        return p;
+    }
+}
+
 /// <summary>White line weather icons (24×24 design grid), drawn so they match the notch icon style.</summary>
 public sealed class WeatherIcon : FrameworkElement
 {

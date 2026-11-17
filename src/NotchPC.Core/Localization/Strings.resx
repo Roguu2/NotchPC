@@ -114,6 +114,16 @@
   <data name="Widget.Chip.Stats" xml:space="preserve"><value>Stats</value></data>
   <data name="Widget.Chip.Lock" xml:space="preserve"><value>Lock</value></data>
   <data name="Widget.Chip.Grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Widget.Forecast.Hours" xml:space="preserve"><value>Hours</value></data>
+  <data name="Widget.Forecast.Days" xml:space="preserve"><value>Days</value></data>
+  <data name="Widget.Calendar.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Widget.Calendar.NoEventsDay" xml:space="preserve"><value>No events this day</value></data>
+  <data name="Widget.Calendar.PrevMonth" xml:space="preserve"><value>Previous month</value></data>
+  <data name="Widget.Calendar.NextMonth" xml:space="preserve"><value>Next month</value></data>
+  <data name="Widget.Timer.Today" xml:space="preserve"><value>Today: {0} × focus · {1}</value></data>
+  <data name="Widget.Timer.NextBreak" xml:space="preserve"><value>Then a {0} min break</value></data>
+  <data name="Widget.Timer.NextFocus" xml:space="preserve"><value>Then {0} min of focus</value></data>
+  <data name="Widget.Stats.LastMinute" xml:space="preserve"><value>last minute</value></data>
   <data name="Settings.ScrollTitles" xml:space="preserve"><value>Scroll long titles in the pill</value></data>
   <data name="Settings.ScrollTitles.Hint" xml:space="preserve"><value>A title that does not fit scrolls slowly three times after each track change, then stops.</value></data>
   <data name="Widget.DragHint.Full" xml:space="preserve"><value>Drag to move · drag the corner to resize</value></data>

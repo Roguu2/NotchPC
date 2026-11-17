@@ -32,7 +32,7 @@ internal readonly record struct WidgetPlacement(ScreenRect Rect, double WidthDip
 /// <summary>
 /// Transparent, borderless window hosting one widget card on the desktop (below all normal windows, see
 /// <see cref="DesktopPinner"/>). Drag the card to move it, drag the corner grip to resize it. A taller card
-/// scales its content up (uniformly, fitting width and height); spare room in one direction is shared evenly.
+/// does not scale its content: each widget fills the extra room with more data.
 /// </summary>
 internal sealed class DesktopWidgetWindow : Window
 {
@@ -44,7 +44,6 @@ internal sealed class DesktopWidgetWindow : Window
     private readonly IWidgetLayoutHost _host;
     private readonly Border _card;
     private readonly Grid _scaler;
-    private readonly ScaleTransform _scale = new(1, 1);
     private readonly Border _grip;
     private IntPtr _hwnd;
     private WidgetPlacement? _pending;
@@ -78,9 +77,8 @@ internal sealed class DesktopWidgetWindow : Window
         content.DataContext = viewModel;
         _scaler = new Grid
         {
-            LayoutTransform = _scale,
             Margin = new Thickness(0),
-            Children = { new Border { Padding = new Thickness(CardPadding, 12, CardPadding, 12), Child = content, VerticalAlignment = VerticalAlignment.Center } },
+            Children = { new Border { Padding = new Thickness(CardPadding, 12, CardPadding, 12), Child = content } },
         };
         NaturalHeight = MeasureNaturalHeight(content);
 
@@ -262,17 +260,16 @@ internal sealed class DesktopWidgetWindow : Window
         return Math.Ceiling(content.DesiredSize.Height + 24 + 2);
     }
 
-    /// <summary>Sizes the card and scales the content so it fills the card's height.</summary>
+    /// <summary>
+    /// Sizes the card. The content is not scaled: it gets the whole area and shows more data when there is room
+    /// (forecast, agenda, charts …), see the individual widgets.
+    /// </summary>
     private void ApplySize(double widthDip, double heightDip)
     {
         WidthDip = widthDip;
         HeightDip = heightDip;
-        // Uniform scale that fits both dimensions; the spare room in the other one centres the content.
-        var s = Math.Max(0.5, Math.Min(heightDip / NaturalHeight, widthDip / NaturalWidth));
-        _scale.ScaleX = s;
-        _scale.ScaleY = s;
-        _scaler.Width = widthDip / s;
-        _scaler.Height = heightDip / s;
+        _scaler.Width = widthDip;
+        _scaler.Height = heightDip;
         _card.Width = widthDip;
         _card.Height = heightDip;
         Width = widthDip;

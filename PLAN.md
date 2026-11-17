@@ -250,6 +250,8 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
   - dwa tryby układu widgetów: **siatka** (domyślnie: przyciąganie do kratek co 16 px, margines 24 px, odstęp ≥ 12 px, bez nachodzenia; upuszczony na inny widget przesuwa się na najbliższe wolne miejsce; podczas przesuwania kropki siatki) i **swobodny**;
   - zmiana rozmiaru za prawy dolny róg; zawartość skaluje się równomiernie (mniejsza z proporcji szerokości i wysokości), a nadmiar miejsca jest wyśrodkowany;
   - przeciąganie i zmiana rozmiaru są własne (z przechwyceniem myszy), żeby siatka działała na żywo; ruch zaczyna się po 4 px, więc kliknięcia i dwuklik w tarczę timera działają dalej;
+  - **widgety responsywne zamiast skalowania:** tekst ma stały rozmiar, a większy widget pokazuje więcej danych. Pogoda: siatka prognozy godzinowej albo dziennej (przełącznik w widgecie, tyle kafelków, ile się zmieści). Kalendarz: od wysokości 140 lista wydarzeń na 60 dni (przewijana kółkiem), od 330×250 siatka miesiąca z wyborem dnia. Timer: tarcza rośnie, od wysokości 140 podsumowanie dnia (sesje i minuty, zerowane o północy). Statystyki: nazwy podzespołów i wykres ostatniej minuty;
+  - po Win+D widgety podnoszą się po 0,35 / 0,9 / 1,6 / 2,5 s, bo moment wyniesienia pulpitu bywa różny;
   - w pigułce tytuł i wykonawca; za długi tekst po zmianie utworu przewija się 3 razy (30 px/s, pauzy na końcach, zanikające brzegi) i staje. Pigułka z equalizerem i przewijaniem: ~2,6% jednego rdzenia.
 
 ### Etap 4: schowek, półka na pliki, zrzuty

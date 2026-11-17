@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Media;
 using System.Net.Http;
@@ -38,16 +39,27 @@ internal abstract class WidgetViewModel : ObservableObject, IDisposable
 
     public virtual void Dispose() => Loc.CultureChanged -= OnCultureChanged;
 
+    protected static string Duration(int minutes) =>
+        minutes >= 60 ? $"{minutes / 60} h {minutes % 60:00} min" : $"{minutes} min";
+
     protected abstract void OnScreenChanged(bool onScreen);
 
     protected virtual void OnCulture()
     {
     }
 
+    protected void RaiseMany(params string[] names)
+    {
+        foreach (var n in names)
+        {
+            Raise(n);
+        }
+    }
+
     private void OnCultureChanged(object? sender, EventArgs e) => OnCulture();
 }
 
-/// <summary>Focus timer widget (25 + 5 by default).</summary>
+/// <summary>Focus timer widget (25 + 5 by default) with a daily summary when the card is tall enough.</summary>
 internal sealed class FocusTimerViewModel : WidgetViewModel
 {
     private readonly SettingsService _settings;
@@ -87,6 +99,21 @@ internal sealed class FocusTimerViewModel : WidgetViewModel
     public bool IsRunning => _timer.State == FocusState.Running;
 
     public string PlayGlyph => IsRunning ? "" : "";
+
+    /// <summary>"Today: 3 × focus · 1 h 15 min".</summary>
+    public string TodayText
+    {
+        get
+        {
+            var (sessions, minutes) = TodayCounters();
+            return Loc.Format("Widget.Timer.Today", sessions, Duration(minutes));
+        }
+    }
+
+    /// <summary>What comes after the current phase.</summary>
+    public string NextText => _timer.Phase == FocusPhase.Focus
+        ? Loc.Format("Widget.Timer.NextBreak", (int)_timer.BreakLength.TotalMinutes)
+        : Loc.Format("Widget.Timer.NextFocus", (int)_timer.FocusLength.TotalMinutes);
 
     public void Toggle()
     {
@@ -137,6 +164,14 @@ internal sealed class FocusTimerViewModel : WidgetViewModel
 
     protected override void OnCulture() => Refresh();
 
+    private static string TodayKey() => DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private (int Sessions, int Minutes) TodayCounters()
+    {
+        var w = _settings.Current.Widgets;
+        return w.FocusStatsDay == TodayKey() ? (w.FocusSessionsToday, w.FocusMinutesToday) : (0, 0);
+    }
+
     private FocusTimer NewTimer() => new(
         TimeSpan.FromMinutes(_settings.Current.Widgets.FocusMinutes),
         TimeSpan.FromMinutes(_settings.Current.Widgets.BreakMinutes));
@@ -156,9 +191,21 @@ internal sealed class FocusTimerViewModel : WidgetViewModel
     private void OnPhaseEnd()
     {
         _phaseEnd.Stop();
-        if (_timer.CompleteIfDue(DateTimeOffset.Now) is not null)
+        var focusMinutes = (int)_timer.FocusLength.TotalMinutes;
+        if (_timer.CompleteIfDue(DateTimeOffset.Now) is { } finished)
         {
             SystemSounds.Exclamation.Play();
+            if (finished == FocusPhase.Focus)
+            {
+                var (sessions, minutes) = TodayCounters();
+                var today = TodayKey();
+                _settings.Update(s =>
+                {
+                    s.Widgets.FocusStatsDay = today;
+                    s.Widgets.FocusSessionsToday = sessions + 1;
+                    s.Widgets.FocusMinutesToday = minutes + focusMinutes;
+                });
+            }
         }
 
         ScheduleEnd();
@@ -198,12 +245,8 @@ internal sealed class FocusTimerViewModel : WidgetViewModel
         Progress = _timer.State == FocusState.Idle ? 0 : _timer.Progress(now);
         Title = Loc.Get(_timer.Phase == FocusPhase.Focus ? "Widget.Timer.Focus" : "Widget.Timer.Break");
         LengthsText = Loc.Format("Widget.Timer.Lengths", (int)_timer.FocusLength.TotalMinutes, (int)_timer.BreakLength.TotalMinutes);
-        Raise(nameof(TimeText));
-        Raise(nameof(Progress));
-        Raise(nameof(Title));
-        Raise(nameof(LengthsText));
-        Raise(nameof(IsRunning));
-        Raise(nameof(PlayGlyph));
+        RaiseMany(nameof(TimeText), nameof(Progress), nameof(Title), nameof(LengthsText), nameof(IsRunning),
+                  nameof(PlayGlyph), nameof(TodayText), nameof(NextText));
     }
 }
 
@@ -215,7 +258,10 @@ internal enum FeedState
     Error,
 }
 
-/// <summary>Weather widget: refreshed every 30 minutes (network only, no UI timer).</summary>
+/// <summary>One tile of the weather forecast grid (an hour or a day).</summary>
+internal sealed record ForecastItem(string Label, WeatherKind Kind, bool IsDay, string Temperature, string Secondary, string Precipitation);
+
+/// <summary>Weather widget: refreshed every 30 minutes (network only, no UI timer). Big cards show a forecast grid.</summary>
 internal sealed class WeatherViewModel : WidgetViewModel
 {
     private static readonly TimeSpan RefreshEvery = TimeSpan.FromMinutes(30);
@@ -226,6 +272,7 @@ internal sealed class WeatherViewModel : WidgetViewModel
     private readonly DispatcherTimer _refresh;
     private (double, double)? _loadedFor;
     private WeatherNow? _now;
+    private int _capacity;
 
     public WeatherViewModel(SettingsService settings, HttpClient http)
     {
@@ -250,7 +297,7 @@ internal sealed class WeatherViewModel : WidgetViewModel
         FeedState.NotSet => Loc.Get("Widget.Weather.NotSet"),
         FeedState.Loading when _now is null => Loc.Get("Widget.Weather.Loading"),
         FeedState.Error when _now is null => Loc.Get("Widget.Weather.Error"),
-        _ => $"{Description} · {PlaceShort}",
+        _ => $"{Describe(_now!.Kind, _now.IsDay)} · {PlaceShort}",
     };
 
     public string HighText => _now is { } n ? $"{Math.Round(n.MaxC):0}°" : "";
@@ -259,13 +306,29 @@ internal sealed class WeatherViewModel : WidgetViewModel
 
     public bool HasData => _now is not null;
 
+    /// <summary>"hourly" or "daily" (chosen with the toggle inside the widget).</summary>
+    public bool IsDaily => _settings.Current.Widgets.WeatherForecast == "daily";
+
+    public ObservableCollection<ForecastItem> Forecast { get; } = [];
+
+    public bool ShowForecast => _capacity > 0 && Forecast.Count > 0;
+
     private string PlaceShort => (_settings.Current.Widgets.WeatherPlace ?? "").Split(',')[0].Trim();
 
-    private string Description => _now is not { } n ? "" : Loc.Get(n.Kind switch
+    /// <summary>How many forecast tiles fit (set by the view when the card is resized).</summary>
+    public void SetCapacity(int tiles)
     {
-        WeatherKind.Clear => n.IsDay ? "Weather.Sunny" : "Weather.ClearNight",
-        _ => "Weather." + n.Kind,
-    });
+        if (tiles == _capacity)
+        {
+            return;
+        }
+
+        _capacity = tiles;
+        RebuildForecast();
+    }
+
+    public void SetDaily(bool daily) =>
+        _settings.Update(s => s.Widgets.WeatherForecast = daily ? "daily" : "hourly");
 
     /// <summary>Called after resume from sleep.</summary>
     public Task RefreshNowAsync() => LoadAsync();
@@ -286,7 +349,19 @@ internal sealed class WeatherViewModel : WidgetViewModel
         }
     }
 
-    protected override void OnCulture() => RaiseAll();
+    protected override void OnCulture()
+    {
+        RebuildForecast();
+        RaiseAll();
+    }
+
+    private static string Describe(WeatherKind kind, bool isDay) => Loc.Get(kind switch
+    {
+        WeatherKind.Clear => isDay ? "Weather.Sunny" : "Weather.ClearNight",
+        _ => "Weather." + kind,
+    });
+
+    private static string Precip(int chance) => chance >= 20 ? $"{chance}%" : "";
 
     private void OnSettingsChanged(object? sender, EventArgs e)
     {
@@ -297,6 +372,40 @@ internal sealed class WeatherViewModel : WidgetViewModel
             _now = null;
             _ = LoadAsync();
         }
+
+        RebuildForecast(); // the hourly/daily toggle may have changed
+        Raise(nameof(IsDaily));
+    }
+
+    private void RebuildForecast()
+    {
+        Forecast.Clear();
+        if (_now is { } n && _capacity > 0)
+        {
+            var culture = Loc.Culture;
+            var timePattern = culture.DateTimeFormat.ShortTimePattern.Contains('t', StringComparison.Ordinal) ? "h tt" : "HH:mm";
+            var items = IsDaily
+                ? n.Days.Select(d => new ForecastItem(
+                    culture.TextInfo.ToTitleCase(d.Date.ToString("ddd", culture).TrimEnd('.')),
+                    d.Kind,
+                    true,
+                    $"{Math.Round(d.MaxC):0}°",
+                    $"{Math.Round(d.MinC):0}°",
+                    Precip(d.PrecipitationChance)))
+                : n.Hours.Skip(1).Select(h => new ForecastItem(
+                    h.Time.ToString(timePattern, culture),
+                    h.Kind,
+                    h.IsDay,
+                    $"{Math.Round(h.TemperatureC):0}°",
+                    "",
+                    Precip(h.PrecipitationChance)));
+            foreach (var item in items.Take(_capacity))
+            {
+                Forecast.Add(item);
+            }
+        }
+
+        Raise(nameof(ShowForecast));
     }
 
     private async Task LoadAsync()
@@ -307,6 +416,7 @@ internal sealed class WeatherViewModel : WidgetViewModel
         {
             _loadedFor = null;
             State = FeedState.NotSet;
+            RebuildForecast();
             RaiseAll();
             return;
         }
@@ -334,40 +444,60 @@ internal sealed class WeatherViewModel : WidgetViewModel
         }
 
         _refresh.Start();
+        RebuildForecast();
         RaiseAll();
     }
 
-    private void RaiseAll()
-    {
-        Raise(nameof(State));
-        Raise(nameof(TemperatureText));
-        Raise(nameof(Kind));
-        Raise(nameof(IsDay));
-        Raise(nameof(Summary));
-        Raise(nameof(HighText));
-        Raise(nameof(LowText));
-        Raise(nameof(HasData));
-    }
+    private void RaiseAll() => RaiseMany(nameof(State), nameof(TemperatureText), nameof(Kind), nameof(IsDay), nameof(Summary),
+                                         nameof(HighText), nameof(LowText), nameof(HasData), nameof(IsDaily), nameof(ShowForecast));
 }
 
-/// <summary>Calendar widget: today's date, ISO week and the next event from the user's iCal link.</summary>
+internal enum CalendarLayout
+{
+    Compact,
+    Agenda,
+    Month,
+}
+
+/// <summary>A row of the agenda list: a day header or an event.</summary>
+internal abstract record AgendaRow;
+
+internal sealed record AgendaHeaderRow(string Text) : AgendaRow;
+
+internal sealed record AgendaEventRow(string Time, string Title, bool IsNow) : AgendaRow;
+
+/// <summary>A day cell of the month grid.</summary>
+internal sealed record MonthDay(DateOnly Date, string Number, bool InMonth, bool IsToday, bool IsSelected, bool HasEvents);
+
+/// <summary>
+/// Calendar widget: date, ISO week and the next event from the user's iCal link. Taller cards show an agenda
+/// (scrollable), big cards a month grid where any day can be picked.
+/// </summary>
 internal sealed class CalendarViewModel : WidgetViewModel
 {
     private static readonly TimeSpan RefreshEvery = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(5);
+    private const int AgendaDays = 60;
 
     private readonly SettingsService _settings;
     private readonly HttpClient _http;
     private readonly DispatcherTimer _refresh;
     private readonly DispatcherTimer _minute;
     private readonly Func<DateTime> _clock = () => DateTime.Now;
+    private IcsFeed? _feed;
     private IReadOnlyList<CalendarEvent> _events = [];
+    private IReadOnlyList<CalendarEvent> _monthEvents = [];
     private string? _loadedFor;
+    private CalendarLayout _layout;
+    private DateOnly _month;
+    private DateOnly _selected;
 
     public CalendarViewModel(SettingsService settings, HttpClient http)
     {
         _settings = settings;
         _http = http;
+        _month = new DateOnly(Now.Year, Now.Month, 1);
+        _selected = DateOnly.FromDateTime(Now);
         _refresh = new DispatcherTimer(DispatcherPriority.Background);
         _refresh.Tick += async (_, _) => await LoadAsync();
         // Once a minute while on screen: date rollover, "now" for a running event, day progress.
@@ -379,7 +509,7 @@ internal sealed class CalendarViewModel : WidgetViewModel
 
     public FeedState State { get; private set; } = FeedState.NotSet;
 
-    private DateTime Now => _clock();
+    public CalendarLayout Layout => _layout;
 
     public string DayNumber => Now.Day.ToString(Loc.Culture);
 
@@ -394,7 +524,29 @@ internal sealed class CalendarViewModel : WidgetViewModel
 
     public bool HasEvent => NextEvent is not null;
 
-    public string EventTitle => NextEvent?.Title ?? State switch
+    public string EventTitle => NextEvent?.Title ?? StatusText;
+
+    public string EventTime => NextEvent is { } e ? TimeLabel(e, DateOnly.FromDateTime(Now), withDay: true) : "";
+
+    public ObservableCollection<AgendaRow> Agenda { get; } = [];
+
+    public bool AgendaEmpty => Agenda.Count == 0;
+
+    public string AgendaEmptyText => _layout == CalendarLayout.Month && State == FeedState.Ready
+        ? Loc.Get("Widget.Calendar.NoEventsDay")
+        : StatusText;
+
+    public string MonthTitle => Loc.Culture.TextInfo.ToTitleCase(_month.ToString("MMMM yyyy", Loc.Culture));
+
+    public IReadOnlyList<string> WeekdayNames { get; private set; } = [];
+
+    public ObservableCollection<MonthDay> MonthDays { get; } = [];
+
+    private DateTime Now => _clock();
+
+    private CalendarEvent? NextEvent => IcsCalendar.Next(_events, Now);
+
+    private string StatusText => State switch
     {
         FeedState.NotSet => Loc.Get("Widget.Calendar.NotSet"),
         FeedState.Error => Loc.Get("Widget.Calendar.Error"),
@@ -402,32 +554,37 @@ internal sealed class CalendarViewModel : WidgetViewModel
         _ => Loc.Get("Widget.Calendar.NoEvents"),
     };
 
-    public string EventTime
+    /// <summary>Set by the view from the card size.</summary>
+    public void SetLayout(CalendarLayout layout)
     {
-        get
+        if (layout == _layout)
         {
-            if (NextEvent is not { } e)
-            {
-                return "";
-            }
-
-            var now = Now;
-            if (e.AllDay)
-            {
-                return e.StartLocal.Date <= now.Date ? Loc.Get("Widget.Calendar.AllDay") : DayLabel(e.StartLocal);
-            }
-
-            if (e.StartLocal <= now)
-            {
-                return Loc.Get("Widget.Calendar.Now");
-            }
-
-            var time = e.StartLocal.ToString("t", Loc.Culture);
-            return e.StartLocal.Date == now.Date ? time : $"{DayLabel(e.StartLocal)} {time}";
+            return;
         }
+
+        _layout = layout;
+        Raise(nameof(Layout));
+        Rebuild();
     }
 
-    private CalendarEvent? NextEvent => IcsCalendar.Next(_events, Now);
+    public void ShiftMonth(int delta)
+    {
+        _month = _month.AddMonths(delta);
+        ComputeMonthEvents();
+        Rebuild();
+    }
+
+    public void SelectDay(DateOnly day)
+    {
+        _selected = day;
+        if (day.Year != _month.Year || day.Month != _month.Month)
+        {
+            _month = new DateOnly(day.Year, day.Month, 1);
+            ComputeMonthEvents();
+        }
+
+        Rebuild();
+    }
 
     /// <summary>Called after resume from sleep.</summary>
     public Task RefreshNowAsync() => LoadAsync();
@@ -455,10 +612,33 @@ internal sealed class CalendarViewModel : WidgetViewModel
 
     protected override void OnCulture() => RaiseAll();
 
-    private string DayLabel(DateTime day) =>
-        day.Date == Now.Date.AddDays(1)
-            ? Loc.Get("Widget.Calendar.Tomorrow")
-            : day.ToString("ddd d.MM", Loc.Culture);
+    private string DayLabel(DateOnly day)
+    {
+        var today = DateOnly.FromDateTime(Now);
+        return day == today ? Loc.Get("Widget.Calendar.Today")
+            : day == today.AddDays(1) ? Loc.Get("Widget.Calendar.Tomorrow")
+            : Loc.Culture.TextInfo.ToTitleCase(IcsCalendar.ShortDay(day, Loc.Culture));
+    }
+
+    private string TimeLabel(CalendarEvent e, DateOnly day, bool withDay)
+    {
+        var now = Now;
+        if (e.AllDay || (e.StartLocal <= day.ToDateTime(TimeOnly.MinValue) && e.EndLocal >= day.AddDays(1).ToDateTime(TimeOnly.MinValue)))
+        {
+            return withDay && DateOnly.FromDateTime(e.StartLocal) > DateOnly.FromDateTime(now)
+                ? DayLabel(DateOnly.FromDateTime(e.StartLocal))
+                : Loc.Get("Widget.Calendar.AllDay");
+        }
+
+        if (e.StartLocal <= now && e.EndLocal > now)
+        {
+            return Loc.Get("Widget.Calendar.Now");
+        }
+
+        var time = e.StartLocal.ToString("t", Loc.Culture);
+        var startDay = DateOnly.FromDateTime(e.StartLocal);
+        return withDay && startDay != DateOnly.FromDateTime(now) ? $"{DayLabel(startDay)} {time}" : time;
+    }
 
     private void OnSettingsChanged(object? sender, EventArgs e)
     {
@@ -466,6 +646,59 @@ internal sealed class CalendarViewModel : WidgetViewModel
         {
             _ = LoadAsync();
         }
+    }
+
+    private void ComputeMonthEvents()
+    {
+        if (_feed is null)
+        {
+            _monthEvents = [];
+            return;
+        }
+
+        var grid = IcsCalendar.MonthGrid(_month.Year, _month.Month, Loc.Culture.DateTimeFormat.FirstDayOfWeek);
+        _monthEvents = _feed.Between(grid[0].ToDateTime(TimeOnly.MinValue), grid[^1].AddDays(1).ToDateTime(TimeOnly.MinValue), TimeZoneInfo.Local);
+    }
+
+    /// <summary>Rebuilds the agenda rows and the month grid for the current layout.</summary>
+    private void Rebuild()
+    {
+        Agenda.Clear();
+        MonthDays.Clear();
+        var today = DateOnly.FromDateTime(Now);
+
+        if (_layout == CalendarLayout.Agenda)
+        {
+            foreach (var day in IcsCalendar.Agenda(_events, today, AgendaDays, Now))
+            {
+                Agenda.Add(new AgendaHeaderRow(DayLabel(day.Day)));
+                foreach (var e in day.Events)
+                {
+                    Agenda.Add(new AgendaEventRow(TimeLabel(e, day.Day, withDay: false), e.Title, e.StartLocal <= Now && e.EndLocal > Now));
+                }
+            }
+        }
+        else if (_layout == CalendarLayout.Month)
+        {
+            var culture = Loc.Culture;
+            var first = culture.DateTimeFormat.FirstDayOfWeek;
+            WeekdayNames = Enumerable.Range(0, 7)
+                .Select(i => culture.DateTimeFormat.GetShortestDayName((DayOfWeek)(((int)first + i) % 7)).ToUpper(culture))
+                .ToList();
+            var withEvents = _monthEvents.ToList();
+            foreach (var d in IcsCalendar.MonthGrid(_month.Year, _month.Month, first))
+            {
+                MonthDays.Add(new MonthDay(d, d.Day.ToString(culture), d.Month == _month.Month, d == today, d == _selected,
+                    withEvents.Exists(e => e.IsOn(d))));
+            }
+
+            foreach (var e in withEvents.Where(e => e.IsOn(_selected)).OrderBy(e => !e.AllDay).ThenBy(e => e.StartLocal))
+            {
+                Agenda.Add(new AgendaEventRow(TimeLabel(e, _selected, withDay: false), e.Title, e.StartLocal <= Now && e.EndLocal > Now));
+            }
+        }
+
+        RaiseMany(nameof(AgendaEmpty), nameof(AgendaEmptyText), nameof(MonthTitle), nameof(WeekdayNames));
     }
 
     private async Task LoadAsync()
@@ -476,7 +709,9 @@ internal sealed class CalendarViewModel : WidgetViewModel
         var url = IcsCalendar.NormalizeUrl(Dpapi.TryUnprotect(protectedUrl));
         if (url is null)
         {
+            _feed = null;
             _events = [];
+            _monthEvents = [];
             State = FeedState.NotSet;
             RaiseAll();
             return;
@@ -488,7 +723,13 @@ internal sealed class CalendarViewModel : WidgetViewModel
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
             var ics = await _http.GetStringAsync(url, cts.Token);
-            _events = await Task.Run(() => IcsCalendar.Upcoming(ics, DateTime.Now, TimeSpan.FromDays(7), TimeZoneInfo.Local), cts.Token);
+            var now = DateTime.Now;
+            (_feed, _events) = await Task.Run(() =>
+            {
+                var feed = IcsFeed.Parse(ics);
+                return (feed, feed.Between(now.Date, now.Date.AddDays(AgendaDays), TimeZoneInfo.Local));
+            }, cts.Token);
+            ComputeMonthEvents();
             State = FeedState.Ready;
             _refresh.Interval = RefreshEvery;
         }
@@ -506,28 +747,36 @@ internal sealed class CalendarViewModel : WidgetViewModel
 
     private void RaiseAll()
     {
-        Raise(nameof(State));
-        Raise(nameof(DayNumber));
-        Raise(nameof(DayName));
-        Raise(nameof(MonthName));
-        Raise(nameof(WeekText));
-        Raise(nameof(DayProgress));
-        Raise(nameof(HasEvent));
-        Raise(nameof(EventTitle));
-        Raise(nameof(EventTime));
+        Rebuild();
+        RaiseMany(nameof(State), nameof(DayNumber), nameof(DayName), nameof(MonthName), nameof(WeekText), nameof(DayProgress),
+                  nameof(HasEvent), nameof(EventTitle), nameof(EventTime));
     }
 }
 
-/// <summary>CPU/GPU/RAM/network widget fed by the sensors helper while on screen.</summary>
+/// <summary>One line of the stats chart (values 0..100, oldest first).</summary>
+internal sealed record ChartSeries(System.Windows.Media.Brush Brush, IReadOnlyList<double> Values);
+
+/// <summary>CPU/GPU/RAM/network widget fed by the sensors helper while on screen; big cards add a 60 s chart.</summary>
 internal sealed class StatsViewModel : WidgetViewModel
 {
+    private const int HistoryLength = 60;
+
     private readonly SensorsClient _sensors;
+    private readonly List<double> _cpu = [];
+    private readonly List<double> _gpu = [];
+    private readonly List<double> _ram = [];
     private SensorSnapshot? _last;
 
     public StatsViewModel(SensorsClient sensors)
     {
         _sensors = sensors;
         _sensors.SnapshotReceived += OnSnapshot;
+        Series =
+        [
+            new ChartSeries((System.Windows.Media.Brush)System.Windows.Application.Current.FindResource("StatsRamBrush"), _ram),
+            new ChartSeries((System.Windows.Media.Brush)System.Windows.Application.Current.FindResource("StatsGpuBrush"), _gpu),
+            new ChartSeries((System.Windows.Media.Brush)System.Windows.Application.Current.FindResource("StatsCpuBrush"), _cpu),
+        ];
     }
 
     public double CpuLoad => _last?.CpuLoad ?? 0;
@@ -553,6 +802,17 @@ internal sealed class StatsViewModel : WidgetViewModel
     /// <summary>Tooltip on the CPU temperature: why it shows a dash (null = no tooltip).</summary>
     public string? CpuTempHint => _last is { CpuTemp: null } ? Loc.Get("Widget.Stats.CpuTempHint") : null;
 
+    /// <summary>"i9-9900K · RTX 2070 · 17/32 GB".</summary>
+    public string HardwareText => _last is not { } s ? "" : string.Join(" · ", new[]
+    {
+        Short(s.CpuName), Short(s.GpuName), s.RamTotalGb > 0 ? $"{s.RamUsedGb:0.0}/{s.RamTotalGb:0} GB" : null,
+    }.Where(x => !string.IsNullOrEmpty(x)));
+
+    public IReadOnlyList<ChartSeries> Series { get; }
+
+    /// <summary>Bumped on every sample so the chart redraws.</summary>
+    public int ChartVersion { get; private set; }
+
     /// <summary>False while paused (covered): values are dimmed.</summary>
     public bool IsLive => IsOnScreen && _last is not null;
 
@@ -572,12 +832,44 @@ internal sealed class StatsViewModel : WidgetViewModel
         else
         {
             _sensors.Release(this);
+            // A gap in the history would be misleading: start the chart again when visible.
+            _cpu.Clear();
+            _gpu.Clear();
+            _ram.Clear();
         }
 
         Raise(nameof(IsLive));
     }
 
     private static string Temp(double? t) => t is { } v ? $"{v,3:0}°" : "  —";
+
+    /// <summary>"Intel Core i9-9900K" → "i9-9900K", "NVIDIA GeForce RTX 2070" → "RTX 2070".</summary>
+    private static string? Short(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        foreach (var prefix in new[] { "Intel Core ", "AMD Ryzen ", "NVIDIA GeForce ", "AMD Radeon ", "Intel " })
+        {
+            if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return (prefix.StartsWith("AMD Ryzen", StringComparison.Ordinal) ? "Ryzen " : "") + name[prefix.Length..];
+            }
+        }
+
+        return name;
+    }
+
+    private static void Push(List<double> list, double value)
+    {
+        list.Add(value);
+        if (list.Count > HistoryLength)
+        {
+            list.RemoveAt(0);
+        }
+    }
 
     private void OnSnapshot(object? sender, SensorSnapshot s)
     {
@@ -588,13 +880,12 @@ internal sealed class StatsViewModel : WidgetViewModel
         }
 
         _last = s;
-        foreach (var p in new[]
-                 {
-                     nameof(CpuLoad), nameof(GpuLoad), nameof(RamLoad), nameof(CpuText), nameof(GpuText), nameof(RamText),
-                     nameof(CpuTempText), nameof(GpuTempText), nameof(DownText), nameof(UpText), nameof(CpuTempHint), nameof(IsLive),
-                 })
-        {
-            Raise(p);
-        }
+        Push(_cpu, s.CpuLoad);
+        Push(_gpu, s.GpuLoad ?? 0);
+        Push(_ram, s.RamLoad);
+        ChartVersion++;
+        RaiseMany(nameof(CpuLoad), nameof(GpuLoad), nameof(RamLoad), nameof(CpuText), nameof(GpuText), nameof(RamText),
+                  nameof(CpuTempText), nameof(GpuTempText), nameof(DownText), nameof(UpText), nameof(CpuTempHint),
+                  nameof(IsLive), nameof(HardwareText), nameof(ChartVersion));
     }
 }

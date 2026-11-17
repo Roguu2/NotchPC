@@ -25,7 +25,18 @@ public sealed record WeatherPlace(string Name, string Country, string Region, do
     public string Display => string.IsNullOrEmpty(Region) || Region == Name ? $"{Name}, {Country}" : $"{Name}, {Region}, {Country}";
 }
 
-public sealed record WeatherNow(double TemperatureC, WeatherKind Kind, bool IsDay, double MaxC, double MinC, DateTimeOffset FetchedAt);
+public sealed record WeatherNow(double TemperatureC, WeatherKind Kind, bool IsDay, double MaxC, double MinC, DateTimeOffset FetchedAt)
+{
+    /// <summary>Next hours, starting with the current hour (local time of the place).</summary>
+    public IReadOnlyList<HourForecast> Hours { get; init; } = [];
+
+    /// <summary>Next days, starting with tomorrow.</summary>
+    public IReadOnlyList<DayForecast> Days { get; init; } = [];
+}
+
+public sealed record HourForecast(DateTime Time, double TemperatureC, WeatherKind Kind, bool IsDay, int PrecipitationChance);
+
+public sealed record DayForecast(DateOnly Date, double MaxC, double MinC, WeatherKind Kind, int PrecipitationChance);
 
 public sealed class WeatherUnavailableException : Exception
 {
@@ -44,7 +55,7 @@ public sealed class WeatherUnavailableException : Exception
     }
 }
 
-/// <summary>Open-Meteo (free, no key, https://open-meteo.com): geocoding and current weather + today's min/max.</summary>
+/// <summary>Open-Meteo (free, no key, https://open-meteo.com): geocoding, current weather, hourly and daily forecast.</summary>
 public sealed class OpenMeteoClient(HttpClient http)
 {
     private static readonly Uri GeocodingBase = new("https://geocoding-api.open-meteo.com/v1/search");
@@ -69,7 +80,8 @@ public sealed class OpenMeteoClient(HttpClient http)
         var lat = latitude.ToString("0.####", CultureInfo.InvariantCulture);
         var lon = longitude.ToString("0.####", CultureInfo.InvariantCulture);
         var url = new Uri($"{ForecastBase}?latitude={lat}&longitude={lon}&current=temperature_2m,weather_code,is_day" +
-                          "&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto");
+                          "&hourly=temperature_2m,weather_code,is_day,precipitation_probability" +
+                          "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=8&timezone=auto");
         var r = await GetAsync<ForecastResponse>(url, ct).ConfigureAwait(false)
                 ?? throw new WeatherUnavailableException("Empty forecast response");
         if (r.Current is not { } c || r.Daily?.Max is not [var max, ..] || r.Daily?.Min is not [var min, ..])
@@ -77,8 +89,64 @@ public sealed class OpenMeteoClient(HttpClient http)
             throw new WeatherUnavailableException("Forecast response is missing fields");
         }
 
-        return new WeatherNow(c.Temperature, WeatherCodes.KindOf(c.WeatherCode), c.IsDay == 1, max, min, DateTimeOffset.UtcNow);
+        return new WeatherNow(c.Temperature, WeatherCodes.KindOf(c.WeatherCode), c.IsDay == 1, max, min, DateTimeOffset.UtcNow)
+        {
+            Hours = ParseHours(r.Hourly, c.Time),
+            Days = ParseDays(r.Daily),
+        };
     }
+
+    internal static IReadOnlyList<HourForecast> ParseHours(HourlyBlock? h, string? currentTime)
+    {
+        if (h?.Time is not { } times || h.Temperature is not { } temps || h.Code is not { } codes)
+        {
+            return [];
+        }
+
+        // Times are local to the place ("2026-11-17T20:00"); start at the hour that contains "now".
+        var now = ParseLocal(currentTime) ?? DateTime.MinValue;
+        var from = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0);
+        var list = new List<HourForecast>();
+        for (var i = 0; i < times.Count && i < temps.Count && i < codes.Count && list.Count < 48; i++)
+        {
+            if (ParseLocal(times[i]) is not { } t || t < from)
+            {
+                continue;
+            }
+
+            var day = h.IsDay is { } d && i < d.Count ? d[i] == 1 : t.Hour is >= 7 and < 19;
+            var pp = h.Precipitation is { } p && i < p.Count ? p[i] ?? 0 : 0;
+            list.Add(new HourForecast(t, temps[i], WeatherCodes.KindOf(codes[i]), day, pp));
+        }
+
+        return list;
+    }
+
+    internal static IReadOnlyList<DayForecast> ParseDays(DailyBlock? d)
+    {
+        if (d?.Time is not { } times || d.Max is not { } max || d.Min is not { } min)
+        {
+            return [];
+        }
+
+        var list = new List<DayForecast>();
+        for (var i = 1; i < times.Count && i < max.Count && i < min.Count; i++) // [0] is today
+        {
+            if (!DateOnly.TryParse(times[i], CultureInfo.InvariantCulture, out var date))
+            {
+                continue;
+            }
+
+            var code = d.Code is { } c && i < c.Count ? c[i] : 3;
+            var pp = d.Precipitation is { } p && i < p.Count ? p[i] ?? 0 : 0;
+            list.Add(new DayForecast(date, max[i], min[i], WeatherCodes.KindOf(code), pp));
+        }
+
+        return list;
+    }
+
+    private static DateTime? ParseLocal(string? s) =>
+        DateTime.TryParseExact(s, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t) ? t : null;
 
     private async Task<T?> GetAsync<T>(Uri url, CancellationToken ct)
     {
@@ -115,18 +183,30 @@ public sealed class OpenMeteoClient(HttpClient http)
         [property: JsonPropertyName("latitude")] double Latitude,
         [property: JsonPropertyName("longitude")] double Longitude);
 
-    private sealed record ForecastResponse(
+    internal sealed record ForecastResponse(
         [property: JsonPropertyName("current")] CurrentBlock? Current,
+        [property: JsonPropertyName("hourly")] HourlyBlock? Hourly,
         [property: JsonPropertyName("daily")] DailyBlock? Daily);
 
-    private sealed record CurrentBlock(
+    internal sealed record CurrentBlock(
+        [property: JsonPropertyName("time")] string? Time,
         [property: JsonPropertyName("temperature_2m")] double Temperature,
         [property: JsonPropertyName("weather_code")] int WeatherCode,
         [property: JsonPropertyName("is_day")] int IsDay);
 
-    private sealed record DailyBlock(
+    internal sealed record HourlyBlock(
+        [property: JsonPropertyName("time")] List<string>? Time,
+        [property: JsonPropertyName("temperature_2m")] List<double>? Temperature,
+        [property: JsonPropertyName("weather_code")] List<int>? Code,
+        [property: JsonPropertyName("is_day")] List<int>? IsDay,
+        [property: JsonPropertyName("precipitation_probability")] List<int?>? Precipitation);
+
+    internal sealed record DailyBlock(
+        [property: JsonPropertyName("time")] List<string>? Time,
+        [property: JsonPropertyName("weather_code")] List<int>? Code,
         [property: JsonPropertyName("temperature_2m_max")] List<double>? Max,
-        [property: JsonPropertyName("temperature_2m_min")] List<double>? Min);
+        [property: JsonPropertyName("temperature_2m_min")] List<double>? Min,
+        [property: JsonPropertyName("precipitation_probability_max")] List<int?>? Precipitation);
 }
 
 /// <summary>WMO weather interpretation codes used by Open-Meteo.</summary>

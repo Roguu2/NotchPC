@@ -114,6 +114,16 @@
   <data name="Widget.Chip.Stats" xml:space="preserve"><value>Statystyki</value></data>
   <data name="Widget.Chip.Lock" xml:space="preserve"><value>Blokada</value></data>
   <data name="Widget.Chip.Grid" xml:space="preserve"><value>Siatka</value></data>
+  <data name="Widget.Forecast.Hours" xml:space="preserve"><value>Godziny</value></data>
+  <data name="Widget.Forecast.Days" xml:space="preserve"><value>Dni</value></data>
+  <data name="Widget.Calendar.Today" xml:space="preserve"><value>Dziś</value></data>
+  <data name="Widget.Calendar.NoEventsDay" xml:space="preserve"><value>Brak wydarzeń tego dnia</value></data>
+  <data name="Widget.Calendar.PrevMonth" xml:space="preserve"><value>Poprzedni miesiąc</value></data>
+  <data name="Widget.Calendar.NextMonth" xml:space="preserve"><value>Następny miesiąc</value></data>
+  <data name="Widget.Timer.Today" xml:space="preserve"><value>Dziś: {0} × skupienie · {1}</value></data>
+  <data name="Widget.Timer.NextBreak" xml:space="preserve"><value>Potem przerwa {0} min</value></data>
+  <data name="Widget.Timer.NextFocus" xml:space="preserve"><value>Potem skupienie {0} min</value></data>
+  <data name="Widget.Stats.LastMinute" xml:space="preserve"><value>ostatnia minuta</value></data>
   <data name="Settings.ScrollTitles" xml:space="preserve"><value>Przewijaj długie tytuły w pigułce</value></data>
   <data name="Settings.ScrollTitles.Hint" xml:space="preserve"><value>Tytuł, który się nie mieści, po zmianie utworu przewinie się powoli 3 razy i się zatrzyma.</value></data>
   <data name="Widget.DragHint.Full" xml:space="preserve"><value>Przeciągnij, aby przesunąć · złap róg, aby zmienić rozmiar</value></data>
