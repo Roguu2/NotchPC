@@ -1,11 +1,15 @@
 ﻿using System.Windows;
 using System.Windows.Threading;
+using System.Net.Http;
 using NotchPC.App.Infrastructure;
+using NotchPC.App.Music;
 using NotchPC.App.Notch;
 using NotchPC.App.Settings;
 using NotchPC.App.Tray;
 using NotchPC.Core.Localization;
+using NotchPC.Core.Lyrics;
 using NotchPC.Core.Settings;
+using NotchPC.Platform.Media;
 using NotchPC.Platform.Startup;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
@@ -20,6 +24,8 @@ public partial class App : Application
     private NotchWindow? _notch;
     private TrayIcon? _tray;
     private SettingsWindow? _settingsWindow;
+    private MusicViewModel? _music;
+    private HttpClient? _http;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -41,9 +47,17 @@ public partial class App : Application
         ApplicationThemeManager.Apply(ApplicationTheme.Dark, WindowBackdropType.Mica);
         SyncAutostart(_settings.Current.StartWithWindows);
 
-        _notch = new NotchWindow(_settings);
+        _http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd(LrclibClient.UserAgent);
+        var lyricsCache = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NotchPC", "lyrics-cache");
+        var media = new MediaSessionService { Trace = (msg, ex) => AppLog.Error(msg, ex) };
+        _music = new MusicViewModel(_settings, media, new LrclibClient(_http, lyricsCache));
+
+        _notch = new NotchWindow(_settings, _music);
         _notch.SettingsRequested += (_, _) => ShowSettings();
         _notch.Show();
+        _ = _music.StartAsync();
 
         System.Windows.Forms.Application.EnableVisualStyles();
         _tray = new TrayIcon(() => _notch.IsUserHidden);
@@ -66,6 +80,8 @@ public partial class App : Application
         }
 
         _notch?.Close();
+        _music?.Dispose();
+        _http?.Dispose();
         _singleInstance?.Dispose();
         AppLog.Info("Exit");
         base.OnExit(e);

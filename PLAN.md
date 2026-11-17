@@ -221,6 +221,17 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 - „Mini” stan notcha podczas grania (okładka i fala w pigułce, jak w Dynamic Island).
 - LRCLIB: tekst synchronizowany, przewijanie, podświetlona linia, cache.
 
+**Stan po etapie 2 (17.11.2026):**
+- Sesję wybieram tak: spośród grających wygrywa ta z typem „Music”, potem „bieżąca” sesja Windows. Przeglądarki (Brave/Chromium) zgłaszają każdą kartę jako „Music”, więc film na YouTube/TikToku i Spotify są traktowane tak samo.
+- Fala na pasku postępu jest **nieruchoma**, tak jak na `Notch.jpg`. Animowana (30 kl./s) kosztowała około 16% rdzenia, bo WPF przy przezroczystym oknie przerysowuje całe okno w każdej klatce.
+- Zmierzone zużycie CPU (i9-9900K, % jednego rdzenia):
+  - nic nie gra albo nic nie widać: 0;
+  - pigułka z animowanym equalizerem (15 kl./s): ~0,4;
+  - pigułka bez animacji: nie zmierzone wiarygodnie (pomiar zaburzyło otwarte okno ustawień);
+  - rozwinięty panel muzyki: ~1,6;
+  - karta z tekstem: ~1,7.
+- Okładki i teksty: cache LRCLIB w `%LocalAppData%\NotchPC\lyrics-cache`. Trafienia są trzymane bezterminowo, a „nie znaleziono” przez 3 dni.
+
 ### Etap 3: widgety pulpitu
 - Test przypinania (R4), potem: Focus timer (25+5, start, −, +, toast na koniec), pogoda (Open-Meteo, miasto z ustawień), kalendarz (ICS, najbliższe wydarzenie), statystyki (CPU/GPU/RAM, temperatury, download/upload) przez `NotchPC.Sensors`.
 - Przeciąganie i zapamiętywanie pozycji per monitor.

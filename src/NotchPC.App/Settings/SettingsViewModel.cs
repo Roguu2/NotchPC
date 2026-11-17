@@ -91,6 +91,26 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool ShowMiniPlayer
+    {
+        get => _settings.Current.Music.ShowMiniPlayer;
+        set
+        {
+            _settings.Update(s => s.Music.ShowMiniPlayer = value);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool AnimateMiniPlayer
+    {
+        get => _settings.Current.Music.AnimateMiniPlayer;
+        set
+        {
+            _settings.Update(s => s.Music.AnimateMiniPlayer = value);
+            OnPropertyChanged();
+        }
+    }
+
     public bool HideOnFullscreen
     {
         get => _settings.Current.Notch.HideOnFullscreen;

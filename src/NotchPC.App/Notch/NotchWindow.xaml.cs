@@ -1,11 +1,15 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using NotchPC.App.Infrastructure;
+using NotchPC.App.Music;
 using NotchPC.Core.Layout;
 using NotchPC.Core.Localization;
 using NotchPC.Core.Settings;
@@ -31,6 +35,7 @@ public partial class NotchWindow : Window
 
     // Sizes in DIPs.
     private const double CollapsedWidth = 180;
+    private const double MiniPlayerWidth = 236;
     private const double CollapsedHeight = 32;
     private const double CollapsedRadius = 16;
     private const double ExpandedWidth = 470;
@@ -38,24 +43,34 @@ public partial class NotchWindow : Window
     private const double ExpandedRadius = 28;
     private const double CanvasWidth = ExpandedWidth + 90;   // room for spring overshoot
     private const double CanvasHeight = 64 + ExpandedHeight + 24; // 64 = max top offset
+    private const double LyricsGap = 12;
     private const int WmDisplayChange = 0x007E;
 
     private static readonly Duration ExpandDuration = TimeSpan.FromMilliseconds(460);
     private static readonly Duration CollapseDuration = TimeSpan.FromMilliseconds(300);
+    private static readonly double[] EqualizerPeriods = [0.42, 0.58, 0.36, 0.5];
 
     private readonly SettingsService _settings;
+    private readonly MusicViewModel _music;
     private readonly FullscreenWatcher _fullscreen = new();
     private readonly ObservableCollection<NotchTab> _tabs = [];
     private readonly DispatcherTimer _expandTimer;
     private readonly DispatcherTimer _collapseTimer;
+    private readonly DispatcherTimer _miniOffTimer;
+    private readonly Brush _defaultBackground;
+    private LyricsWindow? _lyricsWindow;
+    private MonitorDescriptor? _monitor;
     private IntPtr _hwnd;
     private bool _expanded;
     private bool _userHidden;
+    private bool _miniActive;
+    private bool _equalizerRunning;
     private int _animationGeneration;
 
-    internal NotchWindow(SettingsService settings)
+    internal NotchWindow(SettingsService settings, MusicViewModel music)
     {
         _settings = settings;
+        _music = music;
         InitializeComponent();
 
         Width = CanvasWidth;
@@ -64,8 +79,10 @@ public partial class NotchWindow : Window
         Island.CornerRadius = new CornerRadius(IslandRadius); // the DP callback only fires on changes
         ExpandedContent.Width = ExpandedWidth - 2;
         ExpandedContent.Height = ExpandedHeight - 2;
+        MusicPanel.DataContext = music;
+        _defaultBackground = Island.Background;
 
-        // Timers only run for the few hundred ms between a hover change and the reaction.
+        // Timers only run for the short moment between a hover change and the reaction.
         _expandTimer = new DispatcherTimer(DispatcherPriority.Input);
         _expandTimer.Tick += (_, _) =>
         {
@@ -78,13 +95,22 @@ public partial class NotchWindow : Window
             _collapseTimer.Stop();
             Collapse();
         };
+        // Players briefly report "paused" between tracks: wait before shrinking the pill.
+        _miniOffTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
+        _miniOffTimer.Tick += (_, _) =>
+        {
+            _miniOffTimer.Stop();
+            SetMiniActive(false);
+        };
 
         MouseEnter += OnPointerEnter;
         MouseLeave += OnPointerLeave;
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Reposition, DispatcherPriority.Background);
+        IsVisibleChanged += (_, _) => OnOverlayVisibilityChanged();
         _fullscreen.Changed += (_, _) => UpdateVisibility();
         _fullscreen.Trace = AppLog.Info;
         _settings.Changed += OnSettingsChanged;
+        _music.PropertyChanged += OnMusicChanged;
         Loc.CultureChanged += OnCultureChanged;
 
         RebuildTabs();
@@ -116,6 +142,8 @@ public partial class NotchWindow : Window
         set => SetValue(SelectedTabProperty, value);
     }
 
+    private double CurrentCollapsedWidth => _miniActive ? MiniPlayerWidth : CollapsedWidth;
+
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
@@ -129,8 +157,10 @@ public partial class NotchWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _settings.Changed -= OnSettingsChanged;
+        _music.PropertyChanged -= OnMusicChanged;
         Loc.CultureChanged -= OnCultureChanged;
         _fullscreen.Dispose();
+        _lyricsWindow?.Close();
         base.OnClosed(e);
     }
 
@@ -162,6 +192,7 @@ public partial class NotchWindow : Window
             return;
         }
 
+        _monitor = monitor;
         var rect = NotchLayout.TopCenter(monitor, CanvasWidth, CanvasHeight);
         if (WindowHelper.GetBounds(_hwnd) != rect)
         {
@@ -169,7 +200,10 @@ public partial class NotchWindow : Window
         }
 
         _fullscreen.SetTargetMonitor(monitor.Bounds);
+        _lyricsWindow?.PlaceBelowNotch(monitor, LyricsTop);
     }
+
+    private double LyricsTop => _settings.Current.Notch.TopOffset + ExpandedHeight + LyricsGap;
 
     private void UpdateVisibility()
     {
@@ -187,6 +221,15 @@ public partial class NotchWindow : Window
             Hide();
         }
     }
+
+    private void OnOverlayVisibilityChanged()
+    {
+        UpdateLyricsWindow();
+        UpdateEqualizer();
+        UpdatePanelVisibility();
+    }
+
+    // ---------------------------------------------------------------- hover / expand / collapse
 
     private void OnPointerEnter(object sender, MouseEventArgs e)
     {
@@ -235,8 +278,19 @@ public partial class NotchWindow : Window
 
         _expanded = true;
         WindowHelper.BringToTopmost(_hwnd);
+
+        // While music plays the pill is the mini-player: opening it should show the player.
+        if (_miniActive && _tabs.FirstOrDefault(t => t.Id == TabIds.Music) is { } musicTab)
+        {
+            Select(musicTab);
+        }
+
         SetHotZone(expanded: true);
         ExpandedContent.Visibility = Visibility.Visible;
+        FadeMiniPlayer(show: false);
+        UpdateEqualizer();
+        UpdateIslandBackground();
+        UpdatePanelVisibility();
 
         AnimateIsland(ExpandedWidth, ExpandedHeight, ExpandedRadius, new SpringEase { Damping = 0.74, Frequency = 12 }, ExpandDuration, null);
         AnimateContentOpacity(1, TimeSpan.FromMilliseconds(110), TimeSpan.FromMilliseconds(220));
@@ -251,14 +305,18 @@ public partial class NotchWindow : Window
 
         _expanded = false;
         SetHotZone(expanded: false);
+        UpdatePanelVisibility();
         AnimateContentOpacity(0, TimeSpan.Zero, TimeSpan.FromMilliseconds(90));
-        AnimateIsland(CollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 1, Frequency = 9 }, CollapseDuration, () =>
+        AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 1, Frequency = 9 }, CollapseDuration, () =>
         {
             if (!_expanded)
             {
                 ExpandedContent.Visibility = Visibility.Collapsed;
+                UpdateIslandBackground();
             }
         });
+        FadeMiniPlayer(show: _miniActive, delayMs: 160);
+        UpdateEqualizer();
     }
 
     /// <summary>Snaps to the collapsed state without animation (used when hiding for fullscreen apps).</summary>
@@ -273,14 +331,20 @@ public partial class NotchWindow : Window
         Island.BeginAnimation(HeightProperty, null);
         BeginAnimation(IslandRadiusProperty, null);
         ExpandedContent.BeginAnimation(OpacityProperty, null);
+        MiniPlayer.BeginAnimation(OpacityProperty, null);
 
-        Island.Width = CollapsedWidth;
+        Island.Width = CurrentCollapsedWidth;
         Island.Height = CollapsedHeight;
         IslandRadius = CollapsedRadius;
         ExpandedContent.Opacity = 0;
         ExpandedContent.Visibility = Visibility.Collapsed;
+        MiniPlayer.Opacity = _miniActive ? 1 : 0;
+        MiniPlayer.Visibility = _miniActive ? Visibility.Visible : Visibility.Collapsed;
         ApplyTopOffset();
         SetHotZone(expanded: false);
+        UpdateIslandBackground();
+        UpdatePanelVisibility();
+        UpdateEqualizer();
     }
 
     private void AnimateIsland(double width, double height, double radius, IEasingFunction ease, Duration duration, Action? completed)
@@ -344,12 +408,14 @@ public partial class NotchWindow : Window
         }
         else
         {
-            HotZone.Width = CollapsedWidth + 40;
+            HotZone.Width = CurrentCollapsedWidth + 40;
             HotZone.Height = top + CollapsedHeight + 10;
         }
     }
 
     private void ApplyTopOffset() => Island.Margin = new Thickness(0, _settings.Current.Notch.TopOffset, 0, 0);
+
+    // ---------------------------------------------------------------- tabs
 
     private void RebuildTabs()
     {
@@ -373,6 +439,11 @@ public partial class NotchWindow : Window
         }
 
         SelectedTab = tab;
+        var isMusic = tab?.Id == TabIds.Music;
+        MusicPanel.Visibility = isMusic ? Visibility.Visible : Visibility.Collapsed;
+        Placeholder.Visibility = isMusic ? Visibility.Collapsed : Visibility.Visible;
+        UpdatePanelVisibility();
+        UpdateIslandBackground();
     }
 
     private void OnTabClick(object sender, RoutedEventArgs e)
@@ -391,6 +462,192 @@ public partial class NotchWindow : Window
         Select(tab);
     }
 
+    // ---------------------------------------------------------------- music
+
+    private bool MusicTabShown => _expanded && IsVisible && SelectedTab?.Id == TabIds.Music;
+
+    private void UpdatePanelVisibility() => _music.SetPanelVisible(MusicTabShown);
+
+    private void OnMusicChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(MusicViewModel.IsPlaying):
+            case nameof(MusicViewModel.HasMedia):
+                UpdateMiniPlayer();
+                break;
+            case nameof(MusicViewModel.Cover):
+                MiniCover.ImageSource = _music.Cover;
+                break;
+            case nameof(MusicViewModel.Accent):
+                UpdateIslandBackground();
+                break;
+            case nameof(MusicViewModel.LyricsOpen):
+                UpdateLyricsWindow();
+                break;
+        }
+    }
+
+    private void UpdateMiniPlayer()
+    {
+        var wanted = _settings.Current.Music.ShowMiniPlayer && _music.HasMedia && _music.IsPlaying;
+        if (wanted)
+        {
+            _miniOffTimer.Stop();
+            SetMiniActive(true);
+        }
+        else if (_miniActive)
+        {
+            if (!_music.HasMedia || !_settings.Current.Music.ShowMiniPlayer)
+            {
+                _miniOffTimer.Stop();
+                SetMiniActive(false);
+            }
+            else if (!_miniOffTimer.IsEnabled)
+            {
+                _miniOffTimer.Start();
+            }
+        }
+    }
+
+    private void SetMiniActive(bool active)
+    {
+        if (_miniActive == active)
+        {
+            return;
+        }
+
+        _miniActive = active;
+        if (!_expanded)
+        {
+            SetHotZone(expanded: false);
+            if (IsVisible)
+            {
+                AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
+                FadeMiniPlayer(show: active, delayMs: active ? 120 : 0);
+            }
+            else
+            {
+                ApplyCollapsedImmediately();
+            }
+        }
+
+        UpdateEqualizer();
+    }
+
+    private void FadeMiniPlayer(bool show, int delayMs = 0)
+    {
+        if (show)
+        {
+            MiniPlayer.Visibility = Visibility.Visible;
+        }
+
+        var a = new DoubleAnimation(show ? 1 : 0, TimeSpan.FromMilliseconds(show ? 200 : 90)) { BeginTime = TimeSpan.FromMilliseconds(delayMs) };
+        a.Completed += (_, _) =>
+        {
+            var visible = _miniActive && !_expanded;
+            MiniPlayer.BeginAnimation(OpacityProperty, null);
+            MiniPlayer.Opacity = visible ? 1 : 0;
+            MiniPlayer.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        };
+        MiniPlayer.BeginAnimation(OpacityProperty, a, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    /// <summary>Equalizer bars animate (15 fps) only while the mini-player is on screen and animation is enabled.</summary>
+    private void UpdateEqualizer(bool force = false)
+    {
+        var run = _miniActive && !_expanded && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
+        if (run == _equalizerRunning && !force)
+        {
+            return;
+        }
+
+        _equalizerRunning = run;
+        for (var i = 0; i < Equalizer.Children.Count; i++)
+        {
+            if (Equalizer.Children[i] is not Rectangle { RenderTransform: ScaleTransform scale })
+            {
+                continue;
+            }
+
+            if (!run)
+            {
+                scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+                continue;
+            }
+
+            var a = new DoubleAnimation(0.25, 1.0, TimeSpan.FromSeconds(EqualizerPeriods[i % EqualizerPeriods.Length]))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                BeginTime = TimeSpan.FromMilliseconds(-90 * i),
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+            };
+            Timeline.SetDesiredFrameRate(a, 15);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, a);
+        }
+    }
+
+    /// <summary>On the music tab the island picks up a glow from the album cover (as in ref/Notch.jpg).</summary>
+    private void UpdateIslandBackground()
+    {
+        if (!_expanded || SelectedTab?.Id != TabIds.Music || _music.Accent is not { } c)
+        {
+            Island.Background = _defaultBackground;
+            return;
+        }
+
+        static Color Mix(Color accent, double t, byte alpha)
+        {
+            const byte baseR = 0x0B, baseG = 0x0B, baseB = 0x0D;
+            return Color.FromArgb(alpha,
+                (byte)(baseR + ((accent.R - baseR) * t)),
+                (byte)(baseG + ((accent.G - baseG) * t)),
+                (byte)(baseB + ((accent.B - baseB) * t)));
+        }
+
+        Island.Background = new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new(Mix(c, 0.42, 0xF2), 0),
+                new(Mix(c, 0.12, 0xF2), 0.55),
+                new(Mix(c, 0.0, 0xF2), 1),
+            },
+            new Point(0, 0),
+            new Point(1, 1));
+    }
+
+    private void UpdateLyricsWindow()
+    {
+        var show = _music.LyricsOpen && IsVisible;
+        if (show)
+        {
+            if (_lyricsWindow is null)
+            {
+                _lyricsWindow = new LyricsWindow(_music);
+            }
+
+            if (_monitor is not null)
+            {
+                _lyricsWindow.PlaceBelowNotch(_monitor, LyricsTop);
+            }
+
+            if (!_lyricsWindow.IsVisible)
+            {
+                _lyricsWindow.Show();
+            }
+
+            _music.SetLyricsVisible(true);
+        }
+        else if (_lyricsWindow is { IsVisible: true })
+        {
+            _lyricsWindow.Hide();
+            _music.SetLyricsVisible(false);
+        }
+    }
+
+    // ---------------------------------------------------------------- settings / language
+
     private void OnSettingsChanged(object? sender, EventArgs e)
     {
         var enabled = _settings.Current.Tabs.Where(t => t.Enabled).Select(t => t.Id);
@@ -404,6 +661,8 @@ public partial class NotchWindow : Window
         Reposition();
         _fullscreen.Evaluate();
         UpdateVisibility();
+        UpdateMiniPlayer();
+        UpdateEqualizer(force: true); // the animation setting may have changed
     }
 
     private void OnCultureChanged(object? sender, EventArgs e)

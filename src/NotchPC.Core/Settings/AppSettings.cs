@@ -14,6 +14,8 @@ public sealed class AppSettings
 
     public NotchSettings Notch { get; set; } = new();
 
+    public MusicSettings Music { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }
@@ -33,6 +35,18 @@ public sealed class NotchSettings
 
     /// <summary>Gap between the top edge of the screen and the pill, in DIPs.</summary>
     public int TopOffset { get; set; } = 6;
+}
+
+public sealed class MusicSettings
+{
+    /// <summary>Widen the collapsed pill to show the cover and an equalizer while music plays.</summary>
+    public bool ShowMiniPlayer { get; set; } = true;
+
+    /// <summary>Animate the pill equalizer (costs a little CPU while playing); off = static bars.</summary>
+    public bool AnimateMiniPlayer { get; set; } = true;
+
+    /// <summary>The lyrics card was open when the app last ran.</summary>
+    public bool LyricsOpen { get; set; }
 }
 
 public sealed record TabSetting(string Id, bool Enabled);

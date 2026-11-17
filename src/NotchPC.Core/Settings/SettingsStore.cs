@@ -69,6 +69,7 @@ public sealed class SettingsStore
         s.SchemaVersion = AppSettings.CurrentSchemaVersion;
         s.Language ??= "";
         s.Notch ??= new NotchSettings();
+        s.Music ??= new MusicSettings();
         s.Notch.Monitor ??= "";
         s.Notch.HoverDelayMs = Math.Clamp(s.Notch.HoverDelayMs, 0, 2000);
         s.Notch.CollapseDelayMs = Math.Clamp(s.Notch.CollapseDelayMs, 0, 5000);
