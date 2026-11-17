@@ -1,0 +1,264 @@
+# NotchPC: plan architektury i etapów
+
+Status: **szkic do zatwierdzenia**, decyzje z pytań wpisane w sekcji 5. Kodu jeszcze nie ma.
+Data: 2026-11-17.
+
+> **Uwaga:** folderu `./ref` ze screenami nie ma w `C:\Moje\NotchApp` (szukałem też w `C:\Moje`, na Pulpicie i w Pobranych). Styl opisany niżej wynika z Twojego opisu i z tego, jak wygląda Dynamic Island / Notch Pixel. Po wrzuceniu screenów poprawię sekcję „Wygląd”.
+
+---
+
+## 0. Co sprawdziłem na tym PC (stan faktyczny)
+
+| Rzecz | Wynik | Co to zmienia |
+|---|---|---|
+| Windows | 11 Pro, 26H2 (build 26300) | Mamy najnowsze API WinRT i nowe zasady prywatności (lokalizacja vs Wi-Fi). |
+| .NET SDK | 8.0.422, 9.0.315, **10.0.400** | Patrz decyzja o .NET 10 niżej. |
+| git | 2.55 | OK. |
+| Konto | członek Administratorów (UAC, proces normalnie bez podniesienia) | Jednorazowe kroki „jako admin” są możliwe (jedno okno UAC). |
+| **Grupa „Użytkownicy dzienników wydajności”** | **jesteś już członkiem** | Sesje ETW (czyli FPS przez PresentMon) powinny działać **bez admina**. Do potwierdzenia w etapie 7. |
+| CPU / GPU | i9-9900K, RTX 2070 | Temperatura GPU przez NVAPI bez admina. Temperatura CPU wymaga sterownika jądra (patrz ryzyka). |
+| Monitory | DISPLAY1 2560×1440 (główny), DISPLAY2 1920×1080 (po lewej) | Multi-monitor od początku. Skalowanie DPI może się różnić między ekranami. |
+| Sieć | tylko Ethernet (Realtek), **brak karty Wi-Fi** | Kafelek Wi-Fi na tym PC nie ma czego przełączać. Pytanie niżej. |
+| Jasność | WMI `WmiMonitorBrightness` nic nie zwraca (to desktop) | Jasność tylko przez DDC/CI monitora. Działa, jeśli monitor ma DDC/CI włączone w OSD. |
+
+---
+
+## 1. Stack: co zmieniam względem rekomendacji i dlaczego
+
+| Element | Propozycja | Uzasadnienie |
+|---|---|---|
+| Runtime | **.NET 10 (LTS) zamiast .NET 8** | Wsparcie .NET 8 skończyło się 10.11.2026, więc tydzień temu. .NET 10 to aktualne LTS (do XI 2028), a SDK 10.0.400 już masz. Kod WPF jest taki sam. |
+| TFM | `net10.0-windows10.0.22621.0` | Daje dostęp do WinRT (SMTC, Graphics.Capture) bez dodatkowych paczek. |
+| UI | WPF | Zostaje. |
+| WPF-UI (lepoco) | **tylko okno Ustawień** (Mica, kontrolki Fluent) | Notch, panele i widgety rysuję sam, bo WPF-UI nie robi kształtów pigułki ani animacji rozwijania. Nie potrzebuję go w każdym oknie. |
+| Tray | `System.Windows.Forms.NotifyIcon` (część frameworka) | Zero dodatkowych paczek. |
+| Głośność / mikrofon | własny interop COM Core Audio (`IMMDeviceEnumerator`, `IAudioEndpointVolume`) | Około 200 linii zamiast całego NAudio. |
+
+### Zależności (każda uzasadniona)
+
+| Paczka | Licencja | Po co | Bez niej |
+|---|---|---|---|
+| WPF-UI | MIT | okno ustawień w stylu Win11 | ręczne style, sporo pracy |
+| Microsoft.Web.WebView2 | MS (darmowa) | panel web | nie da się |
+| LibreHardwareMonitorLib | MPL-2.0 | temperatury CPU/GPU, obciążenie GPU | temp. CPU nieosiągalna |
+| Ical.Net | MIT | parser ICS z wydarzeniami cyklicznymi (RRULE) | własny parser RRULE to dużo błędogennej pracy |
+| QRCoder | MIT | kod QR do parowania telefonu | własny enkoder QR to zbędna praca |
+| PresentMon (konsola, exe od Intela) | MIT | FPS przez ETW | własna analiza zdarzeń DxgKrnl/DXGI to tygodnie pracy |
+| xUnit (tylko projekt testów) | Apache-2.0 | testy parserów LRC/ICS/ustawień | brak testów |
+| Microsoft.AspNetCore.App (framework, nie NuGet) | MIT | serwer pilota (Kestrel + WebSocket) | HttpListener wymaga `netsh urlacl` (admin) do nasłuchu w LAN |
+
+Darmowe API: LRCLIB, Open-Meteo (+ ich geokodowanie miasta), Twitch IRC (anonimowo), prywatny link ICS z Google. Żadne nie wymaga konta ani klucza.
+
+---
+
+## 2. Architektura
+
+### 2.1 Projekty
+
+```
+NotchPC.sln
+├─ src/NotchPC.App        WPF: okna, notch, panele, widgety, tray, ustawienia, serwer pilota
+├─ src/NotchPC.Core       logika bez UI: modele, ustawienia, parsery (LRC, ICS), interfejsy usług
+├─ src/NotchPC.Platform   interop Win32/WinRT: Core Audio, SMTC, Graphics.Capture, DDC/CI, schowek, hooki okien
+├─ src/NotchPC.Sensors    osobny mały proces: LibreHardwareMonitor + PresentMon, wysyła dane przez named pipe
+└─ tests/NotchPC.Tests    xUnit dla Core
+```
+
+**Dlaczego czujniki w osobnym procesie:**
+- jeśli kiedyś będą potrzebne uprawnienia admina (temp. CPU), podnosimy tylko ten mały proces, a nie całą aplikację;
+- aplikacja główna **musi** działać bez admina, bo inaczej przeciąganie plików z Eksploratora na notch nie zadziała (Windows blokuje drag&drop z procesu o niższych uprawnieniach do wyższego, czyli UIPI);
+- proces czujników działa tylko wtedy, gdy widget statystyk albo nakładka gry jest widoczna. W innym razie jest zamknięty i daje 0% CPU.
+
+### 2.2 Moduły i cykl życia (klucz do 0% CPU)
+
+Każda funkcja to moduł:
+
+```csharp
+interface IModule {
+    string Id { get; }
+    void Initialize();      // rejestracja, bez wątków i timerów
+    void OnVisible();       // panel lub widget pokazany: start odświeżania
+    void OnHidden();        // schowany: stop timerów, zwolnienie zasobów
+}
+```
+
+Zasady:
+- **Żadnych timerów, gdy nic nie jest widoczne.** Timery istnieją tylko między `OnVisible` i `OnHidden`.
+- Wszystko, co się da, działa na zdarzeniach systemowych:
+  - SMTC: `MediaPropertiesChanged`, `PlaybackInfoChanged`, `TimelinePropertiesChanged`;
+  - schowek: `AddClipboardFormatListener` (wiadomość `WM_CLIPBOARDUPDATE`);
+  - pierwszy plan i pełny ekran: `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` oraz rejestracja jako appbar (Windows sam wysyła `ABN_FULLSCREENAPP`);
+  - głośność: `IAudioEndpointVolumeCallback`;
+  - zmiana monitorów i DPI: `WM_DISPLAYCHANGE`, `WM_DPICHANGED`.
+- Najechanie myszą na notch to zwykłe `MouseEnter` okna, bez odpytywania pozycji kursora.
+- WebView2 tworzony leniwie i zamykany po N sekundach od schowania (sam trzyma ~100–150 MB RAM).
+- Animacje WPF tylko podczas rozwijania i zwijania. Po skończeniu nie ma żadnych `CompositionTarget.Rendering`.
+
+### 2.3 Okna
+
+| Okno | Typ | Uwagi |
+|---|---|---|
+| Notch (jeden na monitor albo na wybranym) | bez ramki, `AllowsTransparency`, topmost, `WS_EX_TOOLWINDOW` (nie ma go w Alt+Tab) | stały rozmiar „rozwiniętego” obszaru. Kształt i rozmiar animuje się w środku, bez zmiany rozmiaru okna, bo zmiana rozmiaru HWND co klatkę szarpie. Obszar poza pigułką jest „przezroczysty dla kliknięć” (hit-test). |
+| Panel web | **osobne, zwykłe (nie warstwowe) okno** pod notchem | WebView2 nie renderuje się w oknie z `AllowsTransparency=True` (to tzw. „airspace”). Zaokrąglenie robi DWM (`DWMWA_WINDOW_CORNER_PREFERENCE`), więc rogi mają ~8 px, a nie tyle co pigułka. |
+| Toasty | warstwowe okno topmost, wyjeżdża z notcha | |
+| Widgety pulpitu | jedno okno na widget, przypięte do pulpitu | patrz ryzyko R4 |
+| Nakładka gry | cienki pasek, topmost, `WS_EX_TRANSPARENT` (kliknięcia przechodzą do gry) | |
+| Notch na pasku zadań | osobne małe okno nad paskiem | patrz ryzyko R8 |
+| Ustawienia | WPF-UI `FluentWindow` z Mica | zwykłe okno aplikacji |
+
+### 2.4 Wygląd (do potwierdzenia po screenach)
+
+- Pigułka: czarna, prawie nieprzezroczysta (jak Dynamic Island), promień = połowa wysokości.
+- Panele po rozwinięciu: ciemne (#141414–#1C1C1C przy ~85–92% krycia), promień 24–28 px, białe ikony liniowe (Segoe Fluent Icons albo własne ścieżki SVG).
+- Animacja: sprężynka (`ElasticEase`/`BackEase` z małą amplitudą, ok. 300–350 ms) na szerokości, wysokości i promieniu. Zawartość pojawia się z opóźnionym fade-in.
+- **Rozmycie tła:** patrz ryzyko R1. Proponuję prawdziwy akryl (DWM) tylko tam, gdzie okno jest prostokątem z małym zaokrągleniem, czyli widgety, panel web i ustawienia. Animowany notch dostaje ciemne półprzezroczyste tło bez prawdziwego rozmycia.
+- Motyw: ciemny domyślnie, kolor akcentu z ustawień albo z systemu.
+
+### 2.5 Ustawienia, języki, autostart
+
+- `%AppData%\NotchPC\settings.json` (System.Text.Json, wersjonowanie schematu i migracje). Zapis atomowy: plik tymczasowy, potem zamiana.
+- Sekrety (link ICS, token pilota) szyfrowane DPAPI (`ProtectedData`, tylko dla Twojego konta Windows).
+- Języki: `Strings.resx` (EN, domyślny) i `Strings.pl.resx`. Przełączanie bez restartu przez obiekt z `INotifyPropertyChanged` i indeksatorem. Kolejny język to po prostu kolejny plik `.resx`.
+- Autostart: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, bez admina.
+- Konfigurowalne: włączone zakładki i ich kolejność, włączone widgety i ich pozycje (per monitor), monitor notcha, motyw, akcent, język, opóźnienie rozwijania, skróty.
+
+### 2.6 Wydawanie
+
+Etapy 1–5: zwykły folder `publish` (framework-dependent, potrzebny .NET 10 Desktop Runtime) albo self-contained jednym plikiem.
+Jeśli zgodzisz się na „tożsamość pakietu” (R2), dochodzi rejestracja *sparse package* przy pierwszym uruchomieniu.
+
+---
+
+## 3. Ryzyka i ograniczenia (powiedziane wprost)
+
+### R1. Rozmycie (blur) pod animowanym notchem
+WPF w trybie przezroczystym (`AllowsTransparency`) **nie umie** rozmyć tego, co jest pod oknem. Systemowy akryl/Mica (DWM) działa tylko na całe okno-prostokąt z zaokrągleniem ~8 px i nie podąża za animowanym kształtem pigułki. Nieudokumentowane `SetWindowCompositionAttribute` (stary akryl) rozmywa cały prostokąt okna, więc widać rozmyte „kanciaste” tło poza pigułką.
+**Propozycja:** pigułka i panele notcha ciemne półprzezroczyste bez rozmycia (Dynamic Island i tak jest czarny), a prawdziwy akryl na widgetach, panelu web i w ustawieniach.
+
+### R2. Odczyt powiadomień systemowych wymaga tożsamości pakietu
+`UserNotificationListener` wymaga zadeklarowania capability `userNotificationListener` w manifeście pakietu, czyli aplikacja musi mieć **package identity**. Zwykły WPF tego nie ma (są zgłoszenia błędu `0x80070490` mimo statusu „Allowed”). Opcje:
+- **A) Sparse package (polecam):** aplikacja dalej jest zwykłym exe, ale rejestruje mały pakiet MSIX „z zewnętrzną lokalizacją”. Pakiet musi być podpisany. Wystarczy własny certyfikat, ale trzeba go raz zainstalować w „Zaufane osoby” komputera (**jedno okno UAC**). Potem w Ustawieniach Windows → Prywatność → Powiadomienia dajesz zgodę.
+- B) Pełne MSIX dla całej aplikacji: to samo z certyfikatem, ale więcej ograniczeń (wirtualizacja AppData i rejestru, autostart przez StartupTask).
+- C) Bez czytania powiadomień systemowych: tylko własne toasty NotchPC (muzyka, timer, kalendarz, schowek, pilot).
+Nawet z tożsamością dostajesz **tekst i ikonę** powiadomienia, ale nie możesz z niego odpowiedzieć ani kliknąć jego przycisków. To ograniczenie API.
+
+### R3. Temperatura CPU wymaga sterownika jądra
+LibreHardwareMonitor przeszedł z WinRing0 (Defender oznacza go jako podatny sterownik) na **PawnIO**, który trzeba **zainstalować osobno** (instalacja sterownika wymaga admina). Bez niego nie ma temp. CPU (ani zegarów i watów CPU).
+- Bez admina działa: obciążenie CPU (`GetSystemTimes`), RAM, sieć (statystyki interfejsu), **obciążenie i temperatura RTX 2070** (NVAPI).
+- Temp. CPU: (a) jednorazowo instalujesz PawnIO, a proces `NotchPC.Sensors` startuje z Harmonogramu zadań z najwyższymi uprawnieniami (bez UAC przy każdym logowaniu); albo (b) widget pokazuje „—” zamiast temp. CPU.
+Dokładne wymagania PawnIO (czy sam odczyt potrzebuje podniesionego procesu) sprawdzę w etapie 3, zanim cokolwiek obiecam. **Do weryfikacji.**
+
+### R4. Przypinanie widgetów „do pulpitu”
+Klasyczny trik (osadzenie okna w `WorkerW` za ikonami pulpitu) jest nieudokumentowany i w nowszych Windows 11 struktura okien pulpitu się zmieniła. Na buildzie 26300 trzeba to sprawdzić w praktyce. Plan B: okno „zawsze na spodzie” (`HWND_BOTTOM`) bez paska zadań, które po Win+D wraca na miejsce. Pierwsza rzecz w etapie 3 to krótki test obu podejść na Twoim PC.
+
+### R5. FPS w grach
+| Opcja | Admin? | Dokładność | Ryzyko |
+|---|---|---|---|
+| **PresentMon (ETW)** | nie, jeśli jesteś w grupie „Użytkownicy dzienników wydajności”, **a jesteś** | dokładne, DX9–12, Vulkan, OpenGL | brak. To tylko odczyt zdarzeń systemu, nic nie wstrzykujemy do gry. |
+| Wstrzykiwanie / hook (jak RTSS) | nie | dokładne | **anty-cheaty (FACEIT, Vanguard, EAC) mogą to wykryć i zbanować**, odpada |
+| `DwmGetCompositionTimingInfo` | nie | mierzy odświeżanie pulpitu, nie gry | bezużyteczne przy fullscreenie |
+| Liczniki „GPU Engine” (PDH) | nie | to obciążenie GPU, nie FPS | nie daje FPS |
+
+**Rekomendacja:** PresentMon (exe konsolowe, MIT), uruchamiany przez `NotchPC.Sensors` tylko przy włączonej nakładce, filtrowany do procesu na pierwszym planie.
+Ograniczenie: gry w **prawdziwym exclusive fullscreen** (rzadkie, głównie stare DX9/DX11 z wyłączonymi optymalizacjami pełnoekranowymi) mogą zasłonić każde okno topmost. W trybie bez ramki i przy domyślnych „optymalizacjach pełnoekranowych” Win11 nakładka jest widoczna.
+
+### R6. Wi-Fi
+- Ten PC **nie ma karty Wi-Fi**.
+- Na Windows 11 24H2+ skanowanie sieci i odczyt SSID wymaga włączonej **lokalizacji dla aplikacji klasycznych** (Ustawienia → Prywatność i zabezpieczenia → Lokalizacja → „Zezwalaj aplikacjom klasycznym…”), bo lista sieci zdradza położenie.
+- Propozycja: kafelek Wi-Fi pokazuje się tylko, gdy jest karta Wi-Fi. Na tym PC zamiast niego jest kafelek „Sieć” (status Ethernet i VPN, skrót do ustawień).
+
+### R7. Jasność
+Na desktopie tylko DDC/CI (`SetMonitorBrightness` z `dxva2.dll`, bez admina). Musi być włączone w menu monitora. Każda zmiana trwa 50–100+ ms, więc suwak wysyła wartość z opóźnieniem (debounce). Część monitorów (np. przez niektóre przejściówki lub stacje dokujące) nie obsługuje DDC/CI. Wtedy suwak jest wyszarzony.
+
+### R8. Notch na pasku zadań (Windows 11)
+Windows 11 nie obsługuje już „deskbandów” (własnych elementów w pasku). Jedyne wyjście to osobne małe okno topmost nałożone na pasek. Ryzyko: po kliknięciu paska ten potrafi wskoczyć nad nasze okno. Trzeba będzie je „podnosić” na zdarzeniu pierwszego planu. To w ostatnim etapie, jako eksperyment.
+
+### R9. Telefon (pilot)
+- „Prawdziwe” PWA (ikona bez paska przeglądarki, service worker) wymaga **HTTPS z zaufanym certyfikatem**. Po LAN na `http://192.168.x.x` telefon tego nie zainstaluje jako PWA. Będzie to strona otwarta z kodu QR, którą można dodać do ekranu głównego jako skrót (otworzy się w Chrome). Pełne PWA wymagałoby własnej domeny i certyfikatu, czyli konta i opłat, więc odpada.
+- Przy pierwszym nasłuchu w LAN Windows Firewall zapyta o zgodę (sieć prywatna). To jedno okno UAC.
+- Bezpieczeństwo: losowy token w QR, serwer odrzuca adresy spoza podsieci lokalnej, WebSocket z tokenem, możliwość unieważnienia sparowania, wyłączenie PC tylko z potwierdzeniem na PC lub telefonie (do wyboru w ustawieniach).
+- Touchpad i klawiatura przez `SendInput`: **nie działa w oknach uruchomionych jako admin** (UIPI) ani na ekranie UAC. Część gier z anty-cheatem ignoruje wstrzyknięte zdarzenia.
+
+### R10. Nagrywanie ekranu
+`Windows.Graphics.Capture` daje **tylko obraz, bez dźwięku**. Dźwięk to osobne przechwytywanie WASAPI loopback i synchronizacja w enkoderze (Media Foundation). Proponuję najpierw wideo bez dźwięku (MP4 H.264 przez Media Foundation, sprzętowo na NVENC), dźwięk jako osobny krok. Żółta ramka przechwytywania: można ją wyłączyć (`IsBorderRequired = false`), ale wymaga to zgody użytkownika, a dla aplikacji bez pakietu to **do weryfikacji**.
+
+### R11. Muzyka i teksty
+- SMTC działa bez pakietu i bez admina. Spotify, przeglądarki (Chromium), Windows Media Player i większość odtwarzaczy to obsługują.
+- Pozycja utworu z SMTC przychodzi rzadko (niektóre aplikacje wysyłają ją tylko przy pauzie lub przewijaniu). Pasek i teksty będą liczone lokalnie od ostatniej znanej pozycji. Przy aplikacjach, które w ogóle nie podają pozycji, synchronizacja tekstu nie zadziała, wtedy pokażę tekst bez podświetlania.
+- LRCLIB nie ma wszystkiego. Gdy brak tekstu synchronizowanego, pokazuję zwykły, a gdy nic nie ma, piszę „brak tekstu”. Wyniki trzymam w cache na dysku.
+- „Falujący pasek”: animacja działa tylko, gdy panel jest widoczny i muzyka gra.
+
+### R12. Mikrofon i słuchawki
+Wyciszenie mikrofonu: `IAudioEndpointVolume.SetMute` na domyślnym urządzeniu nagrywania. Działa, ale niektóre aplikacje (Discord z własnym przetwarzaniem) mają własne wyciszenie, którego to nie zmienia. To wyciszenie na poziomie systemu.
+
+### R13. Schowek: prywatność
+Menedżery haseł oznaczają kopiowane hasła formatami `ExcludeClipboardContentFromMonitorProcessing` / `CanIncludeInClipboardHistory=0`. Respektuję je i takich wpisów nie zapisuję.
+
+### R14. Twitch
+Anonimowe IRC (`justinfan…`, WebSocket `wss://irc-ws.chat.twitch.tv`) działa tylko do odczytu. Emotki Twitcha przychodzą w tagach i wczytuję je z CDN. Emotki BTTV/7TV wymagają ich API (darmowe, bez kont), ale to opcja na później.
+
+---
+
+## 4. Etapy
+
+Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje się bez ostrzeżeń), testy xUnit dla logiki, commit i krótki raport (co działa, jak testować krok po kroku, co nie wyszło). Kolejny etap zaczynam od `main` po Twoim „ok”.
+
+### Etap 1: szkielet + notch + animacje
+- Solucja, projekty, `Directory.Build.props` (nullable, warnings as errors, analizatory).
+- Manifest PerMonitorV2 DPI, jedna instancja (mutex), tray (Pokaż/Ukryj, Ustawienia, Zakończ), autostart.
+- Ustawienia JSON + DPAPI, języki PL/EN (infrastruktura), puste okno Ustawień (WPF-UI).
+- Notch: pigułka u góry, rozwijanie po najechaniu (z małym opóźnieniem), zwijanie po wyjechaniu, pasek zakładek (ikony i placeholdery), wybór monitora, poprawne DPI na obu ekranach, ukrywanie przy pełnoekranowej aplikacji (`ABN_FULLSCREENAPP`).
+- Pomiar: 0% CPU w spoczynku (Menedżer zadań i PerfView/`dotnet-counters`).
+
+### Etap 2: muzyka + tekst
+- SMTC: okładka, tytuł, wykonawca, prev/play/next, pasek postępu (z falą), przewijanie, głośność systemowa, wyciszenie mikrofonu.
+- „Mini” stan notcha podczas grania (okładka i fala w pigułce, jak w Dynamic Island).
+- LRCLIB: tekst synchronizowany, przewijanie, podświetlona linia, cache.
+
+### Etap 3: widgety pulpitu
+- Test przypinania (R4), potem: Focus timer (25+5, start, −, +, toast na koniec), pogoda (Open-Meteo, miasto z ustawień), kalendarz (ICS, najbliższe wydarzenie), statystyki (CPU/GPU/RAM, temperatury, download/upload) przez `NotchPC.Sensors`.
+- Przeciąganie i zapamiętywanie pozycji per monitor.
+
+### Etap 4: schowek, półka na pliki, zrzuty
+- Historia schowka (tekst, obrazy, pliki), przypinanie, wyszukiwanie, limit, czyszczenie.
+- Półka: upuszczenie pliku na notch zostawia go tam, można przeciągnąć dalej (przechowuję ścieżkę, nie kopię, chyba że zechcesz inaczej).
+- Panel aplikacji: Screenshot (cały ekran lub okno, Windows.Graphics.Capture), Snip (własne zaznaczanie obszaru), Record (uruchamia ShareX), skróty do aplikacji z „Add”.
+
+### Etap 5: szybkie ustawienia
+- Głośność (+ wybór urządzenia wyjściowego), mikrofon, jasność (DDC/CI), sieć / Wi-Fi (R6), ewentualnie tryb Nie przeszkadzać (otwarcie ustawień; programowego przełącznika nie ma w publicznym API, **do weryfikacji**).
+
+### Etap 6: powiadomienia
+- Własne toasty w stylu notcha (dla wszystkich modułów).
+- Historia powiadomień systemowych, jeśli wybierzesz opcję A lub B z R2.
+
+### Etap 7: nakładka gier
+- Wykrywanie gry (proces na pierwszym planie, pełny ekran, lista gier w ustawieniach), pasek: FPS, CPU% i temp., GPU% i temp., RAM%, godzina. Skrót do pokazania i ukrycia.
+
+### Etap 8: pilot w telefonie
+- Kestrel w LAN, kod QR z tokenem, strona na telefon: touchpad, klawiatura, muzyka, uruchamianie aplikacji, tryb gry, slajdy, wyłączenie PC z potwierdzeniem. Unieważnianie parowania.
+
+### Etap 9: reszta
+- Panel web (WebView2), czat Twitcha, notch na pasku zadań (eksperyment, R8), zakładka słuchawek (wybór wyjścia audio + mikser aplikacji), dopracowanie motywów i konfiguracji, instalator lub skrypt publikacji.
+
+---
+
+## 5. Decyzje (17.11.2026)
+
+| Temat | Decyzja |
+|---|---|
+| Runtime | **.NET 10** (LTS) |
+| Powiadomienia systemowe (R2) | **Sparse package**: własny certyfikat instalowany raz (UAC), zgoda w Ustawieniach Windows |
+| Temp. CPU (R3) | **PawnIO + proces `NotchPC.Sensors` z Harmonogramu zadań** z najwyższymi uprawnieniami (konfiguracja jednorazowa) |
+| Rozmycie (R1) | **Notch ciemny półprzezroczysty bez rozmycia**, prawdziwy akryl na widgetach, panelu web i w ustawieniach |
+| Monitory | **Jeden notch na wybranym monitorze** (domyślnie główny), zmiana w ustawieniach |
+| Zakładka „słuchawki” | **Przełączanie urządzenia wyjściowego + mikser głośności aplikacji** (Core Audio `IAudioSessionManager2`, bez admina) |
+| Historia schowka | **Na dysku, szyfrowana DPAPI**, limit wpisów, hasła z menedżerów pomijane |
+| Nagrywanie (R10) | **Bez własnego nagrywania.** Przycisk Record uruchamia ShareX (masz go w `C:\Moje\ShareX`) w trybie nagrywania. Argumenty wiersza poleceń ShareX sprawdzę w etapie 4 (**do weryfikacji**). |
+
+### Otwarte (domyślne założenia, jeśli nie zmienisz)
+
+- **Screeny `./ref`:** brak. Wrzuć je do `C:\Moje\NotchApp\ref`, a dopasuję sekcję 2.4 przed etapem 1.
+- **Kafelek Wi-Fi:** pokazuje się tylko, gdy jest karta Wi-Fi. Na tym PC zamiast niego jest kafelek „Sieć”.
+- **Zakładka „telefon”:** status pilota, kod QR do parowania, lista sparowanych urządzeń.
+- **Półka na pliki:** trzyma ścieżkę do pliku (bez kopiowania). Jeśli oryginał zniknie, wpis się wyszarza.
+- **Miasto do pogody:** wpisywane w ustawieniach (bez lokalizacji Windows).
