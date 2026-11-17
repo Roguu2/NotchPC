@@ -229,7 +229,7 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 - Poprawka: tekst znikał po ok. minucie utworu, bo lista linii była przycinana do wysokości karty („layout clipping” w siatce). Lista siedzi teraz w `Canvas`.
 - Zmierzone zużycie CPU (i9-9900K, % jednego rdzenia):
   - nic nie gra albo nic nie widać: 0;
-  - pigułka z animowanym equalizerem (15 kl./s): ~0,4;
+  - pigułka z animowanym equalizerem (15 kl./s): ~3 (poprawione w etapie 3: wcześniejsze ~0,4 było błędnym pomiarem; to stały narzut WPF na każdą klatkę przezroczystego okna, niezależny od jego rozmiaru);
   - pigułka bez animacji: nie zmierzone wiarygodnie (pomiar zaburzyło otwarte okno ustawień);
   - rozwinięty panel muzyki: ~1,6;
   - karta z tekstem: ~1,7.
@@ -238,6 +238,21 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 ### Etap 3: widgety pulpitu
 - Test przypinania (R4), potem: Focus timer (25+5, start, −, +, toast na koniec), pogoda (Open-Meteo, miasto z ustawień), kalendarz (ICS, najbliższe wydarzenie), statystyki (CPU/GPU/RAM, temperatury, download/upload) przez `NotchPC.Sensors`.
 - Przeciąganie i zapamiętywanie pozycji per monitor.
+
+**Stan po etapie 3 (17.11.2026):**
+- **R4 rozwiązane:** na buildzie 26300 okno-dziecko Progmana odpada, bo Progman ma `WS_EX_NOREDIRECTIONBITMAP`, a przezroczyste okna WPF (UpdateLayeredWindow) się w nim nie rysują (sprawdzone prototypem). Widgety to zwykłe okna narzędziowe, które hak `WM_WINDOWPOSCHANGING` trzyma tuż nad pulpitem. Win+D wynosi pulpit na wierzch dopiero po animacji, więc po aktywacji pulpitu widgety podnoszą się ponownie po 0,35 s i 0,9 s. Restart Explorera: `TaskbarCreated`.
+- **Widoczność:** widget uznaje się za widoczny, gdy choć jeden z 5 punktów nie jest zasłonięty (`WindowFromPoint`). Sprawdzane jest to na zdarzeniach (pierwszy plan, minimalizacja, przesunięcie okna, blokada sesji), a statystyki dodatkowo przy każdym odczycie. Gdy widget jest zasłonięty, proces czujników jest zamykany.
+- **Czujniki** (`NotchPC.Sensors`, osobny proces w `.\sensors`): bez admina działają CPU %, GPU % i temperatura GPU (NVAPI), RAM i sieć. Temperatura CPU wymaga PawnIO i trybu administratora (zadanie w Harmonogramie, przycisk w ustawieniach). Tego trybu nie testowałem, bo wymaga instalacji PawnIO i okna UAC po Twojej stronie.
+- **Wygląd:** widgety są ciemne i półprzezroczyste, bez prawdziwego akrylu, spójnie z notchem. Systemowy akryl DWM w Windows 11 rysuje się tylko w aktywnym oknie, a widgety nigdy nie są aktywne (**do weryfikacji**, nie testowałem).
+- **Pogoda i kalendarz:** odświeżane co 30 i 15 min (tylko sieć, bez timerów interfejsu). Kalendarz odświeża wyświetlany czas raz na minutę tylko wtedy, gdy jest widoczny.
+- **Okno notcha** po zwinięciu zmniejsza się do rozmiaru pigułki, a powiększa się tylko na czas rozwinięcia.
+- **Poprawki po etapie 3:**
+  - dwa tryby układu widgetów: **siatka** (domyślnie: przyciąganie do kratek co 16 px, margines 24 px, odstęp ≥ 12 px, bez nachodzenia; upuszczony na inny widget przesuwa się na najbliższe wolne miejsce; podczas przesuwania kropki siatki) i **swobodny**;
+  - zmiana rozmiaru za prawy dolny róg; zawartość skaluje się równomiernie (mniejsza z proporcji szerokości i wysokości), a nadmiar miejsca jest wyśrodkowany;
+  - przeciąganie i zmiana rozmiaru są własne (z przechwyceniem myszy), żeby siatka działała na żywo; ruch zaczyna się po 4 px, więc kliknięcia i dwuklik w tarczę timera działają dalej;
+  - **widgety responsywne zamiast skalowania:** tekst ma stały rozmiar, a większy widget pokazuje więcej danych. Pogoda: siatka prognozy godzinowej albo dziennej (przełącznik w widgecie, tyle kafelków, ile się zmieści). Kalendarz: od wysokości 140 lista wydarzeń na 60 dni (przewijana kółkiem), od 330×250 siatka miesiąca z wyborem dnia. Timer: tarcza rośnie, od wysokości 140 podsumowanie dnia (sesje i minuty, zerowane o północy). Statystyki: nazwy podzespołów i wykres ostatniej minuty;
+  - po Win+D widgety podnoszą się po 0,35 / 0,9 / 1,6 / 2,5 s, bo moment wyniesienia pulpitu bywa różny;
+  - w pigułce tytuł i wykonawca; za długi tekst po zmianie utworu przewija się 3 razy (30 px/s, pauzy na końcach, zanikające brzegi) i staje. Pigułka z equalizerem i przewijaniem: ~2,6% jednego rdzenia.
 
 ### Etap 4: schowek, półka na pliki, zrzuty
 - Historia schowka (tekst, obrazy, pliki), przypinanie, wyszukiwanie, limit, czyszczenie.

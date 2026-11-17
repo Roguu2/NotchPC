@@ -10,6 +10,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
+using NotchPC.App.Widgets;
 using NotchPC.Core.Layout;
 using NotchPC.Core.Localization;
 using NotchPC.Core.Settings;
@@ -35,14 +36,18 @@ public partial class NotchWindow : Window
 
     // Sizes in DIPs.
     private const double CollapsedWidth = 180;
-    private const double MiniPlayerWidth = 236;
+    private const double MiniPlayerWidth = 330;
     private const double CollapsedHeight = 32;
     private const double CollapsedRadius = 16;
     private const double ExpandedWidth = 470;
     private const double ExpandedHeight = 190;
     private const double ExpandedRadius = 28;
+    // The window is resized between two fixed "canvases" (never during an animation). WPF redraws and copies the
+    // whole transparent window on every animation frame, so the small collapsed canvas keeps the pill's equalizer cheap.
     private const double CanvasWidth = ExpandedWidth + 90;   // room for spring overshoot
     private const double CanvasHeight = 64 + ExpandedHeight + 24; // 64 = max top offset
+    private const double CollapsedCanvasWidth = MiniPlayerWidth + 64;
+    private const double CollapsedCanvasExtraHeight = CollapsedHeight + 14;
     private const double LyricsGap = 12;
     private const int WmDisplayChange = 0x007E;
 
@@ -65,6 +70,7 @@ public partial class NotchWindow : Window
     private bool _userHidden;
     private bool _miniActive;
     private bool _equalizerRunning;
+    private bool _largeCanvas;
     private int _animationGeneration;
 
     internal NotchWindow(SettingsService settings, MusicViewModel music)
@@ -73,13 +79,14 @@ public partial class NotchWindow : Window
         _music = music;
         InitializeComponent();
 
-        Width = CanvasWidth;
-        Height = CanvasHeight;
+        Width = CollapsedCanvasWidth;
+        Height = CollapsedCanvasExtraHeight + _settings.Current.Notch.TopOffset;
         TabBar.ItemsSource = _tabs;
         Island.CornerRadius = new CornerRadius(IslandRadius); // the DP callback only fires on changes
         ExpandedContent.Width = ExpandedWidth - 2;
         ExpandedContent.Height = ExpandedHeight - 2;
         MusicPanel.DataContext = music;
+        WidgetsPanel.DataContext = new WidgetsTabViewModel(settings);
         _defaultBackground = Island.Background;
 
         // Timers only run for the short moment between a hover change and the reaction.
@@ -193,7 +200,9 @@ public partial class NotchWindow : Window
         }
 
         _monitor = monitor;
-        var rect = NotchLayout.TopCenter(monitor, CanvasWidth, CanvasHeight);
+        var rect = _largeCanvas
+            ? NotchLayout.TopCenter(monitor, CanvasWidth, CanvasHeight)
+            : NotchLayout.TopCenter(monitor, CollapsedCanvasWidth, _settings.Current.Notch.TopOffset + CollapsedCanvasExtraHeight);
         if (WindowHelper.GetBounds(_hwnd) != rect)
         {
             WindowHelper.PlaceTopmost(_hwnd, rect);
@@ -277,6 +286,7 @@ public partial class NotchWindow : Window
         }
 
         _expanded = true;
+        SetCanvas(large: true);
         WindowHelper.BringToTopmost(_hwnd);
 
         // While music plays the pill is the mini-player: opening it should show the player.
@@ -313,6 +323,7 @@ public partial class NotchWindow : Window
             {
                 ExpandedContent.Visibility = Visibility.Collapsed;
                 UpdateIslandBackground();
+                SetCanvas(large: false);
             }
         });
         FadeMiniPlayer(show: _miniActive, delayMs: 160);
@@ -342,6 +353,7 @@ public partial class NotchWindow : Window
         MiniPlayer.Visibility = _miniActive ? Visibility.Visible : Visibility.Collapsed;
         ApplyTopOffset();
         SetHotZone(expanded: false);
+        SetCanvas(large: false);
         UpdateIslandBackground();
         UpdatePanelVisibility();
         UpdateEqualizer();
@@ -413,6 +425,20 @@ public partial class NotchWindow : Window
         }
     }
 
+    /// <summary>Switches the window between the small (collapsed) and large (expanded) canvas; never during an animation.</summary>
+    private void SetCanvas(bool large)
+    {
+        if (_largeCanvas == large && _hwnd != IntPtr.Zero)
+        {
+            return;
+        }
+
+        _largeCanvas = large;
+        Width = large ? CanvasWidth : CollapsedCanvasWidth;
+        Height = large ? CanvasHeight : _settings.Current.Notch.TopOffset + CollapsedCanvasExtraHeight;
+        Reposition();
+    }
+
     private void ApplyTopOffset() => Island.Margin = new Thickness(0, _settings.Current.Notch.TopOffset, 0, 0);
 
     // ---------------------------------------------------------------- tabs
@@ -440,8 +466,10 @@ public partial class NotchWindow : Window
 
         SelectedTab = tab;
         var isMusic = tab?.Id == TabIds.Music;
+        var isWidgets = tab?.Id == TabIds.Widgets;
         MusicPanel.Visibility = isMusic ? Visibility.Visible : Visibility.Collapsed;
-        Placeholder.Visibility = isMusic ? Visibility.Collapsed : Visibility.Visible;
+        WidgetsPanel.Visibility = isWidgets ? Visibility.Visible : Visibility.Collapsed;
+        Placeholder.Visibility = isMusic || isWidgets ? Visibility.Collapsed : Visibility.Visible;
         UpdatePanelVisibility();
         UpdateIslandBackground();
     }
@@ -478,6 +506,11 @@ public partial class NotchWindow : Window
                 break;
             case nameof(MusicViewModel.Cover):
                 MiniCover.ImageSource = _music.Cover;
+                break;
+            case nameof(MusicViewModel.Title):
+            case nameof(MusicViewModel.ArtistText):
+                MiniTitle.Title = _music.Title;
+                MiniTitle.Artist = _music.HasMedia && !string.IsNullOrWhiteSpace(_music.ArtistText) ? _music.ArtistText : "";
                 break;
             case nameof(MusicViewModel.Accent):
                 UpdateIslandBackground();
@@ -556,6 +589,7 @@ public partial class NotchWindow : Window
     /// <summary>Equalizer bars animate (15 fps) only while the mini-player is on screen and animation is enabled.</summary>
     private void UpdateEqualizer(bool force = false)
     {
+        UpdateMarquee();
         var run = _miniActive && !_expanded && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
         if (run == _equalizerRunning && !force)
         {
@@ -587,6 +621,10 @@ public partial class NotchWindow : Window
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, a);
         }
     }
+
+    /// <summary>The pill title scrolls only while the mini-player is actually on screen.</summary>
+    private void UpdateMarquee() =>
+        MiniTitle.IsActive = _miniActive && !_expanded && IsVisible && _settings.Current.Music.ScrollLongTitles;
 
     /// <summary>On the music tab the island picks up a glow from the album cover (as in ref/Notch.jpg).</summary>
     private void UpdateIslandBackground()

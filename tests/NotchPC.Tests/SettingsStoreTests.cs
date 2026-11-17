@@ -109,6 +109,24 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Widget_settings_are_normalized()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, """
+            { "widgets": { "focusMinutes": 1, "breakMinutes": 999, "weatherLatitude": 50.0,
+                           "positions": { "timer": { "monitor": "", "x": 1, "y": 2 }, "stats": { "monitor": "\\\\.\\DISPLAY1", "x": 10, "y": 20 } } } }
+            """);
+
+        var w = new SettingsStore(FilePath).Load().Widgets;
+
+        Assert.Equal(5, w.FocusMinutes);
+        Assert.Equal(120, w.BreakMinutes);
+        Assert.Null(w.WeatherLatitude); // half a coordinate is no place
+        Assert.Equal(["stats"], w.Positions.Keys);
+        Assert.True(w.TimerEnabled && w.WeatherEnabled && w.CalendarEnabled && w.StatsEnabled);
+    }
+
+    [Fact]
     public void Settings_tab_cannot_be_disabled()
     {
         var result = SettingsStore.NormalizeTabs([new TabSetting(TabIds.Settings, false)]);

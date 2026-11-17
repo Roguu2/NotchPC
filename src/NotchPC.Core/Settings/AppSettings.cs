@@ -16,6 +16,8 @@ public sealed class AppSettings
 
     public MusicSettings Music { get; set; } = new();
 
+    public WidgetSettings Widgets { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }
@@ -45,6 +47,9 @@ public sealed class MusicSettings
     /// <summary>Animate the pill equalizer (costs a little CPU while playing); off = static bars.</summary>
     public bool AnimateMiniPlayer { get; set; } = true;
 
+    /// <summary>Scroll a title that does not fit in the pill (a few passes after each track change).</summary>
+    public bool ScrollLongTitles { get; set; } = true;
+
     /// <summary>The lyrics card was open when the app last ran.</summary>
     public bool LyricsOpen { get; set; }
 
@@ -52,7 +57,67 @@ public sealed class MusicSettings
     public CardPosition? LyricsPosition { get; set; }
 }
 
-/// <summary>Top-left of a floating card, in DIPs relative to the top-left of a monitor.</summary>
+/// <summary>Desktop widgets (stage 3).</summary>
+public sealed class WidgetSettings
+{
+    public bool TimerEnabled { get; set; } = true;
+
+    public bool WeatherEnabled { get; set; } = true;
+
+    public bool CalendarEnabled { get; set; } = true;
+
+    public bool StatsEnabled { get; set; } = true;
+
+    /// <summary>Widgets cannot be dragged (no accidental moves).</summary>
+    public bool Locked { get; set; }
+
+    /// <summary><see cref="WidgetLayoutModes.Grid"/> (snap to cells, no overlaps) or <see cref="WidgetLayoutModes.Free"/>.</summary>
+    public string LayoutMode { get; set; } = WidgetLayoutModes.Grid;
+
+    /// <summary>Grid cell size in DIPs.</summary>
+    public int GridCell { get; set; } = 16;
+
+    /// <summary>Distance between the grid and the edges of the screen's work area, in DIPs.</summary>
+    public int GridMargin { get; set; } = 24;
+
+    /// <summary>Show the dotted grid while a widget is being moved or resized.</summary>
+    public bool ShowGridWhileMoving { get; set; } = true;
+
+    public int FocusMinutes { get; set; } = 25;
+
+    public int BreakMinutes { get; set; } = 5;
+
+    /// <summary>Chosen place for the weather; null until the user picks a city.</summary>
+    public string? WeatherPlace { get; set; }
+
+    public double? WeatherLatitude { get; set; }
+
+    public double? WeatherLongitude { get; set; }
+
+    /// <summary>What a large weather widget shows below the current conditions: "hourly" or "daily".</summary>
+    public string WeatherForecast { get; set; } = "hourly";
+
+    /// <summary>Day (yyyy-MM-dd) the focus counters below belong to; they reset on a new day.</summary>
+    public string? FocusStatsDay { get; set; }
+
+    public int FocusSessionsToday { get; set; }
+
+    public int FocusMinutesToday { get; set; }
+
+    /// <summary>iCal link encrypted with DPAPI for the current Windows user (base64); never stored in plain text.</summary>
+    public string? CalendarUrlProtected { get; set; }
+
+    /// <summary>Where each widget was dragged (key = widget id); missing = default stack on the primary monitor.</summary>
+    public Dictionary<string, CardPosition> Positions { get; set; } = [];
+}
+
+public static class WidgetLayoutModes
+{
+    public const string Grid = "grid";
+    public const string Free = "free";
+}
+
+/// <summary>Top-left (and optionally size) of a floating card, in DIPs relative to the top-left of a monitor.</summary>
 public sealed class CardPosition
 {
     /// <summary>Device name of the monitor (\\.\DISPLAYn).</summary>
@@ -61,6 +126,11 @@ public sealed class CardPosition
     public double X { get; set; }
 
     public double Y { get; set; }
+
+    /// <summary>Size chosen by the user (DIPs); null = the card's natural size.</summary>
+    public double? Width { get; set; }
+
+    public double? Height { get; set; }
 }
 
 public sealed record TabSetting(string Id, bool Enabled);

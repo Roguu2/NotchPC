@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -22,9 +22,10 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 {
     private readonly SettingsService _settings;
 
-    public SettingsViewModel(SettingsService settings)
+    public SettingsViewModel(SettingsService settings, System.Net.Http.HttpClient http, Widgets.SensorsClient sensors)
     {
         _settings = settings;
+        Widgets = new WidgetSettingsViewModel(settings, http, sensors);
         MoveUpCommand = new RelayCommand<TabRow>(row => Move(row, -1), row => row is not null && Tabs.IndexOf(row) > 0);
         MoveDownCommand = new RelayCommand<TabRow>(row => Move(row, +1), row => row is not null && Tabs.IndexOf(row) < Tabs.Count - 1);
         Rebuild();
@@ -32,6 +33,9 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>The "Desktop widgets" section.</summary>
+    public WidgetSettingsViewModel Widgets { get; }
 
     public ObservableCollection<SelectOption> Languages { get; } = [];
 
@@ -97,6 +101,16 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         set
         {
             _settings.Update(s => s.Music.ShowMiniPlayer = value);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool ScrollLongTitles
+    {
+        get => _settings.Current.Music.ScrollLongTitles;
+        set
+        {
+            _settings.Update(s => s.Music.ScrollLongTitles = value);
             OnPropertyChanged();
         }
     }
