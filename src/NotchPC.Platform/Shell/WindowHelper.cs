@@ -1,0 +1,35 @@
+using NotchPC.Core.Layout;
+using NotchPC.Platform.Native;
+
+namespace NotchPC.Platform.Shell;
+
+/// <summary>Small Win32 helpers for overlay windows.</summary>
+public static class WindowHelper
+{
+    /// <summary>
+    /// Hides the window from Alt+Tab and the taskbar and stops it from taking focus when clicked
+    /// (buttons still work, the game/app under it keeps keyboard focus).
+    /// </summary>
+    public static void MakeOverlay(IntPtr hwnd, bool noActivate)
+    {
+        var ex = (long)NativeMethods.GetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE);
+        ex |= NativeMethods.WS_EX_TOOLWINDOW;
+        ex &= ~NativeMethods.WS_EX_APPWINDOW;
+        ex = noActivate ? ex | NativeMethods.WS_EX_NOACTIVATE : ex & ~NativeMethods.WS_EX_NOACTIVATE;
+        NativeMethods.SetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(ex));
+        NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0,
+            NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_FRAMECHANGED);
+    }
+
+    /// <summary>Moves/resizes the window in physical pixels and keeps it above normal windows.</summary>
+    public static void PlaceTopmost(IntPtr hwnd, ScreenRect rect) =>
+        NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, rect.Left, rect.Top, rect.Width, rect.Height, NativeMethods.SWP_NOACTIVATE);
+
+    /// <summary>Re-asserts topmost without moving (other topmost windows may have been raised over us).</summary>
+    public static void BringToTopmost(IntPtr hwnd) =>
+        NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
+            NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
+
+    public static ScreenRect? GetBounds(IntPtr hwnd) =>
+        NativeMethods.GetWindowRect(hwnd, out var r) ? new ScreenRect(r.Left, r.Top, r.Right, r.Bottom) : null;
+}

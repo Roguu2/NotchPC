@@ -106,8 +106,14 @@ Zasady:
 | Notch na pasku zadań | osobne małe okno nad paskiem | patrz ryzyko R8 |
 | Ustawienia | WPF-UI `FluentWindow` z Mica | zwykłe okno aplikacji |
 
-### 2.4 Wygląd (do potwierdzenia po screenach)
+### 2.4 Wygląd (na podstawie `ref/`)
 
+Co widać na screenach:
+- `Notch.jpg`, `Notch2.jpg`: notch to **pływający panel** odsunięty kilka px od górnej krawędzi, ze wszystkimi rogami mocno zaokrąglonymi (nie „przyklejony” do krawędzi jak w MacBooku). U góry jest rząd cienkich białych ikon-zakładek, a zębatka ustawień jest oddzielona pionową kreską. Panel aplikacji jest prawie czarny, a panel muzyki półprzezroczysty z kolorową poświatą z okładki. Tekst piosenki to **osobna karta pod notchem** z przyciskiem X.
+- `Widgets.jpg`: ciemne karty z cienką jasną ramką, promień ~16 px, liczby pisane monospace.
+- `IngameOverlay.jpg`: czarna pigułka na górze, monospace, małe paski przy CPU/GPU/RAM.
+
+Założenia:
 - Pigułka: czarna, prawie nieprzezroczysta (jak Dynamic Island), promień = połowa wysokości.
 - Panele po rozwinięciu: ciemne (#141414–#1C1C1C przy ~85–92% krycia), promień 24–28 px, białe ikony liniowe (Segoe Fluent Icons albo własne ścieżki SVG).
 - Animacja: sprężynka (`ElasticEase`/`BackEase` z małą amplitudą, ok. 300–350 ms) na szerokości, wysokości i promieniu. Zawartość pojawia się z opóźnionym fade-in.
