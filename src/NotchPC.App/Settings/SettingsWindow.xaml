@@ -1,0 +1,162 @@
+﻿<ui:FluentWindow x:Class="NotchPC.App.Settings.SettingsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:loc="clr-namespace:NotchPC.App.Localization"
+                 Title="{loc:Tr Settings.Title}"
+                 Width="620" Height="760" MinWidth="520" MinHeight="480"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <ui:FluentWindow.Resources>
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,20,0,8" />
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style x:Key="RowHint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="{loc:Tr Settings.Title}" ShowMaximize="False" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,0,24,24">
+
+                <!-- General -->
+                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.General}" />
+                <ui:CardControl Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Language}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Language.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ComboBox MinWidth="200" ItemsSource="{Binding Languages}" DisplayMemberPath="Display"
+                              SelectedItem="{Binding SelectedLanguage}" />
+                </ui:CardControl>
+                <ui:CardControl Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.StartWithWindows}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.StartWithWindows.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch IsChecked="{Binding StartWithWindows}" />
+                </ui:CardControl>
+
+                <!-- Notch -->
+                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.Notch}" />
+                <ui:CardControl Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Monitor}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Monitor.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ComboBox MinWidth="260" ItemsSource="{Binding Monitors}" DisplayMemberPath="Display"
+                              SelectedItem="{Binding SelectedMonitor}" DropDownOpened="OnMonitorDropDownOpened" />
+                </ui:CardControl>
+                <ui:CardControl Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.HideOnFullscreen}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.HideOnFullscreen.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch IsChecked="{Binding HideOnFullscreen}" />
+                </ui:CardControl>
+                <ui:CardControl Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.HoverDelay}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.HoverDelay.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding HoverDelayText}" VerticalAlignment="Center" MinWidth="56" TextAlignment="Right" Margin="0,0,10,0" />
+                        <Slider Width="180" Minimum="0" Maximum="1000" SmallChange="10" LargeChange="100"
+                                IsSnapToTickEnabled="True" TickFrequency="10" Value="{Binding HoverDelay}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ui:CardControl>
+                <ui:CardControl Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.CollapseDelay}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.CollapseDelay.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding CollapseDelayText}" VerticalAlignment="Center" MinWidth="56" TextAlignment="Right" Margin="0,0,10,0" />
+                        <Slider Width="180" Minimum="0" Maximum="2000" SmallChange="10" LargeChange="100"
+                                IsSnapToTickEnabled="True" TickFrequency="10" Value="{Binding CollapseDelay}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ui:CardControl>
+
+                <!-- Tabs -->
+                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.Tabs}" />
+                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Tabs.Hint}" Margin="2,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Tabs}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:Card Margin="0,0,0,4" Padding="14,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
+                                               FontSize="16" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" FontSize="14" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,12,0">
+                                        <ui:Button Appearance="Transparent" Padding="8,4" Margin="0,0,2,0"
+                                                   ToolTip="{loc:Tr Settings.MoveUp}"
+                                                   Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                   CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" FontSize="12" />
+                                        </ui:Button>
+                                        <ui:Button Appearance="Transparent" Padding="8,4"
+                                                   ToolTip="{loc:Tr Settings.MoveDown}"
+                                                   Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                   CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="12" />
+                                        </ui:Button>
+                                    </StackPanel>
+                                    <ui:ToggleSwitch Grid.Column="3" IsChecked="{Binding Enabled}" IsEnabled="{Binding CanToggle}" />
+                                </Grid>
+                            </ui:Card>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- About -->
+                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.About}" />
+                <ui:CardControl>
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr App.Name}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{Binding VersionText}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:Button Content="{loc:Tr Settings.OpenFolder}" Click="OnOpenFolder" />
+                </ui:CardControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</ui:FluentWindow>

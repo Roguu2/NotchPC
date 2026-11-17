@@ -1,0 +1,111 @@
+﻿using System.Windows;
+using System.Windows.Threading;
+using NotchPC.App.Infrastructure;
+using NotchPC.App.Notch;
+using NotchPC.App.Settings;
+using NotchPC.App.Tray;
+using NotchPC.Core.Localization;
+using NotchPC.Core.Settings;
+using NotchPC.Platform.Startup;
+using Wpf.Ui.Appearance;
+using Wpf.Ui.Controls;
+
+namespace NotchPC.App;
+
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "Disposed in OnExit; Application has no Dispose lifecycle.")]
+public partial class App : Application
+{
+    private SingleInstance? _singleInstance;
+    private SettingsService? _settings;
+    private NotchWindow? _notch;
+    private TrayIcon? _tray;
+    private SettingsWindow? _settingsWindow;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        _singleInstance = SingleInstance.TryAcquire();
+        if (_singleInstance is null)
+        {
+            Shutdown();
+            return;
+        }
+
+        DispatcherUnhandledException += OnUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => AppLog.Error("Unhandled exception", args.ExceptionObject as Exception);
+        AppLog.Info($"Start {typeof(App).Assembly.GetName().Version}");
+
+        _settings = new SettingsService(new SettingsStore(System.IO.Path.Combine(SettingsStore.DefaultDirectory, "settings.json")));
+        Loc.SetCulture(Loc.Resolve(_settings.Current.Language));
+        ApplicationThemeManager.Apply(ApplicationTheme.Dark, WindowBackdropType.Mica);
+        SyncAutostart(_settings.Current.StartWithWindows);
+
+        _notch = new NotchWindow(_settings);
+        _notch.SettingsRequested += (_, _) => ShowSettings();
+        _notch.Show();
+
+        System.Windows.Forms.Application.EnableVisualStyles();
+        _tray = new TrayIcon(() => _notch.IsUserHidden);
+        _tray.SettingsRequested += (_, _) => ShowSettings();
+        _tray.ToggleNotchRequested += (_, _) => _notch.IsUserHidden = !_notch.IsUserHidden;
+        _tray.ExitRequested += (_, _) => Shutdown();
+        Loc.CultureChanged += (_, _) => _tray.RefreshTexts();
+
+        _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _settings?.Flush();
+        _tray?.Dispose();
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.AllowClose = true;
+            _settingsWindow.Close();
+        }
+
+        _notch?.Close();
+        _singleInstance?.Dispose();
+        AppLog.Info("Exit");
+        base.OnExit(e);
+    }
+
+    private static void SyncAutostart(bool wanted)
+    {
+        try
+        {
+            // Rewrites the entry when the exe was moved; removes a stale one when disabled.
+            if (wanted != AutostartService.IsEnabled() || wanted)
+            {
+                AutostartService.Set(wanted);
+            }
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            AppLog.Error("Autostart registry update failed", ex);
+        }
+        catch (System.Security.SecurityException ex)
+        {
+            AppLog.Error("Autostart registry update failed", ex);
+        }
+    }
+
+    private void ShowSettings()
+    {
+        if (_settings is null)
+        {
+            return;
+        }
+
+        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings));
+        _settingsWindow.ShowAndActivate();
+    }
+
+    private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        AppLog.Error("Unhandled UI exception", e.Exception);
+        // Keep the overlay alive: a broken tab must not kill the whole app.
+        e.Handled = true;
+    }
+}

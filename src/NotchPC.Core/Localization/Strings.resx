@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Name" xml:space="preserve"><value>NotchPC</value></data>
+  <data name="App.AlreadyRunning" xml:space="preserve"><value>NotchPC is already running. Opening its settings.</value></data>
+
+  <data name="Tray.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Tray.ShowNotch" xml:space="preserve"><value>Show notch</value></data>
+  <data name="Tray.HideNotch" xml:space="preserve"><value>Hide notch</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>Exit</value></data>
+
+  <data name="Tab.music" xml:space="preserve"><value>Music</value></data>
+  <data name="Tab.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Tab.notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Tab.files" xml:space="preserve"><value>File shelf</value></data>
+  <data name="Tab.clipboard" xml:space="preserve"><value>Clipboard</value></data>
+  <data name="Tab.widgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="Tab.quick-settings" xml:space="preserve"><value>Quick settings</value></data>
+  <data name="Tab.apps" xml:space="preserve"><value>Apps &amp; capture</value></data>
+  <data name="Tab.phone" xml:space="preserve"><value>Phone remote</value></data>
+  <data name="Tab.audio" xml:space="preserve"><value>Audio devices</value></data>
+  <data name="Tab.settings" xml:space="preserve"><value>Settings</value></data>
+
+  <data name="Placeholder.ComingInStage" xml:space="preserve"><value>Coming in stage {0}</value></data>
+  <data name="Placeholder.Hint" xml:space="preserve"><value>This tab is a placeholder for now.</value></data>
+
+  <data name="Settings.Title" xml:space="preserve"><value>NotchPC settings</value></data>
+  <data name="Settings.General" xml:space="preserve"><value>General</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings.Language.Hint" xml:space="preserve"><value>Changes apply immediately.</value></data>
+  <data name="Settings.Language.System" xml:space="preserve"><value>Windows default</value></data>
+  <data name="Settings.StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Settings.StartWithWindows.Hint" xml:space="preserve"><value>Adds NotchPC to your user's startup programs (no administrator rights needed).</value></data>
+  <data name="Settings.Notch" xml:space="preserve"><value>Notch</value></data>
+  <data name="Settings.Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="Settings.Monitor.Hint" xml:space="preserve"><value>Where the notch is shown.</value></data>
+  <data name="Settings.Monitor.Primary" xml:space="preserve"><value>Primary monitor</value></data>
+  <data name="Settings.Monitor.Item" xml:space="preserve"><value>{0} – {1}×{2}, {3}%</value></data>
+  <data name="Settings.Monitor.PrimarySuffix" xml:space="preserve"><value>(primary)</value></data>
+  <data name="Settings.HoverDelay" xml:space="preserve"><value>Expand delay</value></data>
+  <data name="Settings.HoverDelay.Hint" xml:space="preserve"><value>How long the cursor rests on the pill before it opens.</value></data>
+  <data name="Settings.CollapseDelay" xml:space="preserve"><value>Collapse delay</value></data>
+  <data name="Settings.CollapseDelay.Hint" xml:space="preserve"><value>How long after the cursor leaves the panel it closes.</value></data>
+  <data name="Settings.Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Hide over fullscreen apps</value></data>
+  <data name="Settings.HideOnFullscreen.Hint" xml:space="preserve"><value>Games, videos and F11 browser windows on the notch's monitor stay uncovered.</value></data>
+  <data name="Settings.Tabs" xml:space="preserve"><value>Tabs</value></data>
+  <data name="Settings.Tabs.Hint" xml:space="preserve"><value>Choose which tabs appear in the notch. Use the arrows to change their order.</value></data>
+  <data name="Settings.MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Settings.MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Settings.About" xml:space="preserve"><value>About</value></data>
+  <data name="Settings.Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Settings.OpenFolder" xml:space="preserve"><value>Open settings folder</value></data>
+</root>
