@@ -200,7 +200,7 @@ public partial class NotchWindow : Window
         }
 
         _fullscreen.SetTargetMonitor(monitor.Bounds);
-        _lyricsWindow?.PlaceBelowNotch(monitor, LyricsTop);
+        PlaceLyricsWindow();
     }
 
     private double LyricsTop => _settings.Current.Notch.TopOffset + ExpandedHeight + LyricsGap;
@@ -625,12 +625,11 @@ public partial class NotchWindow : Window
             if (_lyricsWindow is null)
             {
                 _lyricsWindow = new LyricsWindow(_music);
+                _lyricsWindow.MovedByUser += OnLyricsMovedByUser;
+                _lyricsWindow.ResetRequested += (_, _) => _settings.Update(s => s.Music.LyricsPosition = null);
             }
 
-            if (_monitor is not null)
-            {
-                _lyricsWindow.PlaceBelowNotch(_monitor, LyricsTop);
-            }
+            PlaceLyricsWindow();
 
             if (!_lyricsWindow.IsVisible)
             {
@@ -644,6 +643,46 @@ public partial class NotchWindow : Window
             _lyricsWindow.Hide();
             _music.SetLyricsVisible(false);
         }
+    }
+
+    /// <summary>Where the user left the card (if that monitor is still connected), otherwise under the notch.</summary>
+    private void PlaceLyricsWindow()
+    {
+        if (_lyricsWindow is null)
+        {
+            return;
+        }
+
+        if (_settings.Current.Music.LyricsPosition is { } pos &&
+            MonitorService.GetMonitors().FirstOrDefault(m => string.Equals(m.DeviceName, pos.Monitor, StringComparison.OrdinalIgnoreCase)) is { } saved)
+        {
+            _lyricsWindow.PlaceAt(saved, pos.X, pos.Y);
+        }
+        else if (_monitor is not null)
+        {
+            _lyricsWindow.PlaceBelowNotch(_monitor, LyricsTop);
+        }
+    }
+
+    private void OnLyricsMovedByUser(object? sender, EventArgs e)
+    {
+        if (_lyricsWindow?.Bounds is not { } r)
+        {
+            return;
+        }
+
+        var centerX = r.Left + (r.Width / 2);
+        var centerY = r.Top + (r.Height / 2);
+        var monitors = MonitorService.GetMonitors();
+        var monitor = monitors.FirstOrDefault(m => centerX >= m.Bounds.Left && centerX < m.Bounds.Right && centerY >= m.Bounds.Top && centerY < m.Bounds.Bottom)
+                      ?? NotchLayout.SelectMonitor(monitors, null);
+        if (monitor is null)
+        {
+            return;
+        }
+
+        var (x, y) = NotchLayout.OffsetOf(r, monitor);
+        _settings.Update(s => s.Music.LyricsPosition = new CardPosition { Monitor = monitor.DeviceName, X = x, Y = y });
     }
 
     // ---------------------------------------------------------------- settings / language

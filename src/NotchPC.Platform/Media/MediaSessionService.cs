@@ -44,7 +44,8 @@ public sealed class MediaSessionService : IDisposable
 
     public Task PreviousAsync() => Run(s => s.TrySkipPreviousAsync().AsTask());
 
-    public Task SeekAsync(TimeSpan position) => Run(s => s.TryChangePlaybackPositionAsync(position.Ticks).AsTask());
+    /// <summary>Asks the player to jump to <paramref name="position"/> (absolute timeline time). True if the player accepted.</summary>
+    public Task<bool> SeekAsync(TimeSpan position) => Run(s => s.TryChangePlaybackPositionAsync(position.Ticks).AsTask());
 
     /// <summary>Album art of the current track as encoded image bytes (PNG/JPEG), or null.</summary>
     public async Task<byte[]?> GetThumbnailAsync()
@@ -90,20 +91,21 @@ public sealed class MediaSessionService : IDisposable
         _refreshGate.Dispose();
     }
 
-    private async Task Run(Func<GlobalSystemMediaTransportControlsSession, Task<bool>> action)
+    private async Task<bool> Run(Func<GlobalSystemMediaTransportControlsSession, Task<bool>> action)
     {
         if (_session is not { } s)
         {
-            return;
+            return false;
         }
 
         try
         {
-            await action(s).ConfigureAwait(false);
+            return await action(s).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
         {
             Trace?.Invoke("Media command failed", ex);
+            return false;
         }
     }
 
@@ -254,6 +256,7 @@ public sealed class MediaSessionService : IDisposable
             PlaybackRate = playback?.PlaybackRate ?? 1.0,
             Duration = duration > TimeSpan.Zero ? duration : TimeSpan.Zero,
             Position = position > TimeSpan.Zero ? position : TimeSpan.Zero,
+            TimelineStart = timeline?.StartTime ?? TimeSpan.Zero,
             PositionUpdatedAt = timeline?.LastUpdatedTime ?? DateTimeOffset.UtcNow,
             CanPlayPause = controls is not null && (controls.IsPlayPauseToggleEnabled || controls.IsPlayEnabled || controls.IsPauseEnabled),
             CanGoNext = controls?.IsNextEnabled ?? false,

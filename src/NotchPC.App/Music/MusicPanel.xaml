@@ -79,11 +79,11 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Wave progress -->
-            <controls:WaveProgressBar x:Name="Wave" Grid.Row="1" Margin="0,10,0,0" Height="20"
-                                      Progress="{Binding Progress}" CanSeek="{Binding CanSeek}"
-                                      Visibility="{Binding HasTimeline, Converter={StaticResource BoolToVis}}"
-                                      SeekRequested="OnSeek" />
+            <!-- Progress (click/drag = seek, wheel = ±5 s) -->
+            <controls:MediaProgressBar Grid.Row="1" Margin="0,10,0,0" Height="20"
+                                       Progress="{Binding Progress}" CanSeek="{Binding CanSeek}" Duration="{Binding Duration}"
+                                       Visibility="{Binding HasTimeline, Converter={StaticResource BoolToVis}}"
+                                       SeekRequested="OnSeek" SeekByRequested="OnSeekBy" />
 
             <!-- Times, mic, lyrics, volume -->
             <Grid Grid.Row="2" Margin="0,2,0,0">

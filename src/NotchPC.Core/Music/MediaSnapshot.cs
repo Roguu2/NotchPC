@@ -21,8 +21,11 @@ public sealed record MediaSnapshot
     /// <summary>Track length; zero when the app does not report a timeline.</summary>
     public TimeSpan Duration { get; init; }
 
-    /// <summary>Position at <see cref="PositionUpdatedAt"/>.</summary>
+    /// <summary>Position at <see cref="PositionUpdatedAt"/>, relative to the start of the track.</summary>
     public TimeSpan Position { get; init; }
+
+    /// <summary>Timeline start as reported by the app (almost always zero); seek requests are absolute.</summary>
+    public TimeSpan TimelineStart { get; init; }
 
     public DateTimeOffset PositionUpdatedAt { get; init; }
 

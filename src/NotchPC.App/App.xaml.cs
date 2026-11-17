@@ -66,8 +66,7 @@ public partial class App : Application
         _tray.ExitRequested += (_, _) => Shutdown();
         Loc.CultureChanged += (_, _) => _tray.RefreshTexts();
 
-        _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));
-    }
+        _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));    }
 
     protected override void OnExit(ExitEventArgs e)
     {

@@ -90,4 +90,8 @@
   <data name="Lyrics.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Lyrics.NotSynced" xml:space="preserve"><value>Lyrics without timing</value></data>
   <data name="Lyrics.Source" xml:space="preserve"><value>Lyrics: LRCLIB</value></data>
+  <data name="Lyrics.DragHint" xml:space="preserve"><value>Drag to move the card. Double-click to put it back under the notch.</value></data>
+  <data name="Settings.LyricsPosition" xml:space="preserve"><value>Lyrics card position</value></data>
+  <data name="Settings.LyricsPosition.Hint" xml:space="preserve"><value>Drag the card by its header to any place, also on another monitor.</value></data>
+  <data name="Settings.LyricsPosition.Reset" xml:space="preserve"><value>Put back under the notch</value></data>
 </root>

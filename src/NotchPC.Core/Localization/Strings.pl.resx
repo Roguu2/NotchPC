@@ -90,4 +90,8 @@
   <data name="Lyrics.Close" xml:space="preserve"><value>Zamknij</value></data>
   <data name="Lyrics.NotSynced" xml:space="preserve"><value>Tekst bez synchronizacji</value></data>
   <data name="Lyrics.Source" xml:space="preserve"><value>Tekst: LRCLIB</value></data>
+  <data name="Lyrics.DragHint" xml:space="preserve"><value>Przeciągnij, aby przenieść kartę. Kliknij dwukrotnie, aby wróciła pod notch.</value></data>
+  <data name="Settings.LyricsPosition" xml:space="preserve"><value>Położenie karty z tekstem</value></data>
+  <data name="Settings.LyricsPosition.Hint" xml:space="preserve"><value>Kartę możesz przeciągnąć za nagłówek w dowolne miejsce, także na inny monitor.</value></data>
+  <data name="Settings.LyricsPosition.Reset" xml:space="preserve"><value>Przywróć pod notch</value></data>
 </root>

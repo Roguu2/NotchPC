@@ -47,6 +47,20 @@ public sealed class MusicSettings
 
     /// <summary>The lyrics card was open when the app last ran.</summary>
     public bool LyricsOpen { get; set; }
+
+    /// <summary>Where the user dragged the lyrics card; null = under the notch.</summary>
+    public CardPosition? LyricsPosition { get; set; }
+}
+
+/// <summary>Top-left of a floating card, in DIPs relative to the top-left of a monitor.</summary>
+public sealed class CardPosition
+{
+    /// <summary>Device name of the monitor (\\.\DISPLAYn).</summary>
+    public string Monitor { get; set; } = "";
+
+    public double X { get; set; }
+
+    public double Y { get; set; }
 }
 
 public sealed record TabSetting(string Id, bool Enabled);

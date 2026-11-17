@@ -48,8 +48,9 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- Header -->
-                <Grid Grid.Row="0">
+                <!-- Header: drag to move the card, double-click to put it back under the notch -->
+                <Grid Grid.Row="0" x:Name="Header" Background="Transparent" Cursor="SizeAll"
+                      ToolTip="{loc:Tr Lyrics.DragHint}" MouseLeftButtonDown="OnHeaderMouseDown">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="40" />
                         <ColumnDefinition Width="12" />
@@ -69,29 +70,34 @@
                                    Foreground="{StaticResource IslandForegroundMuted}" />
                     </StackPanel>
                     <Button Grid.Column="3" Style="{StaticResource NotchSmallIconButton}" Content="&#xE8BB;" FontSize="11"
-                            VerticalAlignment="Top" ToolTip="{loc:Tr Lyrics.Close}" Click="OnClose" />
+                            VerticalAlignment="Top" ToolTip="{loc:Tr Lyrics.Close}" Click="OnClose" Cursor="Hand" />
                 </Grid>
 
                 <!-- Body -->
-                <Grid Grid.Row="1" x:Name="Body" Margin="0,12,0,0" ClipToBounds="True">
-                    <!-- Fade top and bottom. Absolute mapping (set in code from the body height): relative mapping
-                         would stretch over the whole translated line list, not the visible area. -->
-                    <Grid.OpacityMask>
+                <Border Grid.Row="1" x:Name="FadeHost" Margin="0,12,0,0">
+                    <!-- Fade top and bottom. The mask sits on this parent of the clipped body (Absolute mapping, height set in code).
+                         On the body itself it was measured against the whole translated line list and hid every line
+                         once the song was a minute in. -->
+                    <Border.OpacityMask>
                         <LinearGradientBrush x:Name="FadeMask" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,200">
                             <GradientStop Offset="0" Color="#00000000" />
                             <GradientStop Offset="0.12" Color="#FF000000" />
                             <GradientStop Offset="0.85" Color="#FF000000" />
                             <GradientStop Offset="1" Color="#00000000" />
                         </LinearGradientBrush>
-                    </Grid.OpacityMask>
-
-                    <!-- Synced: the list slides so the current line sits in the upper middle -->
-                    <ItemsControl x:Name="Lines" ItemsSource="{Binding LyricLines}" ItemTemplate="{StaticResource LineTemplate}"
-                                  VerticalAlignment="Top" Focusable="False">
-                        <ItemsControl.RenderTransform>
-                            <TranslateTransform x:Name="LinesShift" />
-                        </ItemsControl.RenderTransform>
-                    </ItemsControl>
+                    </Border.OpacityMask>
+                <Grid x:Name="Body" ClipToBounds="True">
+                    <!-- Synced: the list slides so the current line sits in the upper middle.
+                         In a Canvas so it keeps its full height: a Grid would layout-clip it to the body height
+                         and every line past the first screenful would vanish once scrolled up. -->
+                    <Canvas x:Name="LinesCanvas">
+                        <ItemsControl x:Name="Lines" ItemsSource="{Binding LyricLines}" ItemTemplate="{StaticResource LineTemplate}"
+                                      Focusable="False" Width="{Binding ActualWidth, ElementName=LinesCanvas}">
+                            <ItemsControl.RenderTransform>
+                                <TranslateTransform x:Name="LinesShift" />
+                            </ItemsControl.RenderTransform>
+                        </ItemsControl>
+                    </Canvas>
 
                     <!-- Plain (no timing) -->
                     <ScrollViewer x:Name="PlainScroll" VerticalScrollBarVisibility="Hidden" Focusable="False" Visibility="Collapsed">
@@ -105,6 +111,7 @@
                                 Padding="14,6" Click="OnRetry" Visibility="Collapsed" Focusable="False" />
                     </StackPanel>
                 </Grid>
+                </Border>
 
                 <TextBlock x:Name="Footer" Grid.Row="2" FontSize="10" HorizontalAlignment="Right" Margin="0,4,0,0"
                            Foreground="{StaticResource IslandForegroundDim}" Text="{loc:Tr Lyrics.Source}" />

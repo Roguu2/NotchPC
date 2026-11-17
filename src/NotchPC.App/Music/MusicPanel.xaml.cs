@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -10,35 +9,9 @@ public partial class MusicPanel : UserControl
     public MusicPanel()
     {
         InitializeComponent();
-        DataContextChanged += (_, e) =>
-        {
-            if (e.OldValue is INotifyPropertyChanged old)
-            {
-                old.PropertyChanged -= OnViewModelChanged;
-            }
-
-            if (e.NewValue is INotifyPropertyChanged now)
-            {
-                now.PropertyChanged += OnViewModelChanged;
-            }
-
-            UpdateWave();
-        };
-        IsVisibleChanged += (_, _) => UpdateWave();
     }
 
     private MusicViewModel? ViewModel => DataContext as MusicViewModel;
-
-    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(MusicViewModel.IsPlaying))
-        {
-            UpdateWave();
-        }
-    }
-
-    /// <summary>Wavy while playing, flat when paused.</summary>
-    private void UpdateWave() => Wave.IsWavy = ViewModel?.IsPlaying ?? false;
 
     private async void OnPlayPause(object sender, RoutedEventArgs e)
     {
@@ -69,6 +42,14 @@ public partial class MusicPanel : UserControl
         if (ViewModel is { } vm)
         {
             await vm.SeekAsync(fraction);
+        }
+    }
+
+    private async void OnSeekBy(object? sender, double seconds)
+    {
+        if (ViewModel is { } vm)
+        {
+            await vm.SeekByAsync(TimeSpan.FromSeconds(seconds));
         }
     }
 

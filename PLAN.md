@@ -223,7 +223,10 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 
 **Stan po etapie 2 (17.11.2026):**
 - Sesję wybieram tak: spośród grających wygrywa ta z typem „Music”, potem „bieżąca” sesja Windows. Przeglądarki (Brave/Chromium) zgłaszają każdą kartę jako „Music”, więc film na YouTube/TikToku i Spotify są traktowane tak samo.
-- Fala na pasku postępu jest **nieruchoma**, tak jak na `Notch.jpg`. Animowana (30 kl./s) kosztowała około 16% rdzenia, bo WPF przy przezroczystym oknie przerysowuje całe okno w każdej klatce.
+- Pasek postępu (po uwagach): gładki zaokrąglony pasek zamiast fali. Po najechaniu pogrubia się i pokazuje kulkę oraz dymek z czasem. Klik/przeciągnięcie przewija, kółko myszy przewija o ±5 s. Animacja działa tylko podczas najechania. Wcześniejsza animowana fala (30 kl./s) kosztowała ~16% rdzenia, bo WPF przy przezroczystym oknie przerysowuje całe okno w każdej klatce.
+- Poprawka: przewijanie nie działało, bo pasek był rysowany bez tła, a WPF przyjmuje kliknięcie tylko na narysowanych pikselach (2-pikselowej linii).
+- Karta z tekstem: przeciąganie za nagłówek (także na inny monitor). Pozycja jest zapamiętana per monitor i przycinana do obszaru roboczego, a dwuklik w nagłówek albo przycisk w ustawieniach przywraca ją pod notch.
+- Poprawka: tekst znikał po ok. minucie utworu, bo lista linii była przycinana do wysokości karty („layout clipping” w siatce). Lista siedzi teraz w `Canvas`.
 - Zmierzone zużycie CPU (i9-9900K, % jednego rdzenia):
   - nic nie gra albo nic nie widać: 0;
   - pigułka z animowanym equalizerem (15 kl./s): ~0,4;

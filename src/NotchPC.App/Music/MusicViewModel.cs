@@ -303,14 +303,50 @@ internal sealed class MusicViewModel : INotifyPropertyChanged, IDisposable
 
     public Task PreviousAsync() => _media.PreviousAsync();
 
-    public Task SeekAsync(double fraction)
+    /// <summary>Track length (zero without a timeline); the progress bar uses it for its time bubble.</summary>
+    public TimeSpan Duration => _snapshot?.Duration ?? TimeSpan.Zero;
+
+    /// <summary>Jump to a point of the track given as 0..1.</summary>
+    public Task SeekAsync(double fraction) =>
+        _snapshot is { CanSeek: true } s
+            ? SeekToAsync(TimeSpan.FromTicks((long)(s.Duration.Ticks * Math.Clamp(fraction, 0, 1))))
+            : Task.CompletedTask;
+
+    /// <summary>Jump forward (positive) or back (negative) from the current position.</summary>
+    public Task SeekByAsync(TimeSpan delta) =>
+        _snapshot is { CanSeek: true } s
+            ? SeekToAsync(MediaClock.PositionAt(s, DateTimeOffset.UtcNow) + delta)
+            : Task.CompletedTask;
+
+    private async Task SeekToAsync(TimeSpan target)
     {
         if (_snapshot is not { CanSeek: true } s)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        return _media.SeekAsync(TimeSpan.FromTicks((long)(s.Duration.Ticks * Math.Clamp(fraction, 0, 1))));
+        if (target < TimeSpan.Zero)
+        {
+            target = TimeSpan.Zero;
+        }
+        else if (target > s.Duration)
+        {
+            target = s.Duration;
+        }
+
+        var accepted = await _media.SeekAsync(s.TimelineStart + target);
+        if (!accepted)
+        {
+            AppLog.Info($"Player {s.SourceApp} refused to seek");
+            return;
+        }
+
+        // Show the new position at once; the player's own timeline update may take a moment.
+        if (_snapshot?.TrackKey == s.TrackKey)
+        {
+            _snapshot = _snapshot with { Position = target, PositionUpdatedAt = DateTimeOffset.UtcNow };
+            UpdatePosition();
+        }
     }
 
     public void ToggleOutputMute() => _output?.SetMuted(!IsOutputMuted);
@@ -355,7 +391,8 @@ internal sealed class MusicViewModel : INotifyPropertyChanged, IDisposable
         _snapshot = snapshot;
 
         Raise(nameof(HasMedia), nameof(IsPlaying), nameof(Title), nameof(ArtistText), nameof(CanPlayPause),
-              nameof(CanGoNext), nameof(CanGoPrevious), nameof(CanSeek), nameof(HasTimeline), nameof(PlayPauseGlyph));
+              nameof(CanGoNext), nameof(CanGoPrevious), nameof(CanSeek), nameof(HasTimeline), nameof(PlayPauseGlyph),
+              nameof(Duration));
         UpdatePosition();
         UpdateTicker();
 

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -41,14 +42,29 @@ public partial class LyricsWindow : Window
         UpdateGlow();
     }
 
+    /// <summary>The user dragged the card somewhere (it has already moved).</summary>
+    public event EventHandler? MovedByUser;
+
+    /// <summary>The user double-clicked the header: put the card back under the notch.</summary>
+    public event EventHandler? ResetRequested;
+
+    /// <summary>Current window rectangle in physical pixels (null before it was shown).</summary>
+    public ScreenRect? Bounds => _hwnd == IntPtr.Zero ? null : WindowHelper.GetBounds(_hwnd);
+
     /// <summary>Places the card (physical pixels) horizontally centred under the notch.</summary>
     public void PlaceBelowNotch(MonitorDescriptor monitor, double topDip)
     {
         ArgumentNullException.ThrowIfNull(monitor);
-        var w = (int)Math.Round(CardWidth * monitor.Scale);
-        var h = (int)Math.Round(CardHeight * monitor.Scale);
-        var left = monitor.Bounds.Left + ((monitor.Bounds.Width - w) / 2);
-        var rect = ScreenRect.FromSize(left, monitor.Bounds.Top + (int)Math.Round(topDip * monitor.Scale), w, h);
+        var x = ((monitor.Bounds.Width / monitor.Scale) - CardWidth) / 2;
+        Place(NotchLayout.PlaceCard(monitor, x, topDip, CardWidth, CardHeight));
+    }
+
+    /// <summary>Places the card where the user left it (DIP offset from the monitor's top-left).</summary>
+    public void PlaceAt(MonitorDescriptor monitor, double xDip, double yDip) =>
+        Place(NotchLayout.PlaceCard(monitor, xDip, yDip, CardWidth, CardHeight));
+
+    private void Place(ScreenRect rect)
+    {
         if (_hwnd == IntPtr.Zero)
         {
             _pendingRect = rect;
@@ -59,6 +75,33 @@ public partial class LyricsWindow : Window
         {
             WindowHelper.PlaceTopmost(_hwnd, rect);
         }
+    }
+
+    private void OnHeaderMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2)
+        {
+            ResetRequested?.Invoke(this, EventArgs.Empty);
+            e.Handled = true;
+            return;
+        }
+
+        var before = Bounds;
+        try
+        {
+            DragMove(); // returns when the button is released
+        }
+        catch (InvalidOperationException)
+        {
+            return; // button already released
+        }
+
+        if (Bounds != before)
+        {
+            MovedByUser?.Invoke(this, EventArgs.Empty);
+        }
+
+        e.Handled = true;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -101,7 +144,7 @@ public partial class LyricsWindow : Window
     private void UpdateState()
     {
         var state = _vm.LyricsState;
-        Lines.Visibility = state == LyricsState.Synced ? Visibility.Visible : Visibility.Collapsed;
+        LinesCanvas.Visibility = state == LyricsState.Synced ? Visibility.Visible : Visibility.Collapsed;
         PlainScroll.Visibility = state == LyricsState.Plain ? Visibility.Visible : Visibility.Collapsed;
         Status.Visibility = state is LyricsState.Synced or LyricsState.Plain ? Visibility.Collapsed : Visibility.Visible;
         RetryButton.Visibility = state == LyricsState.Error ? Visibility.Visible : Visibility.Collapsed;

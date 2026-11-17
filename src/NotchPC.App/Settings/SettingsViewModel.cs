@@ -111,6 +111,17 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool LyricsMoved => _settings.Current.Music.LyricsPosition is not null;
+
+    public void ResetLyricsPosition()
+    {
+        _settings.Update(s => s.Music.LyricsPosition = null);
+        OnPropertyChanged(nameof(LyricsMoved));
+    }
+
+    /// <summary>Called when the window is shown: the card may have been dragged since.</summary>
+    public void RefreshLyricsMoved() => OnPropertyChanged(nameof(LyricsMoved));
+
     public bool HideOnFullscreen
     {
         get => _settings.Current.Notch.HideOnFullscreen;
