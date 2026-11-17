@@ -62,4 +62,36 @@
   <data name="Settings.About" xml:space="preserve"><value>O aplikacji</value></data>
   <data name="Settings.Version" xml:space="preserve"><value>Wersja {0}</value></data>
   <data name="Settings.OpenFolder" xml:space="preserve"><value>Otwórz folder ustawień</value></data>
+  <data name="Settings.Music" xml:space="preserve"><value>Muzyka</value></data>
+  <data name="Settings.MiniPlayer" xml:space="preserve"><value>Pokazuj w pigułce, co gra</value></data>
+  <data name="Settings.MiniPlayer.Hint" xml:space="preserve"><value>Okładka i mały equalizer w zwiniętym notchu, gdy gra muzyka.</value></data>
+  <data name="Settings.MiniPlayerAnimation" xml:space="preserve"><value>Animuj equalizer</value></data>
+  <data name="Settings.MiniPlayerAnimation.Hint" xml:space="preserve"><value>Zużywa trochę CPU, gdy gra muzyka. Wyłączone = nieruchome paski.</value></data>
+
+  <data name="Music.NothingPlaying" xml:space="preserve"><value>Nic nie gra</value></data>
+  <data name="Music.NothingPlaying.Hint" xml:space="preserve"><value>Włącz muzykę w Spotify, przeglądarce albo innym odtwarzaczu.</value></data>
+  <data name="Music.UnknownArtist" xml:space="preserve"><value>Nieznany wykonawca</value></data>
+  <data name="Music.Previous" xml:space="preserve"><value>Poprzedni</value></data>
+  <data name="Music.PlayPause" xml:space="preserve"><value>Odtwórz / pauza</value></data>
+  <data name="Music.Next" xml:space="preserve"><value>Następny</value></data>
+  <data name="Music.Volume" xml:space="preserve"><value>Głośność</value></data>
+  <data name="Music.MuteOutput" xml:space="preserve"><value>Wycisz / włącz dźwięk</value></data>
+  <data name="Music.MicOn" xml:space="preserve"><value>Mikrofon włączony – kliknij, aby wyciszyć</value></data>
+  <data name="Music.MicOff" xml:space="preserve"><value>Mikrofon wyciszony – kliknij, aby włączyć</value></data>
+  <data name="Music.NoMic" xml:space="preserve"><value>Nie znaleziono mikrofonu</value></data>
+  <data name="Music.ShowLyrics" xml:space="preserve"><value>Pokaż / ukryj tekst piosenki</value></data>
+  <data name="Music.Seek" xml:space="preserve"><value>Kliknij, aby przeskoczyć w to miejsce</value></data>
+
+  <data name="Lyrics.Loading" xml:space="preserve"><value>Szukam tekstu…</value></data>
+  <data name="Lyrics.NotFound" xml:space="preserve"><value>Nie znalazłem tekstu tej piosenki</value></data>
+  <data name="Lyrics.Instrumental" xml:space="preserve"><value>Utwór instrumentalny</value></data>
+  <data name="Lyrics.Error" xml:space="preserve"><value>Nie udało się połączyć z LRCLIB</value></data>
+  <data name="Lyrics.Retry" xml:space="preserve"><value>Spróbuj ponownie</value></data>
+  <data name="Lyrics.Close" xml:space="preserve"><value>Zamknij</value></data>
+  <data name="Lyrics.NotSynced" xml:space="preserve"><value>Tekst bez synchronizacji</value></data>
+  <data name="Lyrics.Source" xml:space="preserve"><value>Tekst: LRCLIB</value></data>
+  <data name="Lyrics.DragHint" xml:space="preserve"><value>Przeciągnij, aby przenieść kartę. Kliknij dwukrotnie, aby wróciła pod notch.</value></data>
+  <data name="Settings.LyricsPosition" xml:space="preserve"><value>Położenie karty z tekstem</value></data>
+  <data name="Settings.LyricsPosition.Hint" xml:space="preserve"><value>Kartę możesz przeciągnąć za nagłówek w dowolne miejsce, także na inny monitor.</value></data>
+  <data name="Settings.LyricsPosition.Reset" xml:space="preserve"><value>Przywróć pod notch</value></data>
 </root>

@@ -62,4 +62,36 @@
   <data name="Settings.About" xml:space="preserve"><value>About</value></data>
   <data name="Settings.Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Settings.OpenFolder" xml:space="preserve"><value>Open settings folder</value></data>
+  <data name="Settings.Music" xml:space="preserve"><value>Music</value></data>
+  <data name="Settings.MiniPlayer" xml:space="preserve"><value>Show what is playing in the pill</value></data>
+  <data name="Settings.MiniPlayer.Hint" xml:space="preserve"><value>Cover and a small equalizer in the collapsed notch while music plays.</value></data>
+  <data name="Settings.MiniPlayerAnimation" xml:space="preserve"><value>Animate the equalizer</value></data>
+  <data name="Settings.MiniPlayerAnimation.Hint" xml:space="preserve"><value>Uses a little CPU while music plays. Off = still bars.</value></data>
+
+  <data name="Music.NothingPlaying" xml:space="preserve"><value>Nothing playing</value></data>
+  <data name="Music.NothingPlaying.Hint" xml:space="preserve"><value>Start music in Spotify, a browser or any other player.</value></data>
+  <data name="Music.UnknownArtist" xml:space="preserve"><value>Unknown artist</value></data>
+  <data name="Music.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Music.PlayPause" xml:space="preserve"><value>Play / pause</value></data>
+  <data name="Music.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Music.Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Music.MuteOutput" xml:space="preserve"><value>Mute / unmute sound</value></data>
+  <data name="Music.MicOn" xml:space="preserve"><value>Microphone on – click to mute</value></data>
+  <data name="Music.MicOff" xml:space="preserve"><value>Microphone muted – click to unmute</value></data>
+  <data name="Music.NoMic" xml:space="preserve"><value>No microphone found</value></data>
+  <data name="Music.ShowLyrics" xml:space="preserve"><value>Show / hide lyrics</value></data>
+  <data name="Music.Seek" xml:space="preserve"><value>Click to jump to this point</value></data>
+
+  <data name="Lyrics.Loading" xml:space="preserve"><value>Looking for lyrics…</value></data>
+  <data name="Lyrics.NotFound" xml:space="preserve"><value>No lyrics found for this song</value></data>
+  <data name="Lyrics.Instrumental" xml:space="preserve"><value>Instrumental track</value></data>
+  <data name="Lyrics.Error" xml:space="preserve"><value>Could not reach LRCLIB</value></data>
+  <data name="Lyrics.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Lyrics.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Lyrics.NotSynced" xml:space="preserve"><value>Lyrics without timing</value></data>
+  <data name="Lyrics.Source" xml:space="preserve"><value>Lyrics: LRCLIB</value></data>
+  <data name="Lyrics.DragHint" xml:space="preserve"><value>Drag to move the card. Double-click to put it back under the notch.</value></data>
+  <data name="Settings.LyricsPosition" xml:space="preserve"><value>Lyrics card position</value></data>
+  <data name="Settings.LyricsPosition.Hint" xml:space="preserve"><value>Drag the card by its header to any place, also on another monitor.</value></data>
+  <data name="Settings.LyricsPosition.Reset" xml:space="preserve"><value>Put back under the notch</value></data>
 </root>

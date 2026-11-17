@@ -91,6 +91,37 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool ShowMiniPlayer
+    {
+        get => _settings.Current.Music.ShowMiniPlayer;
+        set
+        {
+            _settings.Update(s => s.Music.ShowMiniPlayer = value);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool AnimateMiniPlayer
+    {
+        get => _settings.Current.Music.AnimateMiniPlayer;
+        set
+        {
+            _settings.Update(s => s.Music.AnimateMiniPlayer = value);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool LyricsMoved => _settings.Current.Music.LyricsPosition is not null;
+
+    public void ResetLyricsPosition()
+    {
+        _settings.Update(s => s.Music.LyricsPosition = null);
+        OnPropertyChanged(nameof(LyricsMoved));
+    }
+
+    /// <summary>Called when the window is shown: the card may have been dragged since.</summary>
+    public void RefreshLyricsMoved() => OnPropertyChanged(nameof(LyricsMoved));
+
     public bool HideOnFullscreen
     {
         get => _settings.Current.Notch.HideOnFullscreen;

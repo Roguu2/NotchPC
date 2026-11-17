@@ -33,6 +33,7 @@ Plik wykonywalny: `src/NotchPC.App/bin/Debug/net10.0-windows10.0.22621.0/NotchPC
 | `tests/NotchPC.Tests` | testy xUnit dla Core |
 | `%AppData%\NotchPC\settings.json` | ustawienia użytkownika |
 | `%AppData%\NotchPC\logs\notchpc.log` | log (błędy i zmiany stanu pełnego ekranu) |
+| `%LocalAppData%\NotchPC\lyrics-cache` | pobrane teksty piosenek z LRCLIB (można bezpiecznie usunąć) |
 
 ## Nowy język
 

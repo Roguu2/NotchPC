@@ -66,6 +66,38 @@ public sealed class NotchLayoutTests
         Assert.Equal((2560 - 840) / 2, r.Left);
     }
 
+    [Fact]
+    public void Card_offset_round_trips_on_a_monitor_left_of_primary()
+    {
+        var rect = NotchLayout.PlaceCard(Left, 300, 200, 380, 330);
+        var (x, y) = NotchLayout.OffsetOf(rect, Left);
+
+        Assert.Equal(-1920 + 300, rect.Left);
+        Assert.Equal((300.0, 200.0), (x, y));
+    }
+
+    [Fact]
+    public void Card_saved_off_screen_is_pulled_back_into_the_work_area()
+    {
+        // Saved at 2400,1300 (e.g. on a bigger screen); the taskbar takes the bottom 48 px.
+        var rect = NotchLayout.PlaceCard(Primary, 2400, 1300, 380, 330);
+
+        Assert.Equal(2560 - 380, rect.Left);
+        Assert.Equal(1392 - 330, rect.Top);
+    }
+
+    [Fact]
+    public void Card_offsets_are_scaled_by_dpi()
+    {
+        var scaled = Primary with { Scale = 1.5 };
+
+        var rect = NotchLayout.PlaceCard(scaled, 100, 100, 380, 330);
+
+        Assert.Equal(150, rect.Left);
+        Assert.Equal(570, rect.Width);
+        Assert.Equal((100.0, 100.0), NotchLayout.OffsetOf(rect, scaled));
+    }
+
     [Theory]
     [InlineData(0, 0, 2560, 1440, true)]       // exact borderless fullscreen
     [InlineData(-8, -8, 2568, 1448, true)]     // maximised-style overhang

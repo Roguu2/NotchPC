@@ -51,6 +51,30 @@ public static class NotchLayout
     }
 
     /// <summary>
+    /// Physical rectangle of a card stored as a DIP offset from a monitor's top-left, pulled back inside the
+    /// monitor's work area (so a card saved on a bigger screen or above the taskbar never ends up unreachable).
+    /// </summary>
+    public static ScreenRect PlaceCard(MonitorDescriptor monitor, double xDip, double yDip, double widthDip, double heightDip)
+    {
+        ArgumentNullException.ThrowIfNull(monitor);
+        var w = (int)Math.Round(widthDip * monitor.Scale);
+        var h = (int)Math.Round(heightDip * monitor.Scale);
+        var work = monitor.WorkArea;
+        var left = monitor.Bounds.Left + (int)Math.Round(xDip * monitor.Scale);
+        var top = monitor.Bounds.Top + (int)Math.Round(yDip * monitor.Scale);
+        left = Math.Clamp(left, work.Left, Math.Max(work.Left, work.Right - w));
+        top = Math.Clamp(top, work.Top, Math.Max(work.Top, work.Bottom - h));
+        return ScreenRect.FromSize(left, top, w, h);
+    }
+
+    /// <summary>Inverse of <see cref="PlaceCard"/>: DIP offset of a window's top-left from its monitor's top-left.</summary>
+    public static (double X, double Y) OffsetOf(ScreenRect window, MonitorDescriptor monitor)
+    {
+        ArgumentNullException.ThrowIfNull(monitor);
+        return ((window.Left - monitor.Bounds.Left) / monitor.Scale, (window.Top - monitor.Bounds.Top) / monitor.Scale);
+    }
+
+    /// <summary>
     /// True when a window covers the whole monitor (borderless fullscreen, F11, video players, games).
     /// A couple of pixels of tolerance covers windows that hang slightly off-screen.
     /// </summary>

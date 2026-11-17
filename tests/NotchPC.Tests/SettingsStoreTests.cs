@@ -96,6 +96,19 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void File_from_stage_1_without_music_section_gets_music_defaults()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, """{ "schemaVersion": 1, "language": "pl", "notch": { "monitor": "" } }""");
+
+        var s = new SettingsStore(FilePath).Load();
+
+        Assert.True(s.Music.ShowMiniPlayer);
+        Assert.True(s.Music.AnimateMiniPlayer);
+        Assert.False(s.Music.LyricsOpen);
+    }
+
+    [Fact]
     public void Settings_tab_cannot_be_disabled()
     {
         var result = SettingsStore.NormalizeTabs([new TabSetting(TabIds.Settings, false)]);

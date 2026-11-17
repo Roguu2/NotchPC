@@ -107,6 +107,36 @@
                     </StackPanel>
                 </ui:CardControl>
 
+                <!-- Music -->
+                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.Music}" />
+                <ui:CardControl Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.MiniPlayer}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.MiniPlayer.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch IsChecked="{Binding ShowMiniPlayer}" />
+                </ui:CardControl>
+                <ui:CardControl Margin="0,0,0,4" IsEnabled="{Binding ShowMiniPlayer}">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.MiniPlayerAnimation}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.MiniPlayerAnimation.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch IsChecked="{Binding AnimateMiniPlayer}" />
+                </ui:CardControl>
+                <ui:CardControl Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.LyricsPosition}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.LyricsPosition.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:Button Content="{loc:Tr Settings.LyricsPosition.Reset}" IsEnabled="{Binding LyricsMoved}" Click="OnResetLyricsPosition" />
+                </ui:CardControl>
+
                 <!-- Tabs -->
                 <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.Tabs}" />
                 <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Tabs.Hint}" Margin="2,0,0,8" />

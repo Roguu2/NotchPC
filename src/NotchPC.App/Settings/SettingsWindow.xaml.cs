@@ -23,6 +23,7 @@ public partial class SettingsWindow : FluentWindow
     public void ShowAndActivate()
     {
         _viewModel.RefreshMonitors();
+        _viewModel.RefreshLyricsMoved();
         if (!IsVisible)
         {
             Show();
@@ -48,6 +49,8 @@ public partial class SettingsWindow : FluentWindow
     }
 
     private void OnMonitorDropDownOpened(object? sender, EventArgs e) => _viewModel.RefreshMonitors();
+
+    private void OnResetLyricsPosition(object sender, RoutedEventArgs e) => _viewModel.ResetLyricsPosition();
 
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {
