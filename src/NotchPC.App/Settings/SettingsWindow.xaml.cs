@@ -24,6 +24,7 @@ public partial class SettingsWindow : FluentWindow
     {
         _viewModel.RefreshMonitors();
         _viewModel.RefreshLyricsMoved();
+        _ = _viewModel.Widgets.RefreshCpuTempAsync();
         if (!IsVisible)
         {
             Show();
@@ -51,6 +52,33 @@ public partial class SettingsWindow : FluentWindow
     private void OnMonitorDropDownOpened(object? sender, EventArgs e) => _viewModel.RefreshMonitors();
 
     private void OnResetLyricsPosition(object sender, RoutedEventArgs e) => _viewModel.ResetLyricsPosition();
+
+    private void OnResetWidgetPositions(object sender, RoutedEventArgs e) => _viewModel.Widgets.ResetPositions();
+
+    private async void OnSearchCity(object sender, RoutedEventArgs e) => await _viewModel.Widgets.SearchCityAsync();
+
+    private async void OnCityKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter)
+        {
+            e.Handled = true;
+            await _viewModel.Widgets.SearchCityAsync();
+        }
+    }
+
+    private void OnSaveIcs(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.Widgets.SaveCalendarLink(IcsBox.Password))
+        {
+            IcsBox.Clear(); // the secret link is not kept in the window
+        }
+    }
+
+    private void OnClearIcs(object sender, RoutedEventArgs e) => _viewModel.Widgets.ClearCalendarLink();
+
+    private async void OnEnableCpuTemp(object sender, RoutedEventArgs e) => await _viewModel.Widgets.SetCpuTemperatureAsync(enable: true);
+
+    private async void OnDisableCpuTemp(object sender, RoutedEventArgs e) => await _viewModel.Widgets.SetCpuTemperatureAsync(enable: false);
 
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {

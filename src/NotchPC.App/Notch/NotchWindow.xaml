@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:notch="clr-namespace:NotchPC.App.Notch"
         xmlns:music="clr-namespace:NotchPC.App.Music"
+        xmlns:widgets="clr-namespace:NotchPC.App.Widgets"
         Title="NotchPC"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -119,6 +120,7 @@
                         <!-- Tab content: real panels + placeholder for tabs of later stages. -->
                         <Grid x:Name="TabContent" Margin="0,10,0,0">
                             <music:MusicPanel x:Name="MusicPanel" Visibility="Collapsed" />
+                            <widgets:WidgetsPanel x:Name="WidgetsPanel" Visibility="Collapsed" />
                             <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center"
                                         DataContext="{Binding SelectedTab, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="30"

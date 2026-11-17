@@ -90,6 +90,72 @@
   <data name="Lyrics.Close" xml:space="preserve"><value>Zamknij</value></data>
   <data name="Lyrics.NotSynced" xml:space="preserve"><value>Tekst bez synchronizacji</value></data>
   <data name="Lyrics.Source" xml:space="preserve"><value>Tekst: LRCLIB</value></data>
+  <data name="Widget.Timer.Focus" xml:space="preserve"><value>Timer skupienia</value></data>
+  <data name="Widget.Timer.Break" xml:space="preserve"><value>Przerwa</value></data>
+  <data name="Widget.Timer.Lengths" xml:space="preserve"><value>{0} + {1} min</value></data>
+  <data name="Widget.Timer.StartPause" xml:space="preserve"><value>Start / pauza</value></data>
+  <data name="Widget.Timer.Minus" xml:space="preserve"><value>5 minut mniej</value></data>
+  <data name="Widget.Timer.Plus" xml:space="preserve"><value>5 minut więcej</value></data>
+  <data name="Widget.Timer.ResetHint" xml:space="preserve"><value>Kliknij dwukrotnie tarczę, aby wyzerować</value></data>
+  <data name="Widget.Weather.NotSet" xml:space="preserve"><value>Ustaw miasto w ustawieniach NotchPC</value></data>
+  <data name="Widget.Weather.Error" xml:space="preserve"><value>Brak danych pogodowych</value></data>
+  <data name="Widget.Weather.Loading" xml:space="preserve"><value>Wczytuję…</value></data>
+  <data name="Widget.Calendar.Week" xml:space="preserve"><value>Tydzień {0}</value></data>
+  <data name="Widget.Calendar.NotSet" xml:space="preserve"><value>Dodaj link do kalendarza w ustawieniach</value></data>
+  <data name="Widget.Calendar.NoEvents" xml:space="preserve"><value>Brak wydarzeń w ciągu 7 dni</value></data>
+  <data name="Widget.Calendar.Error" xml:space="preserve"><value>Nie udało się wczytać kalendarza</value></data>
+  <data name="Widget.Calendar.AllDay" xml:space="preserve"><value>Cały dzień</value></data>
+  <data name="Widget.Calendar.Tomorrow" xml:space="preserve"><value>Jutro</value></data>
+  <data name="Widget.Calendar.Now" xml:space="preserve"><value>Teraz</value></data>
+  <data name="Widget.Stats.CpuTempHint" xml:space="preserve"><value>Temperatura CPU wymaga sterownika PawnIO i trybu administratora (Ustawienia → Widgety).</value></data>
+  <data name="Widget.Stats.Paused" xml:space="preserve"><value>Wstrzymane, gdy zasłonięte</value></data>
+  <data name="Widget.DragHint" xml:space="preserve"><value>Przeciągnij, aby przesunąć</value></data>
+  <data name="Widget.Chip.Timer" xml:space="preserve"><value>Timer</value></data>
+  <data name="Widget.Chip.Stats" xml:space="preserve"><value>Statystyki</value></data>
+  <data name="Widget.Chip.Lock" xml:space="preserve"><value>Blokada</value></data>
+
+  <data name="Weather.Sunny" xml:space="preserve"><value>Słonecznie</value></data>
+  <data name="Weather.ClearNight" xml:space="preserve"><value>Pogodnie</value></data>
+  <data name="Weather.PartlyCloudy" xml:space="preserve"><value>Częściowe zachmurzenie</value></data>
+  <data name="Weather.Cloudy" xml:space="preserve"><value>Pochmurno</value></data>
+  <data name="Weather.Fog" xml:space="preserve"><value>Mgła</value></data>
+  <data name="Weather.Drizzle" xml:space="preserve"><value>Mżawka</value></data>
+  <data name="Weather.Rain" xml:space="preserve"><value>Deszcz</value></data>
+  <data name="Weather.FreezingRain" xml:space="preserve"><value>Marznący deszcz</value></data>
+  <data name="Weather.Snow" xml:space="preserve"><value>Śnieg</value></data>
+  <data name="Weather.Showers" xml:space="preserve"><value>Przelotne opady</value></data>
+  <data name="Weather.SnowShowers" xml:space="preserve"><value>Przelotny śnieg</value></data>
+  <data name="Weather.Thunderstorm" xml:space="preserve"><value>Burza</value></data>
+
+  <data name="Settings.Widgets" xml:space="preserve"><value>Widgety na pulpicie</value></data>
+  <data name="Settings.Widgets.Hint" xml:space="preserve"><value>Widgety leżą na pulpicie, pod oknami. Możesz je przeciągać.</value></data>
+  <data name="Settings.Widgets.Timer" xml:space="preserve"><value>Timer skupienia</value></data>
+  <data name="Settings.Widgets.Weather" xml:space="preserve"><value>Pogoda</value></data>
+  <data name="Settings.Widgets.Calendar" xml:space="preserve"><value>Kalendarz</value></data>
+  <data name="Settings.Widgets.Stats" xml:space="preserve"><value>Statystyki PC</value></data>
+  <data name="Settings.Widgets.Locked" xml:space="preserve"><value>Zablokuj położenie widgetów</value></data>
+  <data name="Settings.Widgets.ResetPositions" xml:space="preserve"><value>Przywróć domyślne położenie</value></data>
+  <data name="Settings.Widgets.FocusLength" xml:space="preserve"><value>Skupienie / przerwa (min)</value></data>
+  <data name="Settings.Widgets.City" xml:space="preserve"><value>Miasto</value></data>
+  <data name="Settings.Widgets.City.Hint" xml:space="preserve"><value>Pogoda z Open-Meteo (za darmo, bez konta). Wpisz miasto i kliknij Szukaj.</value></data>
+  <data name="Settings.Widgets.City.Search" xml:space="preserve"><value>Szukaj</value></data>
+  <data name="Settings.Widgets.City.NotFound" xml:space="preserve"><value>Nie znaleziono miasta</value></data>
+  <data name="Settings.Widgets.City.Error" xml:space="preserve"><value>Brak połączenia z Open-Meteo</value></data>
+  <data name="Settings.Widgets.City.Current" xml:space="preserve"><value>Teraz: {0}</value></data>
+  <data name="Settings.Widgets.Ics" xml:space="preserve"><value>Link do kalendarza (iCal)</value></data>
+  <data name="Settings.Widgets.Ics.Hint" xml:space="preserve"><value>Kalendarz Google → Ustawienia → Twój kalendarz → „Tajny adres w formacie iCal”. Zapisywany zaszyfrowany dla Twojego konta Windows.</value></data>
+  <data name="Settings.Widgets.Ics.Save" xml:space="preserve"><value>Zapisz</value></data>
+  <data name="Settings.Widgets.Ics.Saved" xml:space="preserve"><value>Link zapisany</value></data>
+  <data name="Settings.Widgets.Ics.Invalid" xml:space="preserve"><value>To nie jest link https:// do iCal</value></data>
+  <data name="Settings.Widgets.Ics.Clear" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Settings.Widgets.CpuTemp" xml:space="preserve"><value>Temperatura CPU</value></data>
+  <data name="Settings.Widgets.CpuTemp.Hint" xml:space="preserve"><value>Wymaga darmowego sterownika PawnIO (zainstaluj go sam z pawnio.eu albo: winget install namazso.PawnIO) i czujników działających jako administrator. „Włącz” tworzy zadanie w Harmonogramie zadań (jedno okno UAC); kolejne uruchomienia są już bez pytania.</value></data>
+  <data name="Settings.Widgets.CpuTemp.Enable" xml:space="preserve"><value>Włącz (administrator)</value></data>
+  <data name="Settings.Widgets.CpuTemp.Disable" xml:space="preserve"><value>Wyłącz</value></data>
+  <data name="Settings.Widgets.CpuTemp.On" xml:space="preserve"><value>Włączone: czujniki działają jako administrator</value></data>
+  <data name="Settings.Widgets.CpuTemp.Off" xml:space="preserve"><value>Wyłączone: czujniki działają bez uprawnień administratora</value></data>
+  <data name="Settings.Widgets.CpuTemp.Failed" xml:space="preserve"><value>Anulowano albo nie udało się</value></data>
+
   <data name="Lyrics.DragHint" xml:space="preserve"><value>Przeciągnij, aby przenieść kartę. Kliknij dwukrotnie, aby wróciła pod notch.</value></data>
   <data name="Settings.LyricsPosition" xml:space="preserve"><value>Położenie karty z tekstem</value></data>
   <data name="Settings.LyricsPosition.Hint" xml:space="preserve"><value>Kartę możesz przeciągnąć za nagłówek w dowolne miejsce, także na inny monitor.</value></data>

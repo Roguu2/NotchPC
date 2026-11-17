@@ -1,0 +1,46 @@
+<UserControl x:Class="NotchPC.App.Widgets.CalendarWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:NotchPC.App.Controls"
+             Foreground="{StaticResource IslandForeground}">
+    <StackPanel>
+        <Grid>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding DayNumber}" FontSize="30" FontWeight="SemiBold" Margin="0,-6,0,0" />
+                <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DayName}" FontSize="11" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding MonthName}" FontSize="11" Foreground="{StaticResource IslandForegroundMuted}" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Text="{Binding WeekText}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Top"
+                       Foreground="{StaticResource IslandForegroundMuted}" />
+        </Grid>
+
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Width="3" Height="16" CornerRadius="1.5" Background="{StaticResource CalendarAccentBrush}"
+                    Margin="0,0,8,0" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding EventTitle}" FontSize="13"
+                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding EventTitle}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasEvent}" Value="False">
+                                <Setter Property="FontWeight" Value="Normal" />
+                                <Setter Property="Foreground" Value="{StaticResource IslandForegroundMuted}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBlock Grid.Column="2" Text="{Binding EventTime}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" />
+        </Grid>
+
+        <controls:MiniBar Value="{Binding DayProgress}" Height="4" Margin="0,9,0,0" Fill="#CCFFFFFF" />
+    </StackPanel>
+</UserControl>

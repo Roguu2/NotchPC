@@ -12,6 +12,13 @@ internal struct RECT
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal struct POINT
+{
+    public int X;
+    public int Y;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct MONITORINFOEXW
 {
     public uint cbSize;
@@ -122,4 +129,18 @@ internal static unsafe partial class NativeMethods
 
     [LibraryImport("shell32.dll")]
     public static partial UIntPtr SHAppBarMessage(uint dwMessage, ref APPBARDATA pData);
+
+    public const uint GA_ROOT = 2;
+
+    [LibraryImport("user32.dll", EntryPoint = "FindWindowW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial IntPtr FindWindow(string lpClassName, IntPtr lpWindowName);
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr WindowFromPoint(POINT point);
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
 }

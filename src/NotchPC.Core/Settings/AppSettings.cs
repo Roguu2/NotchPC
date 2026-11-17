@@ -16,6 +16,8 @@ public sealed class AppSettings
 
     public MusicSettings Music { get; set; } = new();
 
+    public WidgetSettings Widgets { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }
@@ -50,6 +52,38 @@ public sealed class MusicSettings
 
     /// <summary>Where the user dragged the lyrics card; null = under the notch.</summary>
     public CardPosition? LyricsPosition { get; set; }
+}
+
+/// <summary>Desktop widgets (stage 3).</summary>
+public sealed class WidgetSettings
+{
+    public bool TimerEnabled { get; set; } = true;
+
+    public bool WeatherEnabled { get; set; } = true;
+
+    public bool CalendarEnabled { get; set; } = true;
+
+    public bool StatsEnabled { get; set; } = true;
+
+    /// <summary>Widgets cannot be dragged (no accidental moves).</summary>
+    public bool Locked { get; set; }
+
+    public int FocusMinutes { get; set; } = 25;
+
+    public int BreakMinutes { get; set; } = 5;
+
+    /// <summary>Chosen place for the weather; null until the user picks a city.</summary>
+    public string? WeatherPlace { get; set; }
+
+    public double? WeatherLatitude { get; set; }
+
+    public double? WeatherLongitude { get; set; }
+
+    /// <summary>iCal link encrypted with DPAPI for the current Windows user (base64); never stored in plain text.</summary>
+    public string? CalendarUrlProtected { get; set; }
+
+    /// <summary>Where each widget was dragged (key = widget id); missing = default stack on the primary monitor.</summary>
+    public Dictionary<string, CardPosition> Positions { get; set; } = [];
 }
 
 /// <summary>Top-left of a floating card, in DIPs relative to the top-left of a monitor.</summary>

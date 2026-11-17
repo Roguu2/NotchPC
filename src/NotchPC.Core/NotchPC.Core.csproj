@@ -9,4 +9,8 @@
     <InternalsVisibleTo Include="NotchPC.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Ical.Net" Version="5.2.4" />
+  </ItemGroup>
+
 </Project>

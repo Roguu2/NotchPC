@@ -79,6 +79,18 @@ public sealed class SettingsStore
         s.Notch.HoverDelayMs = Math.Clamp(s.Notch.HoverDelayMs, 0, 2000);
         s.Notch.CollapseDelayMs = Math.Clamp(s.Notch.CollapseDelayMs, 0, 5000);
         s.Notch.TopOffset = Math.Clamp(s.Notch.TopOffset, 0, 64);
+        s.Widgets ??= new WidgetSettings();
+        s.Widgets.FocusMinutes = Math.Clamp(s.Widgets.FocusMinutes, 5, 120);
+        s.Widgets.BreakMinutes = Math.Clamp(s.Widgets.BreakMinutes, 5, 120);
+        s.Widgets.Positions = (s.Widgets.Positions ?? [])
+            .Where(kv => kv.Value is { } p && !string.IsNullOrWhiteSpace(p.Monitor) && double.IsFinite(p.X) && double.IsFinite(p.Y))
+            .ToDictionary(kv => kv.Key, kv => kv.Value);
+        if (s.Widgets.WeatherLatitude is null || s.Widgets.WeatherLongitude is null)
+        {
+            s.Widgets.WeatherLatitude = null;
+            s.Widgets.WeatherLongitude = null;
+        }
+
         s.Tabs = NormalizeTabs(s.Tabs);
         return s;
     }

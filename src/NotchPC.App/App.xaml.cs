@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Threading;
 using System.Net.Http;
 using NotchPC.App.Infrastructure;
@@ -6,6 +6,7 @@ using NotchPC.App.Music;
 using NotchPC.App.Notch;
 using NotchPC.App.Settings;
 using NotchPC.App.Tray;
+using NotchPC.App.Widgets;
 using NotchPC.Core.Localization;
 using NotchPC.Core.Lyrics;
 using NotchPC.Core.Settings;
@@ -26,6 +27,8 @@ public partial class App : Application
     private SettingsWindow? _settingsWindow;
     private MusicViewModel? _music;
     private HttpClient? _http;
+    private SensorsClient? _sensors;
+    private WidgetManager? _widgets;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -66,7 +69,12 @@ public partial class App : Application
         _tray.ExitRequested += (_, _) => Shutdown();
         Loc.CultureChanged += (_, _) => _tray.RefreshTexts();
 
-        _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));    }
+        _sensors = new SensorsClient();
+        _widgets = new WidgetManager(_settings, _http, _sensors);
+        _widgets.Start();
+
+        _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));
+    }
 
     protected override void OnExit(ExitEventArgs e)
     {
@@ -79,6 +87,8 @@ public partial class App : Application
         }
 
         _notch?.Close();
+        _widgets?.Dispose();
+        _sensors?.Dispose();
         _music?.Dispose();
         _http?.Dispose();
         _singleInstance?.Dispose();
@@ -113,7 +123,7 @@ public partial class App : Application
             return;
         }
 
-        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings));
+        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!));
         _settingsWindow.ShowAndActivate();
     }
 

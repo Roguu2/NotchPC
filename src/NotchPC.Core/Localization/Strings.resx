@@ -90,6 +90,72 @@
   <data name="Lyrics.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Lyrics.NotSynced" xml:space="preserve"><value>Lyrics without timing</value></data>
   <data name="Lyrics.Source" xml:space="preserve"><value>Lyrics: LRCLIB</value></data>
+  <data name="Widget.Timer.Focus" xml:space="preserve"><value>Focus timer</value></data>
+  <data name="Widget.Timer.Break" xml:space="preserve"><value>Break</value></data>
+  <data name="Widget.Timer.Lengths" xml:space="preserve"><value>{0} + {1} min</value></data>
+  <data name="Widget.Timer.StartPause" xml:space="preserve"><value>Start / pause</value></data>
+  <data name="Widget.Timer.Minus" xml:space="preserve"><value>5 minutes less</value></data>
+  <data name="Widget.Timer.Plus" xml:space="preserve"><value>5 minutes more</value></data>
+  <data name="Widget.Timer.ResetHint" xml:space="preserve"><value>Double-click the dial to reset</value></data>
+  <data name="Widget.Weather.NotSet" xml:space="preserve"><value>Set your city in NotchPC settings</value></data>
+  <data name="Widget.Weather.Error" xml:space="preserve"><value>Weather unavailable</value></data>
+  <data name="Widget.Weather.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Widget.Calendar.Week" xml:space="preserve"><value>Week {0}</value></data>
+  <data name="Widget.Calendar.NotSet" xml:space="preserve"><value>Add your calendar link in settings</value></data>
+  <data name="Widget.Calendar.NoEvents" xml:space="preserve"><value>No events in the next 7 days</value></data>
+  <data name="Widget.Calendar.Error" xml:space="preserve"><value>Could not load the calendar</value></data>
+  <data name="Widget.Calendar.AllDay" xml:space="preserve"><value>All day</value></data>
+  <data name="Widget.Calendar.Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="Widget.Calendar.Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Widget.Stats.CpuTempHint" xml:space="preserve"><value>CPU temperature needs the PawnIO driver and the administrator mode (Settings → Widgets).</value></data>
+  <data name="Widget.Stats.Paused" xml:space="preserve"><value>Paused while covered</value></data>
+  <data name="Widget.DragHint" xml:space="preserve"><value>Drag to move</value></data>
+  <data name="Widget.Chip.Timer" xml:space="preserve"><value>Timer</value></data>
+  <data name="Widget.Chip.Stats" xml:space="preserve"><value>Stats</value></data>
+  <data name="Widget.Chip.Lock" xml:space="preserve"><value>Lock</value></data>
+
+  <data name="Weather.Sunny" xml:space="preserve"><value>Sunny</value></data>
+  <data name="Weather.ClearNight" xml:space="preserve"><value>Clear</value></data>
+  <data name="Weather.PartlyCloudy" xml:space="preserve"><value>Partly cloudy</value></data>
+  <data name="Weather.Cloudy" xml:space="preserve"><value>Cloudy</value></data>
+  <data name="Weather.Fog" xml:space="preserve"><value>Fog</value></data>
+  <data name="Weather.Drizzle" xml:space="preserve"><value>Drizzle</value></data>
+  <data name="Weather.Rain" xml:space="preserve"><value>Rain</value></data>
+  <data name="Weather.FreezingRain" xml:space="preserve"><value>Freezing rain</value></data>
+  <data name="Weather.Snow" xml:space="preserve"><value>Snow</value></data>
+  <data name="Weather.Showers" xml:space="preserve"><value>Showers</value></data>
+  <data name="Weather.SnowShowers" xml:space="preserve"><value>Snow showers</value></data>
+  <data name="Weather.Thunderstorm" xml:space="preserve"><value>Thunderstorm</value></data>
+
+  <data name="Settings.Widgets" xml:space="preserve"><value>Desktop widgets</value></data>
+  <data name="Settings.Widgets.Hint" xml:space="preserve"><value>Widgets sit on the desktop, under your windows. Drag them anywhere.</value></data>
+  <data name="Settings.Widgets.Timer" xml:space="preserve"><value>Focus timer</value></data>
+  <data name="Settings.Widgets.Weather" xml:space="preserve"><value>Weather</value></data>
+  <data name="Settings.Widgets.Calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="Settings.Widgets.Stats" xml:space="preserve"><value>PC stats</value></data>
+  <data name="Settings.Widgets.Locked" xml:space="preserve"><value>Lock widget positions</value></data>
+  <data name="Settings.Widgets.ResetPositions" xml:space="preserve"><value>Reset positions</value></data>
+  <data name="Settings.Widgets.FocusLength" xml:space="preserve"><value>Focus / break length (min)</value></data>
+  <data name="Settings.Widgets.City" xml:space="preserve"><value>City</value></data>
+  <data name="Settings.Widgets.City.Hint" xml:space="preserve"><value>Weather from Open-Meteo (free, no account). Type a city and press Search.</value></data>
+  <data name="Settings.Widgets.City.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Settings.Widgets.City.NotFound" xml:space="preserve"><value>City not found</value></data>
+  <data name="Settings.Widgets.City.Error" xml:space="preserve"><value>Open-Meteo is unreachable</value></data>
+  <data name="Settings.Widgets.City.Current" xml:space="preserve"><value>Current: {0}</value></data>
+  <data name="Settings.Widgets.Ics" xml:space="preserve"><value>Calendar link (iCal)</value></data>
+  <data name="Settings.Widgets.Ics.Hint" xml:space="preserve"><value>Google Calendar → Settings → your calendar → "Secret address in iCal format". Stored encrypted for your Windows account.</value></data>
+  <data name="Settings.Widgets.Ics.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Settings.Widgets.Ics.Saved" xml:space="preserve"><value>Link saved</value></data>
+  <data name="Settings.Widgets.Ics.Invalid" xml:space="preserve"><value>That is not an https:// iCal link</value></data>
+  <data name="Settings.Widgets.Ics.Clear" xml:space="preserve"><value>Remove</value></data>
+  <data name="Settings.Widgets.CpuTemp" xml:space="preserve"><value>CPU temperature</value></data>
+  <data name="Settings.Widgets.CpuTemp.Hint" xml:space="preserve"><value>Needs the free PawnIO driver (install it yourself from pawnio.eu or with: winget install namazso.PawnIO) and the sensors running as administrator. "Enable" creates a Windows scheduled task (one UAC prompt); later starts need no prompt.</value></data>
+  <data name="Settings.Widgets.CpuTemp.Enable" xml:space="preserve"><value>Enable (administrator)</value></data>
+  <data name="Settings.Widgets.CpuTemp.Disable" xml:space="preserve"><value>Disable</value></data>
+  <data name="Settings.Widgets.CpuTemp.On" xml:space="preserve"><value>On: sensors run as administrator</value></data>
+  <data name="Settings.Widgets.CpuTemp.Off" xml:space="preserve"><value>Off: sensors run without administrator rights</value></data>
+  <data name="Settings.Widgets.CpuTemp.Failed" xml:space="preserve"><value>Cancelled or failed</value></data>
+
   <data name="Lyrics.DragHint" xml:space="preserve"><value>Drag to move the card. Double-click to put it back under the notch.</value></data>
   <data name="Settings.LyricsPosition" xml:space="preserve"><value>Lyrics card position</value></data>
   <data name="Settings.LyricsPosition.Hint" xml:space="preserve"><value>Drag the card by its header to any place, also on another monitor.</value></data>

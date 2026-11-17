@@ -29,7 +29,8 @@ Plik wykonywalny: `src/NotchPC.App/bin/Debug/net10.0-windows10.0.22621.0/NotchPC
 |---|---|
 | `src/NotchPC.Core` | logika bez UI: ustawienia (JSON), języki (`Localization/Strings*.resx`), pozycjonowanie |
 | `src/NotchPC.Platform` | Win32: monitory i DPI, wykrywanie pełnego ekranu, styl okna nakładki, autostart |
-| `src/NotchPC.App` | WPF: notch, okno ustawień (WPF-UI), ikona w trayu |
+| `src/NotchPC.App` | WPF: notch, widgety na pulpicie, okno ustawień (WPF-UI), ikona w trayu |
+| `src/NotchPC.Sensors` | osobny proces czujników (LibreHardwareMonitor), kopiowany przy budowaniu do `sensors\` obok `NotchPC.exe` |
 | `tests/NotchPC.Tests` | testy xUnit dla Core |
 | `%AppData%\NotchPC\settings.json` | ustawienia użytkownika |
 | `%AppData%\NotchPC\logs\notchpc.log` | log (błędy i zmiany stanu pełnego ekranu) |

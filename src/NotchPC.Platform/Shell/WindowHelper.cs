@@ -25,6 +25,11 @@ public static class WindowHelper
     public static void PlaceTopmost(IntPtr hwnd, ScreenRect rect) =>
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, rect.Left, rect.Top, rect.Width, rect.Height, NativeMethods.SWP_NOACTIVATE);
 
+    /// <summary>Moves/resizes the window in physical pixels without touching its z-order.</summary>
+    public static void Place(IntPtr hwnd, ScreenRect rect) =>
+        NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, rect.Left, rect.Top, rect.Width, rect.Height,
+            NativeMethods.SWP_NOACTIVATE | 0x0004 /* SWP_NOZORDER */);
+
     /// <summary>Re-asserts topmost without moving (other topmost windows may have been raised over us).</summary>
     public static void BringToTopmost(IntPtr hwnd) =>
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,

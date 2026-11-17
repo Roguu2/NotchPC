@@ -27,7 +27,16 @@
   <ItemGroup>
     <ProjectReference Include="..\NotchPC.Core\NotchPC.Core.csproj" />
     <ProjectReference Include="..\NotchPC.Platform\NotchPC.Platform.csproj" />
+    <!-- Separate helper process (hardware sensors): built first, copied to .\sensors (not referenced as a library). -->
+    <ProjectReference Include="..\NotchPC.Sensors\NotchPC.Sensors.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
   </ItemGroup>
+
+  <Target Name="CopySensorsHelper" AfterTargets="Build">
+    <ItemGroup>
+      <SensorsHelperFiles Include="..\NotchPC.Sensors\bin\$(Configuration)\net10.0-windows10.0.19041.0\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SensorsHelperFiles)" DestinationFolder="$(OutDir)sensors\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="WPF-UI" Version="4.3.0" />

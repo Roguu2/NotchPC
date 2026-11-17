@@ -15,6 +15,14 @@
     <SolidColorBrush x:Key="IslandPressed" Color="#29FFFFFF" />
     <SolidColorBrush x:Key="IslandSeparator" Color="#33FFFFFF" />
 
+    <!-- Desktop widget card (ref/Widgets.jpg) -->
+    <SolidColorBrush x:Key="WidgetBackground" Color="#E6141416" />
+    <SolidColorBrush x:Key="WidgetBorder" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="StatsCpuBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="StatsGpuBrush" Color="#FFB07CFF" />
+    <SolidColorBrush x:Key="StatsRamBrush" Color="#FFFFA94D" />
+    <SolidColorBrush x:Key="CalendarAccentBrush" Color="#FF4C8DFF" />
+
     <!-- Round icon button used inside the notch and the lyrics card (no focus, no chrome). -->
     <Style x:Key="NotchIconButton" TargetType="Button">
         <Setter Property="Width" Value="32" />
@@ -52,6 +60,23 @@
         <Setter Property="Height" Value="26" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{StaticResource IslandForegroundMuted}" />
+    </Style>
+
+    <!-- Small round grey button of the timer widget (− / +) -->
+    <Style x:Key="WidgetRoundButton" TargetType="Button" BasedOn="{StaticResource NotchIconButton}">
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Background" Value="#2EFFFFFF" />
+    </Style>
+
+    <!-- White round play/pause button of the timer widget -->
+    <Style x:Key="WidgetPlayButton" TargetType="Button" BasedOn="{StaticResource NotchIconButton}">
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Background" Value="#FFF2F2F2" />
+        <Setter Property="Foreground" Value="#FF111111" />
     </Style>
 
     <!-- Thin white slider (volume) -->
