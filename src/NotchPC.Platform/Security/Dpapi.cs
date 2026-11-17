@@ -40,6 +40,12 @@ public static unsafe partial class Dpapi
         }
     }
 
+    /// <summary>Encrypts bytes for the current Windows user.</summary>
+    public static byte[] ProtectBytes(byte[] plain) => Transform(plain, protect: true);
+
+    /// <exception cref="InvalidOperationException">Not decryptable (other user/PC or corrupt).</exception>
+    public static byte[] UnprotectBytes(byte[] encrypted) => Transform(encrypted, protect: false);
+
     private static byte[] Transform(byte[] data, bool protect)
     {
         fixed (byte* pData = data)

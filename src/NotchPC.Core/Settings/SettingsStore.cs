@@ -79,6 +79,14 @@ public sealed class SettingsStore
         s.Notch.HoverDelayMs = Math.Clamp(s.Notch.HoverDelayMs, 0, 2000);
         s.Notch.CollapseDelayMs = Math.Clamp(s.Notch.CollapseDelayMs, 0, 5000);
         s.Notch.TopOffset = Math.Clamp(s.Notch.TopOffset, 0, 64);
+        s.Clipboard ??= new ClipboardSettings();
+        s.Clipboard.Limit = Math.Clamp(s.Clipboard.Limit, 10, 500);
+        s.Shelf ??= new ShelfSettings();
+        s.Shelf.Files = (s.Shelf.Files ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        s.Apps ??= new AppsSettings();
+        s.Apps.ScreenshotFolder ??= "";
+        s.Apps.ShareXPath ??= "";
+        s.Apps.Shortcuts = s.Apps.Shortcuts?.Where(a => a is not null && !string.IsNullOrWhiteSpace(a.Target)).ToList();
         s.Widgets ??= new WidgetSettings();
         s.Widgets.FocusMinutes = Math.Clamp(s.Widgets.FocusMinutes, 5, 120);
         s.Widgets.BreakMinutes = Math.Clamp(s.Widgets.BreakMinutes, 5, 120);

@@ -25,6 +25,7 @@ public partial class SettingsWindow : FluentWindow
         _viewModel.RefreshMonitors();
         _viewModel.RefreshLyricsMoved();
         _ = _viewModel.Widgets.RefreshCpuTempAsync();
+        _viewModel.Capture.Refresh();
         if (!IsVisible)
         {
             Show();
@@ -79,6 +80,36 @@ public partial class SettingsWindow : FluentWindow
     private async void OnEnableCpuTemp(object sender, RoutedEventArgs e) => await _viewModel.Widgets.SetCpuTemperatureAsync(enable: true);
 
     private async void OnDisableCpuTemp(object sender, RoutedEventArgs e) => await _viewModel.Widgets.SetCpuTemperatureAsync(enable: false);
+
+    private void OnClearClipboard(object sender, RoutedEventArgs e)
+    {
+        var answer = System.Windows.MessageBox.Show(this, NotchPC.Core.Localization.Loc.Get("Settings.Capture.Clear.Confirm"),
+            NotchPC.Core.Localization.Loc.Get("App.Name"), System.Windows.MessageBoxButton.YesNo, MessageBoxImage.Warning, System.Windows.MessageBoxResult.No);
+        if (answer == System.Windows.MessageBoxResult.Yes)
+        {
+            _viewModel.Capture.ClearClipboard();
+        }
+    }
+
+    private void OnPickScreenshotFolder(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { InitialDirectory = _viewModel.Capture.ScreenshotFolder };
+        if (dialog.ShowDialog(this) == true)
+        {
+            _viewModel.Capture.SetScreenshotFolder(dialog.FolderName);
+        }
+    }
+
+    private void OnOpenScreenshotFolder(object sender, RoutedEventArgs e) => _viewModel.Capture.OpenScreenshotFolder();
+
+    private void OnPickShareX(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "ShareX.exe|ShareX.exe|*.exe|*.exe" };
+        if (dialog.ShowDialog(this) == true)
+        {
+            _viewModel.Capture.SetShareX(dialog.FileName);
+        }
+    }
 
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {

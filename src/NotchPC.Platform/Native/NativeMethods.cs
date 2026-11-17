@@ -146,5 +146,17 @@ internal static unsafe partial class NativeMethods
     public static partial bool GetCursorPos(out POINT point);
 
     [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetForegroundWindow(IntPtr hWnd);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool AddClipboardFormatListener(IntPtr hwnd);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool RemoveClipboardFormatListener(IntPtr hwnd);
+
+    [LibraryImport("user32.dll")]
     public static partial IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
 }

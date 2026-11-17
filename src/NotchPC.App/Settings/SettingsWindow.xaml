@@ -274,6 +274,53 @@
                     </StackPanel>
                 </ui:Card>
 
+                <!-- Clipboard and screenshots -->
+                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.Capture}" />
+                <StackPanel DataContext="{Binding Capture}">
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Capture.History}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Capture.History.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch IsChecked="{Binding ClipboardEnabled}" />
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Capture.Limit}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Capture.Limit.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox MinWidth="90" ItemsSource="{Binding LimitOptions}" SelectedItem="{Binding ClipboardLimit}" />
+                            <ui:Button Content="{loc:Tr Settings.Capture.Clear}" Margin="8,0,0,0" Click="OnClearClipboard" />
+                        </StackPanel>
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Capture.Folder}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{Binding ScreenshotFolder}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Content="{loc:Tr Settings.Capture.Folder.Change}" Click="OnPickScreenshotFolder" />
+                            <ui:Button Content="{loc:Tr Settings.Capture.Folder.Open}" Margin="8,0,0,0" Click="OnOpenScreenshotFolder" />
+                        </StackPanel>
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Capture.ShareX}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{Binding ShareXText}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:Button Content="{loc:Tr Settings.Capture.ShareX.Pick}" Click="OnPickShareX" />
+                    </ui:CardControl>
+                </StackPanel>
+
                 <!-- Tabs -->
                 <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.Tabs}" />
                 <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Tabs.Hint}" Margin="2,0,0,8" />
