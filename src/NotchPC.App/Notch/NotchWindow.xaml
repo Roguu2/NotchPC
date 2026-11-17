@@ -4,6 +4,7 @@
         xmlns:notch="clr-namespace:NotchPC.App.Notch"
         xmlns:music="clr-namespace:NotchPC.App.Music"
         xmlns:widgets="clr-namespace:NotchPC.App.Widgets"
+        xmlns:controls="clr-namespace:NotchPC.App.Controls"
         Title="NotchPC"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -82,14 +83,21 @@
             <Grid>
                 <!-- Collapsed pill while music plays: cover left, equalizer right (Dynamic Island style). -->
                 <Grid x:Name="MiniPlayer" Visibility="Collapsed" Opacity="0">
-                    <Border Width="22" Height="22" CornerRadius="7" HorizontalAlignment="Left" Margin="5,0,0,0" Background="#262629">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <!-- Title · artist; scrolls slowly when it does not fit -->
+                    <controls:MarqueeText x:Name="MiniTitle" Grid.Column="1" Margin="9,0,10,0" VerticalAlignment="Center" />
+                    <Border Grid.Column="0" Width="22" Height="22" CornerRadius="7" HorizontalAlignment="Left" Margin="5,0,0,0" Background="#262629">
                         <Border CornerRadius="7">
                             <Border.Background>
                                 <ImageBrush x:Name="MiniCover" Stretch="UniformToFill" />
                             </Border.Background>
                         </Border>
                     </Border>
-                    <StackPanel x:Name="Equalizer" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <StackPanel x:Name="Equalizer" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
                         <Rectangle Width="3" Height="14" RadiusX="1.5" RadiusY="1.5" Margin="1.5,0" RenderTransformOrigin="0.5,0.5" Fill="White">
                             <Rectangle.RenderTransform><ScaleTransform ScaleY="0.55" /></Rectangle.RenderTransform>
                         </Rectangle>

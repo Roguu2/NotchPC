@@ -82,6 +82,12 @@ public sealed class SettingsStore
         s.Widgets ??= new WidgetSettings();
         s.Widgets.FocusMinutes = Math.Clamp(s.Widgets.FocusMinutes, 5, 120);
         s.Widgets.BreakMinutes = Math.Clamp(s.Widgets.BreakMinutes, 5, 120);
+        s.Widgets.GridCell = Math.Clamp(s.Widgets.GridCell, 8, 64);
+        s.Widgets.GridMargin = Math.Clamp(s.Widgets.GridMargin, 0, 120);
+        if (s.Widgets.LayoutMode is not (WidgetLayoutModes.Grid or WidgetLayoutModes.Free))
+        {
+            s.Widgets.LayoutMode = WidgetLayoutModes.Grid;
+        }
         s.Widgets.Positions = (s.Widgets.Positions ?? [])
             .Where(kv => kv.Value is { } p && !string.IsNullOrWhiteSpace(p.Monitor) && double.IsFinite(p.X) && double.IsFinite(p.Y))
             .ToDictionary(kv => kv.Key, kv => kv.Value);

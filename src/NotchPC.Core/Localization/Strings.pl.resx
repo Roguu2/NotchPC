@@ -113,6 +113,17 @@
   <data name="Widget.Chip.Timer" xml:space="preserve"><value>Timer</value></data>
   <data name="Widget.Chip.Stats" xml:space="preserve"><value>Statystyki</value></data>
   <data name="Widget.Chip.Lock" xml:space="preserve"><value>Blokada</value></data>
+  <data name="Widget.Chip.Grid" xml:space="preserve"><value>Siatka</value></data>
+  <data name="Settings.ScrollTitles" xml:space="preserve"><value>Przewijaj długie tytuły w pigułce</value></data>
+  <data name="Settings.ScrollTitles.Hint" xml:space="preserve"><value>Tytuł, który się nie mieści, po zmianie utworu przewinie się powoli 3 razy i się zatrzyma.</value></data>
+  <data name="Widget.DragHint.Full" xml:space="preserve"><value>Przeciągnij, aby przesunąć · złap róg, aby zmienić rozmiar</value></data>
+  <data name="Settings.Widgets.Layout" xml:space="preserve"><value>Układ</value></data>
+  <data name="Settings.Widgets.Layout.Hint" xml:space="preserve"><value>Siatka: widgety przyciągają się do kratek i nie nachodzą na siebie; podczas przesuwania widać kropki siatki. Swobodnie: dowolne miejsce i rozmiar. Rozmiar zmienisz, ciągnąc prawy dolny róg widgetu.</value></data>
+  <data name="Settings.Widgets.Layout.Grid" xml:space="preserve"><value>Siatka</value></data>
+  <data name="Settings.Widgets.Layout.Free" xml:space="preserve"><value>Swobodnie</value></data>
+  <data name="Settings.Widgets.Layout.Cell" xml:space="preserve"><value>Rozmiar kratki</value></data>
+  <data name="Settings.Widgets.Layout.Margin" xml:space="preserve"><value>Odstęp od krawędzi ekranu</value></data>
+  <data name="Settings.Widgets.Layout.ShowGrid" xml:space="preserve"><value>Pokazuj siatkę podczas przesuwania</value></data>
 
   <data name="Weather.Sunny" xml:space="preserve"><value>Słonecznie</value></data>
   <data name="Weather.ClearNight" xml:space="preserve"><value>Pogodnie</value></data>

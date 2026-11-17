@@ -64,6 +64,61 @@ internal sealed class WidgetSettingsViewModel : ObservableObject
         set => Update(s => s.Widgets.Locked = value);
     }
 
+    /// <summary>True = grid layout (snap, no overlaps), false = free layout.</summary>
+    public bool GridMode
+    {
+        get => W.LayoutMode == Core.Settings.WidgetLayoutModes.Grid;
+        set
+        {
+            Update(s => s.Widgets.LayoutMode = value ? Core.Settings.WidgetLayoutModes.Grid : Core.Settings.WidgetLayoutModes.Free);
+            Raise(nameof(FreeMode));
+        }
+    }
+
+    public bool FreeMode
+    {
+        get => !GridMode;
+        set => GridMode = !value;
+    }
+
+    public double GridCell
+    {
+        get => W.GridCell;
+        set
+        {
+            var v = (int)Math.Round(value);
+            if (v != W.GridCell)
+            {
+                Update(s => s.Widgets.GridCell = v);
+                Raise(nameof(GridCellText));
+            }
+        }
+    }
+
+    public string GridCellText => $"{W.GridCell} px";
+
+    public double GridMargin
+    {
+        get => W.GridMargin;
+        set
+        {
+            var v = (int)Math.Round(value);
+            if (v != W.GridMargin)
+            {
+                Update(s => s.Widgets.GridMargin = v);
+                Raise(nameof(GridMarginText));
+            }
+        }
+    }
+
+    public string GridMarginText => $"{W.GridMargin} px";
+
+    public bool ShowGridWhileMoving
+    {
+        get => W.ShowGridWhileMoving;
+        set => Update(s => s.Widgets.ShowGridWhileMoving = value);
+    }
+
     public double? FocusMinutes
     {
         get => W.FocusMinutes;
@@ -197,6 +252,7 @@ internal sealed class WidgetSettingsViewModel : ObservableObject
         RefreshTexts();
     }
 
+    /// <summary>Back to the default column, natural sizes.</summary>
     public void ResetPositions() => _settings.Update(s => s.Widgets.Positions.Clear());
 
     /// <summary>Creates or removes the elevated scheduled task for the sensors helper (one UAC prompt).</summary>

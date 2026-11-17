@@ -47,6 +47,9 @@ public sealed class MusicSettings
     /// <summary>Animate the pill equalizer (costs a little CPU while playing); off = static bars.</summary>
     public bool AnimateMiniPlayer { get; set; } = true;
 
+    /// <summary>Scroll a title that does not fit in the pill (a few passes after each track change).</summary>
+    public bool ScrollLongTitles { get; set; } = true;
+
     /// <summary>The lyrics card was open when the app last ran.</summary>
     public bool LyricsOpen { get; set; }
 
@@ -68,6 +71,18 @@ public sealed class WidgetSettings
     /// <summary>Widgets cannot be dragged (no accidental moves).</summary>
     public bool Locked { get; set; }
 
+    /// <summary><see cref="WidgetLayoutModes.Grid"/> (snap to cells, no overlaps) or <see cref="WidgetLayoutModes.Free"/>.</summary>
+    public string LayoutMode { get; set; } = WidgetLayoutModes.Grid;
+
+    /// <summary>Grid cell size in DIPs.</summary>
+    public int GridCell { get; set; } = 16;
+
+    /// <summary>Distance between the grid and the edges of the screen's work area, in DIPs.</summary>
+    public int GridMargin { get; set; } = 24;
+
+    /// <summary>Show the dotted grid while a widget is being moved or resized.</summary>
+    public bool ShowGridWhileMoving { get; set; } = true;
+
     public int FocusMinutes { get; set; } = 25;
 
     public int BreakMinutes { get; set; } = 5;
@@ -86,7 +101,13 @@ public sealed class WidgetSettings
     public Dictionary<string, CardPosition> Positions { get; set; } = [];
 }
 
-/// <summary>Top-left of a floating card, in DIPs relative to the top-left of a monitor.</summary>
+public static class WidgetLayoutModes
+{
+    public const string Grid = "grid";
+    public const string Free = "free";
+}
+
+/// <summary>Top-left (and optionally size) of a floating card, in DIPs relative to the top-left of a monitor.</summary>
 public sealed class CardPosition
 {
     /// <summary>Device name of the monitor (\\.\DISPLAYn).</summary>
@@ -95,6 +116,11 @@ public sealed class CardPosition
     public double X { get; set; }
 
     public double Y { get; set; }
+
+    /// <summary>Size chosen by the user (DIPs); null = the card's natural size.</summary>
+    public double? Width { get; set; }
+
+    public double? Height { get; set; }
 }
 
 public sealed record TabSetting(string Id, bool Enabled);

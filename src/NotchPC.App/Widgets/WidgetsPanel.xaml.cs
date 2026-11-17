@@ -28,6 +28,7 @@ internal sealed class WidgetsTabViewModel : ObservableObject
             Raise(nameof(CalendarEnabled));
             Raise(nameof(StatsEnabled));
             Raise(nameof(Locked));
+            Raise(nameof(GridMode));
         };
     }
 
@@ -53,6 +54,12 @@ internal sealed class WidgetsTabViewModel : ObservableObject
     {
         get => _settings.Current.Widgets.StatsEnabled;
         set => _settings.Update(s => s.Widgets.StatsEnabled = value);
+    }
+
+    public bool GridMode
+    {
+        get => _settings.Current.Widgets.LayoutMode == Core.Settings.WidgetLayoutModes.Grid;
+        set => _settings.Update(s => s.Widgets.LayoutMode = value ? Core.Settings.WidgetLayoutModes.Grid : Core.Settings.WidgetLayoutModes.Free);
     }
 
     public bool Locked

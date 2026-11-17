@@ -44,7 +44,7 @@
         </Style>
     </UserControl.Resources>
 
-    <UniformGrid Columns="5" Margin="0,4,0,0" VerticalAlignment="Center">
+    <UniformGrid Columns="6" Margin="0,4,0,0" VerticalAlignment="Center">
         <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,0" IsChecked="{Binding TimerEnabled}">
             <StackPanel>
                 <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xE916;" />
@@ -67,6 +67,12 @@
             <StackPanel>
                 <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xE9D9;" />
                 <TextBlock Style="{StaticResource ChipLabel}" Text="{loc:Tr Widget.Chip.Stats}" />
+            </StackPanel>
+        </ToggleButton>
+        <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,0" IsChecked="{Binding GridMode}" ToolTip="{loc:Tr Settings.Widgets.Layout.Hint}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xE8A9;" />
+                <TextBlock Style="{StaticResource ChipLabel}" Text="{loc:Tr Widget.Chip.Grid}" />
             </StackPanel>
         </ToggleButton>
         <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,0" IsChecked="{Binding Locked}" ToolTip="{loc:Tr Settings.Widgets.Locked}">

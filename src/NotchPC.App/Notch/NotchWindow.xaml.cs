@@ -36,7 +36,7 @@ public partial class NotchWindow : Window
 
     // Sizes in DIPs.
     private const double CollapsedWidth = 180;
-    private const double MiniPlayerWidth = 236;
+    private const double MiniPlayerWidth = 330;
     private const double CollapsedHeight = 32;
     private const double CollapsedRadius = 16;
     private const double ExpandedWidth = 470;
@@ -507,6 +507,11 @@ public partial class NotchWindow : Window
             case nameof(MusicViewModel.Cover):
                 MiniCover.ImageSource = _music.Cover;
                 break;
+            case nameof(MusicViewModel.Title):
+            case nameof(MusicViewModel.ArtistText):
+                MiniTitle.Title = _music.Title;
+                MiniTitle.Artist = _music.HasMedia && !string.IsNullOrWhiteSpace(_music.ArtistText) ? _music.ArtistText : "";
+                break;
             case nameof(MusicViewModel.Accent):
                 UpdateIslandBackground();
                 break;
@@ -584,6 +589,7 @@ public partial class NotchWindow : Window
     /// <summary>Equalizer bars animate (15 fps) only while the mini-player is on screen and animation is enabled.</summary>
     private void UpdateEqualizer(bool force = false)
     {
+        UpdateMarquee();
         var run = _miniActive && !_expanded && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
         if (run == _equalizerRunning && !force)
         {
@@ -615,6 +621,10 @@ public partial class NotchWindow : Window
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, a);
         }
     }
+
+    /// <summary>The pill title scrolls only while the mini-player is actually on screen.</summary>
+    private void UpdateMarquee() =>
+        MiniTitle.IsActive = _miniActive && !_expanded && IsVisible && _settings.Current.Music.ScrollLongTitles;
 
     /// <summary>On the music tab the island picks up a glow from the album cover (as in ref/Notch.jpg).</summary>
     private void UpdateIslandBackground()

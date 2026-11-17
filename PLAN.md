@@ -245,7 +245,12 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 - **Czujniki** (`NotchPC.Sensors`, osobny proces w `.\sensors`): bez admina działają CPU %, GPU % i temperatura GPU (NVAPI), RAM i sieć. Temperatura CPU wymaga PawnIO i trybu administratora (zadanie w Harmonogramie, przycisk w ustawieniach). Tego trybu nie testowałem, bo wymaga instalacji PawnIO i okna UAC po Twojej stronie.
 - **Wygląd:** widgety są ciemne i półprzezroczyste, bez prawdziwego akrylu, spójnie z notchem. Systemowy akryl DWM w Windows 11 rysuje się tylko w aktywnym oknie, a widgety nigdy nie są aktywne (**do weryfikacji**, nie testowałem).
 - **Pogoda i kalendarz:** odświeżane co 30 i 15 min (tylko sieć, bez timerów interfejsu). Kalendarz odświeża wyświetlany czas raz na minutę tylko wtedy, gdy jest widoczny.
-- **Okno notcha** po zwinięciu zmniejsza się do 300×52 px, a powiększa się tylko na czas rozwinięcia.
+- **Okno notcha** po zwinięciu zmniejsza się do rozmiaru pigułki, a powiększa się tylko na czas rozwinięcia.
+- **Poprawki po etapie 3:**
+  - dwa tryby układu widgetów: **siatka** (domyślnie: przyciąganie do kratek co 16 px, margines 24 px, odstęp ≥ 12 px, bez nachodzenia; upuszczony na inny widget przesuwa się na najbliższe wolne miejsce; podczas przesuwania kropki siatki) i **swobodny**;
+  - zmiana rozmiaru za prawy dolny róg; zawartość skaluje się równomiernie (mniejsza z proporcji szerokości i wysokości), a nadmiar miejsca jest wyśrodkowany;
+  - przeciąganie i zmiana rozmiaru są własne (z przechwyceniem myszy), żeby siatka działała na żywo; ruch zaczyna się po 4 px, więc kliknięcia i dwuklik w tarczę timera działają dalej;
+  - w pigułce tytuł i wykonawca; za długi tekst po zmianie utworu przewija się 3 razy (30 px/s, pauzy na końcach, zanikające brzegi) i staje. Pigułka z equalizerem i przewijaniem: ~2,6% jednego rdzenia.
 
 ### Etap 4: schowek, półka na pliki, zrzuty
 - Historia schowka (tekst, obrazy, pliki), przypinanie, wyszukiwanie, limit, czyszczenie.

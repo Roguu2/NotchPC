@@ -113,6 +113,17 @@
   <data name="Widget.Chip.Timer" xml:space="preserve"><value>Timer</value></data>
   <data name="Widget.Chip.Stats" xml:space="preserve"><value>Stats</value></data>
   <data name="Widget.Chip.Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Widget.Chip.Grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Settings.ScrollTitles" xml:space="preserve"><value>Scroll long titles in the pill</value></data>
+  <data name="Settings.ScrollTitles.Hint" xml:space="preserve"><value>A title that does not fit scrolls slowly three times after each track change, then stops.</value></data>
+  <data name="Widget.DragHint.Full" xml:space="preserve"><value>Drag to move · drag the corner to resize</value></data>
+  <data name="Settings.Widgets.Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="Settings.Widgets.Layout.Hint" xml:space="preserve"><value>Grid: widgets snap to cells and never overlap; a dotted grid shows while you move them. Free: any place, any size. Resize a widget by dragging its bottom-right corner.</value></data>
+  <data name="Settings.Widgets.Layout.Grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Settings.Widgets.Layout.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Settings.Widgets.Layout.Cell" xml:space="preserve"><value>Cell size</value></data>
+  <data name="Settings.Widgets.Layout.Margin" xml:space="preserve"><value>Margin from screen edges</value></data>
+  <data name="Settings.Widgets.Layout.ShowGrid" xml:space="preserve"><value>Show the grid while moving</value></data>
 
   <data name="Weather.Sunny" xml:space="preserve"><value>Sunny</value></data>
   <data name="Weather.ClearNight" xml:space="preserve"><value>Clear</value></data>

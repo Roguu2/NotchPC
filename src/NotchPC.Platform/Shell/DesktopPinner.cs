@@ -56,6 +56,15 @@ public sealed unsafe class DesktopPinner : IDisposable
     /// <summary>True while the desktop itself is the foreground window.</summary>
     public static bool DesktopIsForeground => IsDesktop(NativeMethods.GetForegroundWindow());
 
+    /// <summary>Puts one pinned window on top of the other pinned windows (still below normal windows).</summary>
+    public void BringToFrontOfPinned(IntPtr hwnd)
+    {
+        if (_windows.Contains(hwnd))
+        {
+            PushDown(hwnd);
+        }
+    }
+
     /// <summary>Puts every widget directly above the desktop window again.</summary>
     public void PushAllAboveDesktop()
     {

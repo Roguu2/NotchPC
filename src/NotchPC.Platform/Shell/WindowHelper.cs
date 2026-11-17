@@ -35,6 +35,17 @@ public static class WindowHelper
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
             NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
 
+    /// <summary>Mouse position in physical pixels (virtual-screen coordinates).</summary>
+    public static (int X, int Y) CursorPosition() =>
+        NativeMethods.GetCursorPos(out var p) ? (p.X, p.Y) : (0, 0);
+
+    /// <summary>Adds WS_EX_TRANSPARENT: the window never receives mouse input (clicks go through).</summary>
+    public static void MakeClickThrough(IntPtr hwnd)
+    {
+        var ex = (long)NativeMethods.GetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE);
+        NativeMethods.SetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(ex | 0x00000020L));
+    }
+
     public static ScreenRect? GetBounds(IntPtr hwnd) =>
         NativeMethods.GetWindowRect(hwnd, out var r) ? new ScreenRect(r.Left, r.Top, r.Right, r.Bottom) : null;
 }

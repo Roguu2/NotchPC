@@ -105,6 +105,16 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool ScrollLongTitles
+    {
+        get => _settings.Current.Music.ScrollLongTitles;
+        set
+        {
+            _settings.Update(s => s.Music.ScrollLongTitles = value);
+            OnPropertyChanged();
+        }
+    }
+
     public bool AnimateMiniPlayer
     {
         get => _settings.Current.Music.AnimateMiniPlayer;

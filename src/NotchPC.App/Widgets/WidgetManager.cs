@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using NotchPC.App.Infrastructure;
@@ -21,15 +22,21 @@ public static class WidgetIds
 }
 
 /// <summary>
-/// Creates/destroys the desktop widgets according to settings, places them (saved per-monitor position or a
-/// default column at the right of the primary monitor) and tracks whether each one can actually be seen.
-/// Visibility is re-checked on window events (focus, minimise, move/resize, Win+D, lock), never on a timer.
+/// Creates/destroys the desktop widgets according to settings and lays them out in one of two modes:
+/// free (anywhere, any size) or grid (snapped to cells, no overlaps, dotted grid shown while moving).
+/// Also tracks whether each widget can actually be seen; visibility is re-checked on window events
+/// (focus, minimise, move/resize, Win+D, lock), never on a timer.
 /// </summary>
-internal sealed class WidgetManager : IDisposable
+internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
 {
     private const double DefaultTop = 110;
     private const double DefaultRightMargin = 28;
-    private const double Gap = 12;
+    private const double StackGap = 12;
+    private const double MinWidth = 170;
+    private const double MaxWidth = 560;
+    private const double MinScale = 0.75;
+    private const double MaxScale = 2.5;
+    private const double GridGap = 12; // minimum space between widgets in grid mode
 
     private readonly SettingsService _settings;
     private readonly HttpClient _http;
@@ -38,6 +45,7 @@ internal sealed class WidgetManager : IDisposable
     private readonly Dictionary<string, DesktopWidgetWindow> _windows = [];
     private readonly DispatcherTimer _recheck;
     private readonly DispatcherTimer _desktopFollowUp;
+    private GridOverlayWindow? _overlay;
     private bool _sessionLocked;
 
     public WidgetManager(SettingsService settings, HttpClient http, SensorsClient sensors)
@@ -78,11 +86,20 @@ internal sealed class WidgetManager : IDisposable
             _desktopFollowUp.Interval = TimeSpan.FromMilliseconds(350);
             _desktopFollowUp.Start();
         };
+
         SystemEvents.SessionSwitch += OnSessionSwitch;
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         _settings.Changed += (_, _) => Sync();
     }
+
+    public bool IsLocked => _settings.Current.Widgets.Locked;
+
+    private WidgetSettings W => _settings.Current.Widgets;
+
+    private bool IsGrid => W.LayoutMode == WidgetLayoutModes.Grid;
+
+    private GridSpec Grid => new(W.GridCell, W.GridMargin);
 
     public void Start() => Sync();
 
@@ -98,8 +115,94 @@ internal sealed class WidgetManager : IDisposable
             CloseWidget(w);
         }
 
+        _overlay?.Close();
         _pinner.Dispose();
     }
+
+    // ------------------------------------------------------------------ IWidgetLayoutHost
+
+    public WidgetPlacement ConstrainMove(DesktopWidgetWindow window, ScreenRect proposed)
+    {
+        var monitor = MonitorAt(proposed);
+        var work = WorkAreaDip(monitor);
+        var rect = new RectD(
+            (proposed.Left - monitor.Bounds.Left) / monitor.Scale,
+            (proposed.Top - monitor.Bounds.Top) / monitor.Scale,
+            window.WidthDip,
+            window.HeightDip);
+
+        if (IsGrid)
+        {
+            rect = WidgetGrid.SnapPosition(rect, Grid, work);
+            ShowOverlay(monitor); // follows the widget to another monitor
+        }
+        else
+        {
+            rect = KeepInside(rect, work);
+        }
+
+        return ToPlacement(monitor, rect);
+    }
+
+    public WidgetPlacement ConstrainResize(DesktopWidgetWindow window, ScreenRect proposed)
+    {
+        var monitor = MonitorAt(window.Bounds ?? proposed);
+        var work = WorkAreaDip(monitor);
+        var x = (proposed.Left - monitor.Bounds.Left) / monitor.Scale;
+        var y = (proposed.Top - monitor.Bounds.Top) / monitor.Scale;
+        var (w, h) = ClampSize(window, proposed.Width / monitor.Scale, proposed.Height / monitor.Scale);
+        if (IsGrid)
+        {
+            w = WidgetGrid.SnapLength(w, Grid.Cell, MinWidth);
+            h = WidgetGrid.SnapLength(h, Grid.Cell, window.NaturalHeight * MinScale);
+        }
+
+        // Never grow past the work area (top-left stays put while resizing).
+        w = Math.Min(w, Math.Max(MinWidth, work.Right - (IsGrid ? Grid.Margin : 0) - x));
+        h = Math.Min(h, Math.Max(window.NaturalHeight * MinScale, work.Bottom - (IsGrid ? Grid.Margin : 0) - y));
+        return ToPlacement(monitor, new RectD(x, y, w, h));
+    }
+
+    public void InteractionStarted(DesktopWidgetWindow window)
+    {
+        if (IsGrid && window.Bounds is { } r)
+        {
+            ShowOverlay(MonitorAt(r));
+        }
+
+        _pinner.BringToFrontOfPinned(new WindowInteropHelper(window).Handle);
+    }
+
+    public void InteractionEnded(DesktopWidgetWindow window)
+    {
+        _overlay?.HideOverlay();
+        if (window.Bounds is not { } r)
+        {
+            return;
+        }
+
+        var monitor = MonitorAt(r);
+        var rect = new RectD((r.Left - monitor.Bounds.Left) / monitor.Scale, (r.Top - monitor.Bounds.Top) / monitor.Scale, window.WidthDip, window.HeightDip);
+        if (IsGrid)
+        {
+            // Dropped on another widget: slide to the nearest free cells.
+            rect = WidgetGrid.FindFreeSpot(rect, OthersOn(monitor, window), Grid, WorkAreaDip(monitor), GridGap);
+            window.Place(ToPlacement(monitor, rect));
+        }
+
+        var natural = Math.Abs(window.WidthDip - DesktopWidgetWindow.NaturalWidth) < 0.5 && Math.Abs(window.HeightDip - window.NaturalHeight) < 0.5;
+        _settings.Update(s => s.Widgets.Positions[window.Id] = new CardPosition
+        {
+            Monitor = monitor.DeviceName,
+            X = rect.X,
+            Y = rect.Y,
+            Width = natural ? null : rect.Width,
+            Height = natural ? null : rect.Height,
+        });
+        ScheduleRecheck();
+    }
+
+    // ------------------------------------------------------------------ layout
 
     private static bool Enabled(WidgetSettings w, string id) => id switch
     {
@@ -110,13 +213,80 @@ internal sealed class WidgetManager : IDisposable
         _ => false,
     };
 
-    /// <summary>Brings windows in line with the settings (enable/disable, lock, positions).</summary>
+    private static RectD WorkAreaDip(MonitorDescriptor m) => new(
+        (m.WorkArea.Left - m.Bounds.Left) / m.Scale,
+        (m.WorkArea.Top - m.Bounds.Top) / m.Scale,
+        m.WorkArea.Width / m.Scale,
+        m.WorkArea.Height / m.Scale);
+
+    private static RectD KeepInside(RectD r, RectD work) => r with
+    {
+        X = Math.Clamp(r.X, work.X, Math.Max(work.X, work.Right - r.Width)),
+        Y = Math.Clamp(r.Y, work.Y, Math.Max(work.Y, work.Bottom - r.Height)),
+    };
+
+    private static WidgetPlacement ToPlacement(MonitorDescriptor m, RectD r) => new(
+        ScreenRect.FromSize(
+            m.Bounds.Left + (int)Math.Round(r.X * m.Scale),
+            m.Bounds.Top + (int)Math.Round(r.Y * m.Scale),
+            (int)Math.Round(r.Width * m.Scale),
+            (int)Math.Round(r.Height * m.Scale)),
+        r.Width,
+        r.Height);
+
+    private static (double W, double H) ClampSize(DesktopWidgetWindow window, double w, double h)
+    {
+        h = Math.Clamp(h, window.NaturalHeight * MinScale, window.NaturalHeight * MaxScale);
+        return (Math.Clamp(w, MinWidth, MaxWidth), h);
+    }
+
+    private static MonitorDescriptor MonitorAt(ScreenRect r)
+    {
+        var monitors = MonitorService.GetMonitors();
+        var cx = r.Left + (r.Width / 2);
+        var cy = r.Top + (r.Height / 2);
+        return monitors.FirstOrDefault(m => cx >= m.Bounds.Left && cx < m.Bounds.Right && cy >= m.Bounds.Top && cy < m.Bounds.Bottom)
+               ?? NotchLayout.SelectMonitor(monitors, null)
+               ?? new MonitorDescriptor("", ScreenRect.FromSize(0, 0, 1920, 1080), ScreenRect.FromSize(0, 0, 1920, 1040), 1, true);
+    }
+
+    private List<RectD> OthersOn(MonitorDescriptor monitor, DesktopWidgetWindow except)
+    {
+        var result = new List<RectD>();
+        foreach (var other in _windows.Values)
+        {
+            if (ReferenceEquals(other, except) || other.Bounds is not { } b || MonitorAt(b).DeviceName != monitor.DeviceName)
+            {
+                continue;
+            }
+
+            result.Add(new RectD((b.Left - monitor.Bounds.Left) / monitor.Scale, (b.Top - monitor.Bounds.Top) / monitor.Scale, other.WidthDip, other.HeightDip));
+        }
+
+        return result;
+    }
+
+    private void ShowOverlay(MonitorDescriptor monitor)
+    {
+        if (!W.ShowGridWhileMoving)
+        {
+            return;
+        }
+
+        _overlay ??= new GridOverlayWindow(_pinner);
+        _overlay.ShowFor(monitor, Grid);
+        foreach (var w in _windows.Values)
+        {
+            _pinner.BringToFrontOfPinned(new WindowInteropHelper(w).Handle); // widgets stay above the dots
+        }
+    }
+
+    /// <summary>Brings windows in line with the settings (enable/disable, lock, layout mode, positions).</summary>
     private void Sync()
     {
-        var w = _settings.Current.Widgets;
         foreach (var id in WidgetIds.DefaultOrder)
         {
-            var wanted = Enabled(w, id);
+            var wanted = Enabled(W, id);
             var exists = _windows.TryGetValue(id, out var window);
             if (wanted && !exists)
             {
@@ -130,7 +300,7 @@ internal sealed class WidgetManager : IDisposable
 
         foreach (var window in _windows.Values)
         {
-            window.UpdateDragHint();
+            window.UpdateHints();
         }
 
         PlaceAll();
@@ -147,9 +317,7 @@ internal sealed class WidgetManager : IDisposable
             _ => (new StatsWidget(), new StatsViewModel(_sensors)),
         };
 
-        var window = new DesktopWidgetWindow(id, view, vm, _pinner, () => _settings.Current.Widgets.Locked);
-        window.MovedByUser += OnMovedByUser;
-        window.SizeChanged += (_, _) => PlaceAll(); // default stack depends on card heights
+        var window = new DesktopWidgetWindow(id, view, vm, _pinner, this);
         _windows[id] = window;
         window.Show();
     }
@@ -157,11 +325,14 @@ internal sealed class WidgetManager : IDisposable
     private void CloseWidget(DesktopWidgetWindow window)
     {
         _windows.Remove(window.Id);
-        window.MovedByUser -= OnMovedByUser;
         window.Close();
         window.ViewModel.Dispose();
     }
 
+    /// <summary>
+    /// Saved placement (in grid mode snapped and de-overlapped) or the default column at the right edge of
+    /// the primary monitor. Defaults are not saved, so "reset positions" brings them back.
+    /// </summary>
     private void PlaceAll()
     {
         var monitors = MonitorService.GetMonitors();
@@ -171,49 +342,51 @@ internal sealed class WidgetManager : IDisposable
             return;
         }
 
-        var positions = _settings.Current.Widgets.Positions;
+        var placed = new Dictionary<string, List<RectD>>();
         var stackY = DefaultTop;
         foreach (var id in WidgetIds.DefaultOrder)
         {
-            if (!_windows.TryGetValue(id, out var window))
+            if (!_windows.TryGetValue(id, out var window) || window.IsInteracting)
             {
                 continue;
             }
 
-            var height = window.ActualHeight > 0 ? window.ActualHeight : 90;
-            if (positions.TryGetValue(id, out var saved) &&
-                monitors.FirstOrDefault(m => string.Equals(m.DeviceName, saved.Monitor, StringComparison.OrdinalIgnoreCase)) is { } monitor)
+            MonitorDescriptor monitor;
+            RectD rect;
+            if (W.Positions.TryGetValue(id, out var saved) &&
+                monitors.FirstOrDefault(m => string.Equals(m.DeviceName, saved.Monitor, StringComparison.OrdinalIgnoreCase)) is { } savedMonitor)
             {
-                window.PlaceAt(NotchLayout.PlaceCard(monitor, saved.X, saved.Y, DesktopWidgetWindow.CardWidth, height));
+                monitor = savedMonitor;
+                var (w, h) = ClampSize(window, saved.Width ?? DesktopWidgetWindow.NaturalWidth, saved.Height ?? window.NaturalHeight);
+                rect = new RectD(saved.X, saved.Y, w, h);
             }
             else
             {
-                var x = (primary.Bounds.Width / primary.Scale) - DesktopWidgetWindow.CardWidth - DefaultRightMargin;
-                window.PlaceAt(NotchLayout.PlaceCard(primary, x, stackY, DesktopWidgetWindow.CardWidth, height));
-                stackY += height + Gap;
+                monitor = primary;
+                var x = (primary.Bounds.Width / primary.Scale) - DesktopWidgetWindow.NaturalWidth - DefaultRightMargin;
+                rect = new RectD(x, stackY, DesktopWidgetWindow.NaturalWidth, window.NaturalHeight);
+                stackY += window.NaturalHeight + StackGap;
             }
-        }
-    }
 
-    private void OnMovedByUser(object? sender, EventArgs e)
-    {
-        if (sender is not DesktopWidgetWindow { Bounds: { } r } window)
-        {
-            return;
-        }
+            var work = WorkAreaDip(monitor);
+            if (IsGrid)
+            {
+                rect = rect with
+                {
+                    Width = WidgetGrid.SnapLength(rect.Width, Grid.Cell, MinWidth),
+                    Height = WidgetGrid.SnapLength(rect.Height, Grid.Cell, window.NaturalHeight * MinScale),
+                };
+                var others = placed.TryGetValue(monitor.DeviceName, out var list) ? list : (placed[monitor.DeviceName] = []);
+                rect = WidgetGrid.FindFreeSpot(rect, others, Grid, work, GridGap);
+                others.Add(rect);
+            }
+            else
+            {
+                rect = KeepInside(rect, work);
+            }
 
-        var cx = r.Left + (r.Width / 2);
-        var cy = r.Top + (r.Height / 2);
-        var monitors = MonitorService.GetMonitors();
-        var monitor = monitors.FirstOrDefault(m => cx >= m.Bounds.Left && cx < m.Bounds.Right && cy >= m.Bounds.Top && cy < m.Bounds.Bottom)
-                      ?? NotchLayout.SelectMonitor(monitors, null);
-        if (monitor is null)
-        {
-            return;
+            window.Place(ToPlacement(monitor, rect));
         }
-
-        var (x, y) = NotchLayout.OffsetOf(r, monitor);
-        _settings.Update(s => s.Widgets.Positions[window.Id] = new CardPosition { Monitor = monitor.DeviceName, X = x, Y = y });
     }
 
     private void ScheduleRecheck()

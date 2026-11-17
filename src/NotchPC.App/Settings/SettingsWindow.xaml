@@ -124,6 +124,15 @@
                 <ui:CardControl Margin="0,0,0,4" IsEnabled="{Binding ShowMiniPlayer}">
                     <ui:CardControl.Header>
                         <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.ScrollTitles}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.ScrollTitles.Hint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch IsChecked="{Binding ScrollLongTitles}" />
+                </ui:CardControl>
+                <ui:CardControl Margin="0,0,0,4" IsEnabled="{Binding ShowMiniPlayer}">
+                    <ui:CardControl.Header>
+                        <StackPanel>
                             <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.MiniPlayerAnimation}" />
                             <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.MiniPlayerAnimation.Hint}" />
                         </StackPanel>
@@ -166,6 +175,37 @@
                             <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding Locked}" />
                         </Grid>
                         <ui:Button Content="{loc:Tr Settings.Widgets.ResetPositions}" Margin="0,8,0,2" Click="OnResetWidgetPositions" />
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Margin="0,0,0,4" Padding="16,12" DataContext="{Binding Widgets}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Layout}" />
+                        <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Widgets.Layout.Hint}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <RadioButton GroupName="WidgetLayout" Content="{loc:Tr Settings.Widgets.Layout.Grid}" IsChecked="{Binding GridMode}" Margin="0,0,24,0" />
+                            <RadioButton GroupName="WidgetLayout" Content="{loc:Tr Settings.Widgets.Layout.Free}" IsChecked="{Binding FreeMode}" />
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding GridMode, Converter={StaticResource BoolToVis}}" Margin="0,8,0,0">
+                            <Grid Margin="0,4">
+                                <TextBlock Text="{loc:Tr Settings.Widgets.Layout.Cell}" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding GridCellText}" MinWidth="48" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Slider Width="180" Minimum="8" Maximum="64" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding GridCell}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,4">
+                                <TextBlock Text="{loc:Tr Settings.Widgets.Layout.Margin}" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding GridMarginText}" MinWidth="48" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Slider Width="180" Minimum="0" Maximum="120" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding GridMargin}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,4">
+                                <TextBlock Text="{loc:Tr Settings.Widgets.Layout.ShowGrid}" VerticalAlignment="Center" />
+                                <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding ShowGridWhileMoving}" />
+                            </Grid>
+                        </StackPanel>
                     </StackPanel>
                 </ui:Card>
 

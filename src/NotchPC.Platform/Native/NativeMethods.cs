@@ -142,5 +142,9 @@ internal static unsafe partial class NativeMethods
     public static partial IntPtr WindowFromPoint(POINT point);
 
     [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetCursorPos(out POINT point);
+
+    [LibraryImport("user32.dll")]
     public static partial IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
 }
