@@ -134,6 +134,14 @@ public partial class SettingsWindow : FluentWindow
 
     private void OnResetOverlayIgnored(object sender, RoutedEventArgs e) => _viewModel.Overlay.ResetIgnored();
 
+    private void OnUnpairDevice(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is DeviceRow row)
+        {
+            _viewModel.Remote.Remove(row);
+        }
+    }
+
     private void OnPlayNotificationSound(object sender, RoutedEventArgs e) => _viewModel.Notify.PlaySound();
 
     private async void OnRegisterIdentity(object sender, RoutedEventArgs e) => await _viewModel.Notify.RegisterAsync();

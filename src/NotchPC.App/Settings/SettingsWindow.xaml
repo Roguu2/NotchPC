@@ -4,6 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:NotchPC.App.Localization"
                  xmlns:local="clr-namespace:NotchPC.App.Settings"
+                 xmlns:controls="clr-namespace:NotchPC.App.Controls"
                  Title="{loc:Tr Settings.Title}"
                  Width="620" Height="760" MinWidth="520" MinHeight="480"
                  WindowStartupLocation="CenterScreen"
@@ -12,6 +13,7 @@
                  WindowCornerPreference="Round">
     <ui:FluentWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <controls:InverseBoolToVisibility x:Key="InverseBoolToVis" />
         <local:InverseBoolConverter x:Key="InverseBool" />
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14" />
@@ -521,6 +523,54 @@
                             </ItemsControl>
                             <ui:Button Content="{loc:Tr Settings.Overlay.Ignored.Reset}" Margin="0,4,0,0" Click="OnResetOverlayIgnored" />
                             <TextBlock Style="{StaticResource RowHint}" Text="{Binding FpsStatus}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </ui:Card>
+                </StackPanel>
+
+                <!-- Phone remote -->
+                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Tab.phone}" />
+                <StackPanel DataContext="{Binding Remote}">
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Remote.Enabled}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{Binding StatusText}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch IsChecked="{Binding Enabled}" />
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Remote.Delay}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Remote.Delay.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ComboBox MinWidth="90" ItemsSource="{Binding DelayOptions}" SelectedItem="{Binding PowerDelay}" />
+                    </ui:CardControl>
+                    <ui:Card Margin="0,0,0,4" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Remote.Devices}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Remote.Devices.Hint}" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Remote.Devices.None}" Margin="0,8,0,0"
+                                       Visibility="{Binding HasDevices, Converter={StaticResource InverseBoolToVis}}" />
+                            <ItemsControl ItemsSource="{Binding Devices}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource RowHint}" />
+                                            </StackPanel>
+                                            <ui:Button Grid.Column="1" Content="{loc:Tr Settings.Remote.Unpair}" Tag="{Binding}" Click="OnUnpairDevice" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </ui:Card>
                 </StackPanel>

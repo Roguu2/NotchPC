@@ -35,6 +35,8 @@ internal sealed class GameOverlayController : IDisposable
     private bool _visible;
     private bool _preview;
     private bool _fpsTried;
+    private readonly HashSet<object> _remote = [];
+    private IReadOnlyDictionary<uint, double> _rates = new Dictionary<uint, double>();
 
     public GameOverlayController(SettingsService settings, SensorsClient sensors, FullscreenWatcher watcher)
     {
@@ -73,6 +75,29 @@ internal sealed class GameOverlayController : IDisposable
             : Loc.Get("Overlay.Fps.Ok");
 
     public event EventHandler? StatusChanged;
+
+    /// <summary>Once a second while a phone shows the game stats.</summary>
+    public event EventHandler<GameStats>? StatsUpdated;
+
+    /// <summary>A phone shows the game stats: sensors and FPS run even while the overlay itself is hidden.</summary>
+    public void AcquireStats(object consumer)
+    {
+        if (_remote.Add(consumer) && _remote.Count == 1)
+        {
+            StartMeasuring();
+        }
+    }
+
+    public void ReleaseStats(object consumer)
+    {
+        if (_remote.Remove(consumer) && _remote.Count == 0 && !_visible)
+        {
+            StopMeasuring();
+        }
+    }
+
+    /// <summary>Same as the shortcut (also from the phone).</summary>
+    public void ToggleForForeground() => OnHotkey();
 
     /// <summary>Shows the overlay for a few seconds on the monitor of the window in front (settings button).</summary>
     public void Preview()
@@ -172,16 +197,12 @@ internal sealed class GameOverlayController : IDisposable
         _window.SetClockVisible(_settings.Current.GameOverlay.ShowClock);
         if (!_visible)
         {
-            _visible = true;
-            _sensors.Acquire(this);
-            if (!_fps.Start())
+            if (_remote.Count == 0)
             {
-                AppLog.Info($"FPS meter could not start (error {_fps.LastError})");
+                StartMeasuring();
             }
 
-            _fpsTried = true;
-            StatusChanged?.Invoke(this, EventArgs.Empty);
-            _tick.Start();
+            _visible = true;
             AppLog.Info($"Game overlay on for {app.ProcessName}");
         }
         else if (changed)
@@ -203,22 +224,57 @@ internal sealed class GameOverlayController : IDisposable
 
         _visible = false;
         _app = null;
-        _tick.Stop();
         _window?.Hide();
+        if (_remote.Count == 0)
+        {
+            StopMeasuring();
+        }
+
+        AppLog.Info("Game overlay off");
+    }
+
+    /// <summary>Sensors helper + FPS session + the 1 s tick: only while the overlay or a phone needs them.</summary>
+    private void StartMeasuring()
+    {
+        _sensors.Acquire(this);
+        if (!_fps.Start())
+        {
+            AppLog.Info($"FPS meter could not start (error {_fps.LastError})");
+        }
+
+        _fpsTried = true;
+        StatusChanged?.Invoke(this, EventArgs.Empty);
+        _tick.Start();
+    }
+
+    private void StopMeasuring()
+    {
+        _tick.Stop();
         _sensors.Release(this);
         _fps.Stop();
-        AppLog.Info("Game overlay off");
     }
 
     private void Update()
     {
-        if (_window is null || _app is null)
+        if (_fps.IsRunning)
+        {
+            _rates = _fps.TakeRates();
+        }
+
+        if (_remote.Count > 0)
+        {
+            var front = ForegroundApp.Current();
+            double? frontFps = !_fps.IsRunning ? null : front is not null && _rates.TryGetValue(front.ProcessId, out var r) ? r : 0;
+            StatsUpdated?.Invoke(this, new GameStats(front?.ProcessName, frontFps, _snapshot, _visible && front is not null && _app?.ProcessId == front.ProcessId));
+        }
+
+        if (_window is null || _app is null || !_visible)
         {
             return;
         }
 
         double? fps = null;
-        if (_fps.IsRunning && _fps.TakeRates().TryGetValue(_app.ProcessId, out var rate))
+        if (_fps.IsRunning && _rates.TryGetValue(_app.ProcessId, out var rate))
         {
             fps = rate;
         }
@@ -311,3 +367,6 @@ internal sealed class GameOverlayController : IDisposable
         return IntPtr.Zero;
     }
 }
+
+/// <summary>What the phone's game tab shows: the app in front, its FPS, the sensors, whether the PC overlay is on.</summary>
+internal sealed record GameStats(string? App, double? Fps, SensorSnapshot? Sensors, bool OverlayOn);

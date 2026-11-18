@@ -226,6 +226,7 @@ public partial class NotchWindow : Window
     {
         TabIds.Clipboard or TabIds.Notifications => MaxExpandedHeight,
         TabIds.Files => 260,
+        TabIds.Phone => 270,
         TabIds.Apps => 106 + (74 * _apps.Rows),
         TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
         _ => ExpandedHeight,
@@ -541,6 +542,9 @@ public partial class NotchWindow : Window
         _captureHidden = false;
         UpdateVisibility();
     }
+
+    /// <summary>Connects the phone tab (remote status and pairing QR code).</summary>
+    internal void AttachPhone(Remote.PhoneViewModel phone) => PhonePanel.DataContext = phone;
 
     /// <summary>Connects the notifications tab and the banners.</summary>
     internal void AttachNotifications(NotificationHub hub, NotificationsViewModel notifications)
@@ -896,6 +900,7 @@ public partial class NotchWindow : Window
         (TabIds.Apps, AppsPanel),
         (TabIds.QuickSettings, QuickSettingsPanel),
         (TabIds.Notifications, NotificationsPanel),
+        (TabIds.Phone, PhonePanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)

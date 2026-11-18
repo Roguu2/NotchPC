@@ -8,6 +8,7 @@ using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
 using NotchPC.App.Notifications;
 using NotchPC.App.QuickSettings;
+using NotchPC.App.Remote;
 using NotchPC.App.Notch;
 using NotchPC.App.Settings;
 using NotchPC.App.Shelf;
@@ -35,6 +36,7 @@ public partial class App : Application
     private HttpClient? _http;
     private SensorsClient? _sensors;
     private GameOverlayController? _overlay;
+    private RemoteServer? _remote;
     private WidgetManager? _widgets;
     private ClipboardService? _clipboard;
     private CaptureService? _capture;
@@ -87,6 +89,8 @@ public partial class App : Application
         _widgets = new WidgetManager(_settings, _http, _sensors);
         _widgets.Start();
         _overlay = new GameOverlayController(_settings, _sensors, _notch.Fullscreen);
+        _remote = new RemoteServer(_settings, _music, _overlay, _hub);
+        _notch.AttachPhone(new PhoneViewModel(_settings, _remote));
 
         _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));
     }
@@ -106,6 +110,7 @@ public partial class App : Application
         _quick?.Dispose();
         _hub?.Dispose();
         _widgets?.Dispose();
+        _remote?.Dispose();
         _overlay?.Dispose();
         _sensors?.Dispose();
         _music?.Dispose();
@@ -157,7 +162,7 @@ public partial class App : Application
             return;
         }
 
-        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!, _clipboard!, _capture!, _hub!, _overlay!));
+        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!, _clipboard!, _capture!, _hub!, _overlay!, _remote!));
         _settingsWindow.ShowAndActivate();
     }
 

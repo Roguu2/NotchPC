@@ -40,6 +40,14 @@
 
   <ItemGroup>
     <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <!-- QR code for pairing the phone remote. -->
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Phone remote: Kestrel + WebSockets (listening in the LAN needs no admin, unlike HttpListener). -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <EmbeddedResource Include="Remote\Web\*.*" LogicalName="NotchPC.Remote.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
