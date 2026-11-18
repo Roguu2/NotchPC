@@ -329,4 +329,6 @@
   <data name="Settings.Notify.Glow.FF9F0A" xml:space="preserve"><value>Pomarańczowy</value></data>
   <data name="Settings.Notify.Glow.30D158" xml:space="preserve"><value>Zielony</value></data>
   <data name="Settings.Notify.Glow.FFFFFF" xml:space="preserve"><value>Biały</value></data>
+  <data name="Notify.Open" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="Notify.OpenInWindows" xml:space="preserve"><value>Pokaż w Centrum powiadomień Windows – kliknięcie tam prowadzi dokładnie tam, gdzie powiadomienie</value></data>
 </root>

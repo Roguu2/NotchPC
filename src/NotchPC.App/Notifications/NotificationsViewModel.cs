@@ -60,6 +60,14 @@ internal sealed class NotificationsViewModel : ObservableObject
         _hub.Dismiss(item.Notification);
     }
 
+    public void Open(NotificationItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        _hub.Open(item.Notification);
+    }
+
+    public void OpenInWindows() => _hub.OpenInWindows();
+
     public void ClearAll() => _hub.ClearAll();
 
     private void Rebuild()
@@ -96,4 +104,10 @@ internal sealed class NotificationItem(NotchNotification notification, ImageSour
     public string Body => Notification.Body;
 
     public bool HasBody => !string.IsNullOrEmpty(Notification.Body);
+
+    /// <summary>A Windows notification: it can also be opened in the Windows notification center.</summary>
+    public bool IsSystem => Notification.Source == NotificationSource.System;
+
+    /// <summary>A click leads somewhere (hand cursor).</summary>
+    public bool CanOpen => IsSystem ? !string.IsNullOrEmpty(Notification.AppId) : Notification.Target is not null;
 }

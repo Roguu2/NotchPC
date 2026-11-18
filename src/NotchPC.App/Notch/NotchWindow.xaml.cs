@@ -545,6 +545,44 @@ public partial class NotchWindow : Window
         _notifications = notifications;
         NotificationsPanel.DataContext = notifications;
         hub.BannerRequested += (_, n) => ShowBanner(new NotificationItem(n, hub.LogoFor(n), DateTimeOffset.Now));
+        hub.TabRequested += (_, id) => OpenTab(id);
+        hub.CollapseRequested += (_, _) =>
+        {
+            if (_expanded)
+            {
+                CollapseNow();
+            }
+            else if (_bannerActive)
+            {
+                StopBanner();
+                ShrinkToPill();
+            }
+        };
+        BannerLayer.Cursor = Cursors.Hand;
+        BannerLayer.MouseLeftButtonUp += (_, e) =>
+        {
+            if (_bannerActive && BannerLayer.DataContext is NotificationItem item)
+            {
+                e.Handled = true;
+                hub.Open(item.Notification);
+            }
+        };
+    }
+
+    /// <summary>Opens the notch on a tab (a click on a NotchPC notification, e.g. the timer).</summary>
+    private void OpenTab(string id)
+    {
+        if (_tabs.FirstOrDefault(t => t.Id == id) is not { } tab)
+        {
+            return;
+        }
+
+        if (!_expanded)
+        {
+            Expand();
+        }
+
+        Select(tab);
     }
 
     /// <summary>
@@ -596,6 +634,12 @@ public partial class NotchWindow : Window
         }
 
         StopBanner();
+        ShrinkToPill();
+    }
+
+    /// <summary>Back from the banner shape to the collapsed pill.</summary>
+    private void ShrinkToPill()
+    {
         if (_expanded || !IsVisible)
         {
             return;

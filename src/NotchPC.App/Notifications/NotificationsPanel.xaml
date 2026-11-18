@@ -10,7 +10,8 @@
         <controls:InverseBoolToVisibility x:Key="InverseBoolToVis" />
 
         <DataTemplate x:Key="Row" DataType="{x:Type n:NotificationItem}">
-            <Border x:Name="Row" Background="Transparent" CornerRadius="12" Padding="8,7" Margin="0,1,2,1">
+            <Border x:Name="Row" Background="Transparent" CornerRadius="12" Padding="8,7" Margin="0,1,2,1"
+                    Tag="{Binding}" MouseLeftButtonUp="OnRowClick" ToolTip="{loc:Tr Notify.Open}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="34" />
@@ -32,15 +33,26 @@
                                    MaxHeight="32" Foreground="{StaticResource IslandForegroundMuted}"
                                    Visibility="{Binding HasBody, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
-                    <Button x:Name="Close" Grid.Column="2" Style="{StaticResource NotchSmallIconButton}" Content="&#xE711;" VerticalAlignment="Top"
-                            Tag="{Binding}" Click="OnDismiss" ToolTip="{loc:Tr Notify.Dismiss}" Visibility="Hidden" />
+                    <StackPanel x:Name="Actions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Visibility="Hidden">
+                        <Button x:Name="InWindows" Style="{StaticResource NotchSmallIconButton}" Content="&#xE91C;" Margin="0,0,2,0"
+                                Click="OnOpenInWindows" ToolTip="{loc:Tr Notify.OpenInWindows}"
+                                Visibility="{Binding IsSystem, Converter={StaticResource BoolToVis}}" />
+                        <Button x:Name="Close" Style="{StaticResource NotchSmallIconButton}" Content="&#xE711;"
+                                Tag="{Binding}" Click="OnDismiss" ToolTip="{loc:Tr Notify.Dismiss}" />
+                    </StackPanel>
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
                 <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
                     <Setter TargetName="Row" Property="Background" Value="{StaticResource IslandHover}" />
-                    <Setter TargetName="Close" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Actions" Property="Visibility" Value="Visible" />
                 </Trigger>
+                <DataTrigger Binding="{Binding CanOpen}" Value="True">
+                    <Setter TargetName="Row" Property="Cursor" Value="Hand" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CanOpen}" Value="False">
+                    <Setter TargetName="Row" Property="ToolTip" Value="{x:Null}" />
+                </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
     </UserControl.Resources>

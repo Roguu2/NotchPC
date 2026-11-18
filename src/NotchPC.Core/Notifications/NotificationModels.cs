@@ -23,7 +23,28 @@ public sealed record NotchNotification(
     DateTimeOffset Time,
     string? Glyph = null,
     uint? SystemId = null,
-    string? AppId = null);
+    string? AppId = null,
+    string? Target = null);
+
+/// <summary>
+/// Where clicking a NotchPC notification leads. Windows notifications of other apps have no such target: Windows
+/// does not give their launch arguments to other apps, so a click can only bring that app forward.
+/// </summary>
+public static class NotificationTargets
+{
+    private const string TabPrefix = "notch:";
+
+    /// <summary>A tab of the notch (see TabIds).</summary>
+    public static string Tab(string tabId) => TabPrefix + tabId;
+
+    /// <summary>The tab id, or null when the target is not a notch tab.</summary>
+    public static string? TabOf(string? target) =>
+        target is not null && target.StartsWith(TabPrefix, StringComparison.Ordinal) ? target[TabPrefix.Length..] : null;
+
+    /// <summary>Only plain web links are opened (never a file or another scheme taken from data).</summary>
+    public static Uri? WebLinkOf(string? target) =>
+        Uri.TryCreate(target, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) ? uri : null;
+}
 
 /// <summary>Newest first, one entry per key, limited. Pure logic for the notifications tab.</summary>
 public sealed class NotificationHistory(int limit = 50)
