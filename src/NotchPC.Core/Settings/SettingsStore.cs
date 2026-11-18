@@ -90,6 +90,9 @@ public sealed class SettingsStore
         s.Notifications ??= new NotificationSettings();
         s.Notifications.BannerSeconds = Math.Clamp(s.Notifications.BannerSeconds, 2, 30);
         s.Notifications.CalendarReminderMinutes = Math.Clamp(s.Notifications.CalendarReminderMinutes, 0, 120);
+        s.Notifications.Sound = NotchPC.Core.Notifications.NotificationSounds.Normalize(s.Notifications.Sound);
+        s.Notifications.SoundVolume = Math.Clamp(s.Notifications.SoundVolume, 0, 100);
+        s.Notifications.GlowColor = NotchPC.Core.Notifications.GlowColors.Normalize(s.Notifications.GlowColor);
         s.Widgets ??= new WidgetSettings();
         s.Widgets.FocusMinutes = Math.Clamp(s.Widgets.FocusMinutes, 5, 120);
         s.Widgets.BreakMinutes = Math.Clamp(s.Widgets.BreakMinutes, 5, 120);

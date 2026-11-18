@@ -312,4 +312,21 @@
   <data name="Settings.Notify.Sample" xml:space="preserve"><value>Pokaż przykład</value></data>
   <data name="Notify.Sample.Title" xml:space="preserve"><value>Tak wygląda powiadomienie NotchPC</value></data>
   <data name="Notify.Sample.Body" xml:space="preserve"><value>Najedź, aby otworzyć listę, albo poczekaj – samo zniknie.</value></data>
+  <data name="Settings.Notify.Sound" xml:space="preserve"><value>Dźwięk powiadomienia</value></data>
+  <data name="Settings.Notify.Sound.Hint" xml:space="preserve"><value>Gra razem z banerem. Windows odtwarza też własny dźwięk przy powiadomieniach innych aplikacji – możesz go wyłączyć w ustawieniach Windows (System → Powiadomienia).</value></data>
+  <data name="Settings.Notify.Sound.chime" xml:space="preserve"><value>Dzwonek</value></data>
+  <data name="Settings.Notify.Sound.drop" xml:space="preserve"><value>Kropla</value></data>
+  <data name="Settings.Notify.Sound.glass" xml:space="preserve"><value>Szkło</value></data>
+  <data name="Settings.Notify.Sound.none" xml:space="preserve"><value>Bez dźwięku</value></data>
+  <data name="Settings.Notify.Sound.Play" xml:space="preserve"><value>Odtwórz</value></data>
+  <data name="Settings.Notify.Volume" xml:space="preserve"><value>Głośność dźwięku</value></data>
+  <data name="Settings.Notify.Glow" xml:space="preserve"><value>Poświata</value></data>
+  <data name="Settings.Notify.Glow.Hint" xml:space="preserve"><value>Kolorowe światło wokół banera, które pulsuje, gdy przychodzi powiadomienie.</value></data>
+  <data name="Settings.Notify.Glow.Accent" xml:space="preserve"><value>Kolor akcentu Windows</value></data>
+  <data name="Settings.Notify.Glow.5AC8FA" xml:space="preserve"><value>Niebieski</value></data>
+  <data name="Settings.Notify.Glow.BF5AF2" xml:space="preserve"><value>Fioletowy</value></data>
+  <data name="Settings.Notify.Glow.FF375F" xml:space="preserve"><value>Różowy</value></data>
+  <data name="Settings.Notify.Glow.FF9F0A" xml:space="preserve"><value>Pomarańczowy</value></data>
+  <data name="Settings.Notify.Glow.30D158" xml:space="preserve"><value>Zielony</value></data>
+  <data name="Settings.Notify.Glow.FFFFFF" xml:space="preserve"><value>Biały</value></data>
 </root>

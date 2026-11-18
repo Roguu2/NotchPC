@@ -82,6 +82,7 @@ public partial class NotchWindow : Window
     private bool _bannerActive;
     private NotificationsViewModel? _notifications;
     private readonly Brush _defaultBackground;
+    private readonly Brush _defaultBorder;
     private LyricsWindow? _lyricsWindow;
     private MonitorDescriptor? _monitor;
     private IntPtr _hwnd;
@@ -131,6 +132,7 @@ public partial class NotchWindow : Window
             }
         };
         _defaultBackground = Island.Background;
+        _defaultBorder = Island.BorderBrush;
 
         // Timers only run for the short moment between a hover change and the reaction.
         _expandTimer = new DispatcherTimer(DispatcherPriority.Input);
@@ -573,6 +575,7 @@ public partial class NotchWindow : Window
         BannerLayer.Visibility = Visibility.Visible;
         BannerLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) { BeginTime = TimeSpan.FromMilliseconds(140) });
         AnimateIsland(BannerWidth, BannerHeight, BannerRadius, new SpringEase { Damping = 0.78, Frequency = 11 }, ExpandDuration, null);
+        StartGlow();
         _bannerTimer.Stop();
         _bannerTimer.Interval = TimeSpan.FromSeconds(_settings.Current.Notifications.BannerSeconds);
         _bannerTimer.Start();
@@ -617,6 +620,62 @@ public partial class NotchWindow : Window
         _bannerActive = false;
         BannerLayer.BeginAnimation(OpacityProperty, null);
         BannerLayer.Visibility = Visibility.Collapsed;
+        StopGlow();
+    }
+
+    /// <summary>
+    /// Makes a new banner stand out: a coloured halo around the island and a lit edge that pulse twice, then stay
+    /// softly on until the banner ends. Runs only while the banner shows (no cost otherwise).
+    /// </summary>
+    private void StartGlow()
+    {
+        var s = _settings.Current.Notifications;
+        if (!s.Glow)
+        {
+            return;
+        }
+
+        var color = GlowColorResolver.Resolve(s.GlowColor);
+        GlowEffect.Color = color;
+        Glow.Visibility = Visibility.Visible;
+        var pulse = new DoubleAnimationUsingKeyFrames();
+        foreach (var (opacity, ms) in new[] { (0.0, 0), (1.0, 260), (0.35, 900), (0.9, 1450), (0.3, 2200) })
+        {
+            pulse.KeyFrames.Add(new EasingDoubleKeyFrame(opacity, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ms)), new SineEase { EasingMode = EasingMode.EaseInOut }));
+        }
+
+        Glow.BeginAnimation(OpacityProperty, pulse);
+
+        var edge = new SolidColorBrush(Color.FromArgb(0, color.R, color.G, color.B));
+        Island.BorderBrush = edge;
+        var edgePulse = new ColorAnimationUsingKeyFrames();
+        foreach (var (alpha, ms) in new[] { (0, 0), (255, 260), (90, 900), (230, 1450), (110, 2200) })
+        {
+            edgePulse.KeyFrames.Add(new EasingColorKeyFrame(Color.FromArgb((byte)alpha, color.R, color.G, color.B), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ms)), new SineEase { EasingMode = EasingMode.EaseInOut }));
+        }
+
+        edge.BeginAnimation(SolidColorBrush.ColorProperty, edgePulse);
+    }
+
+    private void StopGlow()
+    {
+        if (Glow.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        Island.BorderBrush = _defaultBorder;
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(260));
+        fade.Completed += (_, _) =>
+        {
+            if (!_bannerActive)
+            {
+                Glow.BeginAnimation(OpacityProperty, null);
+                Glow.Opacity = 0;
+                Glow.Visibility = Visibility.Collapsed;
+            }
+        };
+        Glow.BeginAnimation(OpacityProperty, fade);
     }
 
     /// <summary>Closes the panel right away (e.g. before pasting into the app below).</summary>

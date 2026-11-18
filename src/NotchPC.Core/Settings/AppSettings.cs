@@ -171,6 +171,18 @@ public sealed class NotificationSettings
 
     /// <summary>Minutes before a calendar event to remind; 0 = off.</summary>
     public int CalendarReminderMinutes { get; set; } = 10;
+
+    /// <summary>Sound played with a banner (see NotificationSounds): chime, drop, glass or none.</summary>
+    public string Sound { get; set; } = "chime";
+
+    /// <summary>Sound volume, 0–100 (on top of NotchPC's volume in the Windows mixer).</summary>
+    public int SoundVolume { get; set; } = 60;
+
+    /// <summary>A coloured glow around the banner.</summary>
+    public bool Glow { get; set; } = true;
+
+    /// <summary>Glow colour: "accent" (Windows accent colour) or #RRGGBB.</summary>
+    public string GlowColor { get; set; } = "accent";
 }
 
 public static class WidgetLayoutModes
