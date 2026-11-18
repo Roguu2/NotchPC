@@ -405,4 +405,7 @@
   <data name="Widget.Twitch.Connecting" xml:space="preserve"><value>Connecting to the chat…</value></data>
   <data name="Widget.Twitch.Retrying" xml:space="preserve"><value>No connection – trying again…</value></data>
   <data name="Widget.Twitch.Quiet" xml:space="preserve"><value>Connected. Nobody has written yet.</value></data>
+  <data name="Settings.TaskbarPill" xml:space="preserve"><value>Now playing on the taskbar (experiment)</value></data>
+  <data name="Settings.TaskbarPill.Hint" xml:space="preserve"><value>A small pill left of the clock while music plays; a click opens the music tab. Windows 11 cannot host it in the taskbar itself, so it is laid over it (bottom taskbar, not auto-hidden).</value></data>
+  <data name="Taskbar.Pill.Hint" xml:space="preserve"><value>Open the music tab</value></data>
 </root>

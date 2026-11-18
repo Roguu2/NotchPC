@@ -405,4 +405,7 @@
   <data name="Widget.Twitch.Connecting" xml:space="preserve"><value>Łączenie z czatem…</value></data>
   <data name="Widget.Twitch.Retrying" xml:space="preserve"><value>Brak połączenia – ponawiam…</value></data>
   <data name="Widget.Twitch.Quiet" xml:space="preserve"><value>Połączono. Nikt jeszcze nie pisał.</value></data>
+  <data name="Settings.TaskbarPill" xml:space="preserve"><value>Muzyka na pasku zadań (eksperyment)</value></data>
+  <data name="Settings.TaskbarPill.Hint" xml:space="preserve"><value>Mała pigułka na lewo od zegara, gdy gra muzyka; kliknięcie otwiera zakładkę muzyki. Windows 11 nie pozwala jej wstawić do samego paska, więc leży na nim (pasek na dole, nie ukrywany automatycznie).</value></data>
+  <data name="Taskbar.Pill.Hint" xml:space="preserve"><value>Otwórz zakładkę muzyki</value></data>
 </root>

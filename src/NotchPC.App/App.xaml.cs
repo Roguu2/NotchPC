@@ -39,6 +39,7 @@ public partial class App : Application
     private RemoteServer? _remote;
     private NotchPC.App.Audio.AudioMixerViewModel? _mixer;
     private NotchPC.App.Web.WebViewModel? _web;
+    private TaskbarPill? _taskbarPill;
     private WidgetManager? _widgets;
     private ClipboardService? _clipboard;
     private CaptureService? _capture;
@@ -95,6 +96,7 @@ public partial class App : Application
         _notch.AttachPhone(new PhoneViewModel(_settings, _remote));
         _notch.AttachAudio(_mixer = new NotchPC.App.Audio.AudioMixerViewModel());
         _notch.AttachWeb(_web = new NotchPC.App.Web.WebViewModel(_settings));
+        _taskbarPill = new TaskbarPill(_settings, _music, _notch.Fullscreen, () => _notch.OpenTab(NotchPC.Core.Settings.TabIds.Music));
 
         _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));
     }
@@ -117,6 +119,7 @@ public partial class App : Application
         _remote?.Dispose();
         _mixer?.Dispose();
         _web?.Dispose();
+        _taskbarPill?.Dispose();
         _overlay?.Dispose();
         _sensors?.Dispose();
         _music?.Dispose();

@@ -49,6 +49,9 @@ public sealed class NotchSettings
 
     public bool HideOnFullscreen { get; set; } = true;
 
+    /// <summary>Experiment: a now-playing pill over the taskbar, left of the clock.</summary>
+    public bool TaskbarPill { get; set; }
+
     /// <summary>Gap between the top edge of the screen and the pill, in DIPs.</summary>
     public int TopOffset { get; set; } = 6;
 }

@@ -601,7 +601,7 @@ public partial class NotchWindow : Window
     }
 
     /// <summary>Opens the notch on a tab (a click on a NotchPC notification, e.g. the timer).</summary>
-    private void OpenTab(string id)
+    internal void OpenTab(string id)
     {
         if (_tabs.FirstOrDefault(t => t.Id == id) is not { } tab)
         {
