@@ -8,8 +8,11 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using NotchPC.App.Apps;
+using NotchPC.App.Clipboard;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
+using NotchPC.App.Shelf;
 using NotchPC.App.Widgets;
 using NotchPC.Core.Layout;
 using NotchPC.Core.Localization;
@@ -37,6 +40,7 @@ public partial class NotchWindow : Window
     // Sizes in DIPs.
     private const double CollapsedWidth = 180;
     private const double MiniPlayerWidth = 330;
+    private const double FlashWidth = 290;
     private const double CollapsedHeight = 32;
     private const double CollapsedRadius = 16;
     private const double ExpandedWidth = 470;
@@ -45,7 +49,8 @@ public partial class NotchWindow : Window
     // The window is resized between two fixed "canvases" (never during an animation). WPF redraws and copies the
     // whole transparent window on every animation frame, so the small collapsed canvas keeps the pill's equalizer cheap.
     private const double CanvasWidth = ExpandedWidth + 90;   // room for spring overshoot
-    private const double CanvasHeight = 64 + ExpandedHeight + 24; // 64 = max top offset
+    private const double MaxExpandedHeight = 380; // tallest tab panel (clipboard)
+    private const double CanvasHeight = 64 + MaxExpandedHeight + 24; // 64 = max top offset
     private const double CollapsedCanvasWidth = MiniPlayerWidth + 64;
     private const double CollapsedCanvasExtraHeight = CollapsedHeight + 14;
     private const double LyricsGap = 12;
@@ -57,11 +62,16 @@ public partial class NotchWindow : Window
 
     private readonly SettingsService _settings;
     private readonly MusicViewModel _music;
+    private readonly ClipboardViewModel _clipboard;
+    private readonly ShelfViewModel _shelf;
+    private readonly AppsViewModel _apps;
+    private bool _captureHidden;
     private readonly FullscreenWatcher _fullscreen = new();
     private readonly ObservableCollection<NotchTab> _tabs = [];
     private readonly DispatcherTimer _expandTimer;
     private readonly DispatcherTimer _collapseTimer;
     private readonly DispatcherTimer _miniOffTimer;
+    private readonly DispatcherTimer _flashTimer;
     private readonly Brush _defaultBackground;
     private LyricsWindow? _lyricsWindow;
     private MonitorDescriptor? _monitor;
@@ -71,12 +81,17 @@ public partial class NotchWindow : Window
     private bool _miniActive;
     private bool _equalizerRunning;
     private bool _largeCanvas;
+    private bool _keyboard;
+    private IntPtr _previousForeground;
+    private bool _flashActive;
     private int _animationGeneration;
 
-    internal NotchWindow(SettingsService settings, MusicViewModel music)
+    internal NotchWindow(SettingsService settings, MusicViewModel music, ClipboardViewModel clipboard, ShelfViewModel shelf, AppsViewModel apps)
     {
         _settings = settings;
         _music = music;
+        _clipboard = clipboard;
+        _shelf = shelf;
         InitializeComponent();
 
         Width = CollapsedCanvasWidth;
@@ -84,9 +99,19 @@ public partial class NotchWindow : Window
         TabBar.ItemsSource = _tabs;
         Island.CornerRadius = new CornerRadius(IslandRadius); // the DP callback only fires on changes
         ExpandedContent.Width = ExpandedWidth - 2;
-        ExpandedContent.Height = ExpandedHeight - 2;
         MusicPanel.DataContext = music;
         WidgetsPanel.DataContext = new WidgetsTabViewModel(settings);
+        ClipboardPanel.DataContext = clipboard;
+        ShelfPanel.DataContext = shelf;
+        AppsPanel.DataContext = apps;
+        _apps = apps;
+        _apps.RowsChanged += (_, _) =>
+        {
+            if (_expanded && SelectedTab?.Id == TabIds.Apps)
+            {
+                Select(SelectedTab); // re-animates to the new height
+            }
+        };
         _defaultBackground = Island.Background;
 
         // Timers only run for the short moment between a hover change and the reaction.
@@ -110,8 +135,28 @@ public partial class NotchWindow : Window
             SetMiniActive(false);
         };
 
+        _flashTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2400) };
+        _flashTimer.Tick += (_, _) => EndFlash();
+
         MouseEnter += OnPointerEnter;
         MouseLeave += OnPointerLeave;
+        PreviewMouseLeftButtonDown += OnPreviewMouseDown;
+        AllowDrop = true;
+        DragEnter += OnFileDragEnter;
+        DragOver += OnFileDragOver;
+        DragLeave += OnFileDragLeave;
+        Drop += OnFileDrop;
+        Deactivated += (_, _) =>
+        {
+            // Typing finished elsewhere: close once the mouse is not over the notch.
+            if (_keyboard && !IsMouseOver)
+            {
+                _keyboard = false;
+                WindowHelper.MakeOverlay(_hwnd, noActivate: true);
+                _collapseTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, _settings.Current.Notch.CollapseDelayMs));
+                _collapseTimer.Start();
+            }
+        };
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Reposition, DispatcherPriority.Background);
         IsVisibleChanged += (_, _) => OnOverlayVisibilityChanged();
         _fullscreen.Changed += (_, _) => UpdateVisibility();
@@ -149,7 +194,16 @@ public partial class NotchWindow : Window
         set => SetValue(SelectedTabProperty, value);
     }
 
-    private double CurrentCollapsedWidth => _miniActive ? MiniPlayerWidth : CollapsedWidth;
+    private double CurrentCollapsedWidth => _flashActive ? FlashWidth : _miniActive ? MiniPlayerWidth : CollapsedWidth;
+
+    /// <summary>Height of the expanded panel for the selected tab (lists need more room than the player).</summary>
+    private double CurrentExpandedHeight => SelectedTab?.Id switch
+    {
+        TabIds.Clipboard => MaxExpandedHeight,
+        TabIds.Files => 260,
+        TabIds.Apps => 106 + (74 * _apps.Rows),
+        _ => ExpandedHeight,
+    };
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -217,7 +271,7 @@ public partial class NotchWindow : Window
     private void UpdateVisibility()
     {
         var hiddenByFullscreen = _settings.Current.Notch.HideOnFullscreen && _fullscreen.IsFullscreen;
-        var shouldShow = !_userHidden && !hiddenByFullscreen;
+        var shouldShow = !_userHidden && !hiddenByFullscreen && !_captureHidden;
 
         if (shouldShow && !IsVisible)
         {
@@ -262,7 +316,7 @@ public partial class NotchWindow : Window
     private void OnPointerLeave(object sender, MouseEventArgs e)
     {
         _expandTimer.Stop();
-        if (!_expanded)
+        if (!_expanded || _keyboard)
         {
             return;
         }
@@ -302,7 +356,8 @@ public partial class NotchWindow : Window
         UpdateIslandBackground();
         UpdatePanelVisibility();
 
-        AnimateIsland(ExpandedWidth, ExpandedHeight, ExpandedRadius, new SpringEase { Damping = 0.74, Frequency = 12 }, ExpandDuration, null);
+        ExpandedContent.Height = CurrentExpandedHeight - 2;
+        AnimateIsland(ExpandedWidth, CurrentExpandedHeight, ExpandedRadius, new SpringEase { Damping = 0.74, Frequency = 12 }, ExpandDuration, null);
         AnimateContentOpacity(1, TimeSpan.FromMilliseconds(110), TimeSpan.FromMilliseconds(220));
     }
 
@@ -314,6 +369,7 @@ public partial class NotchWindow : Window
         }
 
         _expanded = false;
+        ReleaseKeyboard();
         SetHotZone(expanded: false);
         UpdatePanelVisibility();
         AnimateContentOpacity(0, TimeSpan.Zero, TimeSpan.FromMilliseconds(90));
@@ -425,6 +481,126 @@ public partial class NotchWindow : Window
         }
     }
 
+    /// <summary>
+    /// The window that should receive a paste: the app the user was in before clicking the notch.
+    /// (The notch normally never takes focus; it only does while a search box is being typed in.)
+    /// </summary>
+    public IntPtr PasteTarget => _keyboard ? _previousForeground : WindowHelper.Foreground();
+
+    /// <summary>The monitor the notch is on (screenshots are taken of this one).</summary>
+    internal MonitorDescriptor? Monitor => _monitor;
+
+    /// <summary>Hides the notch (and the lyrics card) so a screenshot does not contain it.</summary>
+    internal async Task HideForCaptureAsync()
+    {
+        _captureHidden = true;
+        UpdateVisibility();
+        await Task.Delay(220); // let the compositor draw a frame without the notch
+    }
+
+    internal void EndCapture()
+    {
+        _captureHidden = false;
+        UpdateVisibility();
+    }
+
+    /// <summary>Closes the panel right away (e.g. before pasting into the app below).</summary>
+    public void CollapseNow()
+    {
+        _expandTimer.Stop();
+        _collapseTimer.Stop();
+        Collapse();
+    }
+
+    /// <summary>Gives keyboard focus back to the previous app (after a paste, or when the notch closes).</summary>
+    public void ReturnFocus()
+    {
+        if (_keyboard)
+        {
+            ReleaseKeyboard();
+        }
+    }
+
+    /// <summary>
+    /// Briefly widens the collapsed pill with an icon and a message ("Screenshot saved"), Dynamic Island style.
+    /// </summary>
+    public void ShowFlash(string glyph, string text)
+    {
+        FlashGlyph.Text = glyph;
+        FlashText.Text = text;
+        _flashTimer.Stop();
+        _flashActive = true;
+        if (!_expanded && IsVisible)
+        {
+            SetHotZone(expanded: false);
+            AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
+        }
+
+        MiniPlayer.Visibility = Visibility.Collapsed;
+        FlashLayer.Visibility = Visibility.Visible;
+        FlashLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { BeginTime = TimeSpan.FromMilliseconds(120) });
+        _flashTimer.Start();
+    }
+
+    private void EndFlash()
+    {
+        _flashTimer.Stop();
+        _flashActive = false;
+        FlashLayer.BeginAnimation(OpacityProperty, null);
+        FlashLayer.Visibility = Visibility.Collapsed;
+        if (!_expanded && IsVisible)
+        {
+            SetHotZone(expanded: false);
+            AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 1, Frequency = 9 }, CollapseDuration, null);
+            FadeMiniPlayer(show: _miniActive, delayMs: 120);
+        }
+    }
+
+    /// <summary>A text box in a panel was clicked: let the notch take keyboard focus until it collapses.</summary>
+    private void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is not DependencyObject d)
+        {
+            return;
+        }
+
+        for (var node = d; node is not null; node = System.Windows.Media.VisualTreeHelper.GetParent(node) ?? LogicalTreeHelper.GetParent(node))
+        {
+            if (node is System.Windows.Controls.Primitives.TextBoxBase box)
+            {
+                if (!_keyboard)
+                {
+                    _previousForeground = WindowHelper.Foreground();
+                    WindowHelper.MakeOverlay(_hwnd, noActivate: false);
+                    _keyboard = true;
+                }
+
+                // The click itself does not activate a no-activate window: take the focus explicitly.
+                WindowHelper.SetForeground(_hwnd);
+                Activate();
+                box.Focus();
+                return;
+            }
+
+        }
+    }
+
+    private void ReleaseKeyboard()
+    {
+        if (!_keyboard)
+        {
+            return;
+        }
+
+        _keyboard = false;
+        Keyboard.ClearFocus();
+        WindowHelper.MakeOverlay(_hwnd, noActivate: true);
+        if (_previousForeground != IntPtr.Zero)
+        {
+            WindowHelper.SetForeground(_previousForeground);
+        }
+    }
+
     /// <summary>Switches the window between the small (collapsed) and large (expanded) canvas; never during an animation.</summary>
     private void SetCanvas(bool large)
     {
@@ -465,14 +641,34 @@ public partial class NotchWindow : Window
         }
 
         SelectedTab = tab;
-        var isMusic = tab?.Id == TabIds.Music;
-        var isWidgets = tab?.Id == TabIds.Widgets;
-        MusicPanel.Visibility = isMusic ? Visibility.Visible : Visibility.Collapsed;
-        WidgetsPanel.Visibility = isWidgets ? Visibility.Visible : Visibility.Collapsed;
-        Placeholder.Visibility = isMusic || isWidgets ? Visibility.Collapsed : Visibility.Visible;
+        if (_expanded)
+        {
+            ExpandedContent.Height = CurrentExpandedHeight - 2;
+            AnimateIsland(ExpandedWidth, CurrentExpandedHeight, ExpandedRadius, new SpringEase { Damping = 0.85, Frequency = 12 }, TimeSpan.FromMilliseconds(320), null);
+        }
+
+        var any = false;
+        foreach (var (id, panel) in Panels)
+        {
+            var show = tab?.Id == id;
+            panel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            any |= show;
+        }
+
+        Placeholder.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
         UpdatePanelVisibility();
         UpdateIslandBackground();
     }
+
+    /// <summary>Tabs that already have real content (the rest show a placeholder).</summary>
+    private IEnumerable<(string Id, FrameworkElement Panel)> Panels =>
+    [
+        (TabIds.Music, MusicPanel),
+        (TabIds.Widgets, WidgetsPanel),
+        (TabIds.Clipboard, ClipboardPanel),
+        (TabIds.Files, ShelfPanel),
+        (TabIds.Apps, AppsPanel),
+    ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)
     {
@@ -490,11 +686,73 @@ public partial class NotchWindow : Window
         Select(tab);
     }
 
+    // ---------------------------------------------------------------- file shelf (drag & drop)
+
+    /// <summary>Files dragged over the notch open the shelf; dropping them puts them on it.</summary>
+    private bool AcceptsFiles(DragEventArgs e) =>
+        !_shelf.IsDraggingOut && e.Data.GetDataPresent(DataFormats.FileDrop) && _tabs.Any(t => t.Id == TabIds.Files);
+
+    private void OnFileDragEnter(object sender, DragEventArgs e)
+    {
+        OnFileDragOver(sender, e);
+        if (!AcceptsFiles(e))
+        {
+            return;
+        }
+
+        _collapseTimer.Stop();
+        _expandTimer.Stop();
+        if (SelectedTab?.Id != TabIds.Files && _tabs.FirstOrDefault(t => t.Id == TabIds.Files) is { } files)
+        {
+            Select(files);
+        }
+
+        Expand();
+    }
+
+    private void OnFileDragOver(object sender, DragEventArgs e)
+    {
+        // Link: the shelf only remembers where the file is, nothing is copied.
+        e.Effects = AcceptsFiles(e) ? DragDropEffects.Link : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void OnFileDragLeave(object sender, DragEventArgs e)
+    {
+        if (!_expanded || _shelf.IsDraggingOut)
+        {
+            return;
+        }
+
+        // Moving between elements inside the notch also raises DragLeave; the next DragEnter stops this timer.
+        _collapseTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(400, _settings.Current.Notch.CollapseDelayMs));
+        _collapseTimer.Start();
+    }
+
+    private void OnFileDrop(object sender, DragEventArgs e)
+    {
+        _collapseTimer.Stop();
+        if (AcceptsFiles(e) && e.Data.GetData(DataFormats.FileDrop) is string[] paths)
+        {
+            _shelf.Add(paths);
+            e.Effects = DragDropEffects.Link;
+        }
+
+        e.Handled = true;
+    }
+
     // ---------------------------------------------------------------- music
 
     private bool MusicTabShown => _expanded && IsVisible && SelectedTab?.Id == TabIds.Music;
 
-    private void UpdatePanelVisibility() => _music.SetPanelVisible(MusicTabShown);
+    private bool TabShown(string id) => _expanded && IsVisible && SelectedTab?.Id == id;
+
+    private void UpdatePanelVisibility()
+    {
+        _music.SetPanelVisible(MusicTabShown);
+        _clipboard.SetVisible(TabShown(TabIds.Clipboard));
+        _shelf.SetVisible(TabShown(TabIds.Files));
+    }
 
     private void OnMusicChanged(object? sender, PropertyChangedEventArgs e)
     {

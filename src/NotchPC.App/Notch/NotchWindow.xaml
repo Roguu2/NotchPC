@@ -4,6 +4,9 @@
         xmlns:notch="clr-namespace:NotchPC.App.Notch"
         xmlns:music="clr-namespace:NotchPC.App.Music"
         xmlns:widgets="clr-namespace:NotchPC.App.Widgets"
+        xmlns:clip="clr-namespace:NotchPC.App.Clipboard"
+        xmlns:shelf="clr-namespace:NotchPC.App.Shelf"
+        xmlns:apps="clr-namespace:NotchPC.App.Apps"
         xmlns:controls="clr-namespace:NotchPC.App.Controls"
         Title="NotchPC"
         WindowStyle="None"
@@ -79,7 +82,7 @@
                 Background="{StaticResource IslandBackground}"
                 BorderBrush="{StaticResource IslandBorder}" BorderThickness="1"
                 ClipToBounds="True"
-                AllowDrop="False">
+                >
             <Grid>
                 <!-- Collapsed pill while music plays: cover left, equalizer right (Dynamic Island style). -->
                 <Grid x:Name="MiniPlayer" Visibility="Collapsed" Opacity="0">
@@ -113,6 +116,12 @@
                     </StackPanel>
                 </Grid>
 
+                <!-- Short message in the collapsed pill ("Screenshot saved") -->
+                <StackPanel x:Name="FlashLayer" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock x:Name="FlashGlyph" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock x:Name="FlashText" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+
                 <Grid x:Name="ExpandedContent" HorizontalAlignment="Center" VerticalAlignment="Top"
                       Opacity="0" Visibility="Collapsed">
                     <DockPanel Margin="16,8,16,14">
@@ -129,6 +138,9 @@
                         <Grid x:Name="TabContent" Margin="0,10,0,0">
                             <music:MusicPanel x:Name="MusicPanel" Visibility="Collapsed" />
                             <widgets:WidgetsPanel x:Name="WidgetsPanel" Visibility="Collapsed" />
+                            <clip:ClipboardPanel x:Name="ClipboardPanel" Visibility="Collapsed" />
+                            <shelf:ShelfPanel x:Name="ShelfPanel" Visibility="Collapsed" />
+                            <apps:AppsPanel x:Name="AppsPanel" Visibility="Collapsed" />
                             <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center"
                                         DataContext="{Binding SelectedTab, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="30"

@@ -18,6 +18,12 @@ public sealed class AppSettings
 
     public WidgetSettings Widgets { get; set; } = new();
 
+    public ClipboardSettings Clipboard { get; set; } = new();
+
+    public ShelfSettings Shelf { get; set; } = new();
+
+    public AppsSettings Apps { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }
@@ -109,6 +115,41 @@ public sealed class WidgetSettings
 
     /// <summary>Where each widget was dragged (key = widget id); missing = default stack on the primary monitor.</summary>
     public Dictionary<string, CardPosition> Positions { get; set; } = [];
+}
+
+/// <summary>Clipboard history (stage 4). Stored encrypted for the current Windows user.</summary>
+public sealed class ClipboardSettings
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Maximum number of entries (pinned ones do not count against it being trimmed).</summary>
+    public int Limit { get; set; } = 100;
+}
+
+/// <summary>File shelf: files dropped on the notch. Only paths are kept; files are never copied.</summary>
+public sealed class ShelfSettings
+{
+    public List<string> Files { get; set; } = [];
+}
+
+/// <summary>Apps tab: capture options and app shortcuts.</summary>
+public sealed class AppsSettings
+{
+    /// <summary>Where screenshots are saved; empty = Pictures\Screenshots.</summary>
+    public string ScreenshotFolder { get; set; } = "";
+
+    /// <summary>ShareX.exe used for screen recording; empty = detect.</summary>
+    public string ShareXPath { get; set; } = "";
+
+    /// <summary>App shortcuts in display order (exe, lnk, url or any file / URI). Null = defaults on first run.</summary>
+    public List<AppShortcut>? Shortcuts { get; set; }
+}
+
+public sealed class AppShortcut
+{
+    public string Name { get; set; } = "";
+
+    public string Target { get; set; } = "";
 }
 
 public static class WidgetLayoutModes

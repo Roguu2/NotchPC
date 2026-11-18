@@ -22,10 +22,11 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 {
     private readonly SettingsService _settings;
 
-    public SettingsViewModel(SettingsService settings, System.Net.Http.HttpClient http, Widgets.SensorsClient sensors)
+    public SettingsViewModel(SettingsService settings, System.Net.Http.HttpClient http, Widgets.SensorsClient sensors, Clipboard.ClipboardService clipboard, Apps.CaptureService capture)
     {
         _settings = settings;
         Widgets = new WidgetSettingsViewModel(settings, http, sensors);
+        Capture = new CaptureSettingsViewModel(settings, clipboard, capture);
         MoveUpCommand = new RelayCommand<TabRow>(row => Move(row, -1), row => row is not null && Tabs.IndexOf(row) > 0);
         MoveDownCommand = new RelayCommand<TabRow>(row => Move(row, +1), row => row is not null && Tabs.IndexOf(row) < Tabs.Count - 1);
         Rebuild();
@@ -36,6 +37,9 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 
     /// <summary>The "Desktop widgets" section.</summary>
     public WidgetSettingsViewModel Widgets { get; }
+
+    /// <summary>The "Clipboard and screenshots" section.</summary>
+    public CaptureSettingsViewModel Capture { get; }
 
     public ObservableCollection<SelectOption> Languages { get; } = [];
 

@@ -181,4 +181,67 @@
   <data name="Settings.LyricsPosition" xml:space="preserve"><value>Lyrics card position</value></data>
   <data name="Settings.LyricsPosition.Hint" xml:space="preserve"><value>Drag the card by its header to any place, also on another monitor.</value></data>
   <data name="Settings.LyricsPosition.Reset" xml:space="preserve"><value>Put back under the notch</value></data>
+  <data name="Clip.Search" xml:space="preserve"><value>Search clipboard</value></data>
+  <data name="Clip.Clear" xml:space="preserve"><value>Clear history (pinned items stay)</value></data>
+  <data name="Clip.Empty" xml:space="preserve"><value>Nothing copied yet</value></data>
+  <data name="Clip.EmptyHint" xml:space="preserve"><value>Copied text, images and files will appear here.</value></data>
+  <data name="Clip.NoResults" xml:space="preserve"><value>No matches</value></data>
+  <data name="Clip.Disabled" xml:space="preserve"><value>Clipboard history is turned off in Settings</value></data>
+  <data name="Clip.Paste" xml:space="preserve"><value>Paste into the app you were using</value></data>
+  <data name="Clip.Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Clip.Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Clip.Delete" xml:space="preserve"><value>Remove</value></data>
+  <data name="Clip.Image" xml:space="preserve"><value>Image {0}×{1}</value></data>
+  <data name="Clip.Files" xml:space="preserve"><value>{0} files</value></data>
+  <data name="Clip.JustNow" xml:space="preserve"><value>just now</value></data>
+  <data name="Clip.MinutesAgo" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Clip.ClickToCopy" xml:space="preserve"><value>Click to copy</value></data>
+  <data name="Flash.Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Flash.ClipboardBusy" xml:space="preserve"><value>Clipboard is busy, try again</value></data>
+  <data name="Flash.PasteFailed" xml:space="preserve"><value>Could not paste</value></data>
+  <data name="Shelf.Count" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Shelf.Empty" xml:space="preserve"><value>Drop files here</value></data>
+  <data name="Shelf.EmptyHint" xml:space="preserve"><value>Drag files onto the notch. They stay where they are – the shelf only remembers them.</value></data>
+  <data name="Shelf.DragAll" xml:space="preserve"><value>Drag all</value></data>
+  <data name="Shelf.DragAll.Hint" xml:space="preserve"><value>Drag this to take all files off the shelf at once</value></data>
+  <data name="Shelf.Clear" xml:space="preserve"><value>Clear shelf</value></data>
+  <data name="Shelf.ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Shelf.Remove" xml:space="preserve"><value>Remove from shelf</value></data>
+  <data name="Shelf.Missing" xml:space="preserve"><value>File not found (moved or deleted)</value></data>
+  <data name="Apps.Screenshot" xml:space="preserve"><value>Screenshot</value></data>
+  <data name="Apps.Screenshot.Hint" xml:space="preserve"><value>Capture the whole screen the notch is on (saved to Pictures\Screenshots and copied)</value></data>
+  <data name="Apps.Snip" xml:space="preserve"><value>Snip</value></data>
+  <data name="Apps.Snip.Tip" xml:space="preserve"><value>Select an area of the screen</value></data>
+  <data name="Apps.Snip.Hint" xml:space="preserve"><value>Drag to select an area · Esc cancels</value></data>
+  <data name="Apps.Record" xml:space="preserve"><value>Record</value></data>
+  <data name="Apps.Record.Hint" xml:space="preserve"><value>Start or stop screen recording in ShareX</value></data>
+  <data name="Apps.Remove" xml:space="preserve"><value>Remove shortcut</value></data>
+  <data name="Apps.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Apps.Add.Hint" xml:space="preserve"><value>Add a program or shortcut</value></data>
+  <data name="Apps.Add.Title" xml:space="preserve"><value>Choose a program or shortcut</value></data>
+  <data name="Apps.Add.Filter" xml:space="preserve"><value>Programs and shortcuts</value></data>
+  <data name="Apps.Add.AllFiles" xml:space="preserve"><value>All files</value></data>
+  <data name="Apps.Default.Notepad" xml:space="preserve"><value>Notepad</value></data>
+  <data name="Apps.Default.Explorer" xml:space="preserve"><value>Files</value></data>
+  <data name="Apps.Default.Paint" xml:space="preserve"><value>Paint</value></data>
+  <data name="Apps.Default.Calculator" xml:space="preserve"><value>Calculator</value></data>
+  <data name="Apps.Default.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Flash.ScreenshotSaved" xml:space="preserve"><value>Screenshot saved and copied</value></data>
+  <data name="Flash.ScreenshotFailed" xml:space="preserve"><value>Screenshot failed</value></data>
+  <data name="Flash.ShareXMissing" xml:space="preserve"><value>ShareX not found – set it in Settings</value></data>
+  <data name="Flash.LaunchFailed" xml:space="preserve"><value>Could not start the app</value></data>
+  <data name="Settings.Capture" xml:space="preserve"><value>Clipboard and screenshots</value></data>
+  <data name="Settings.Capture.History" xml:space="preserve"><value>Clipboard history</value></data>
+  <data name="Settings.Capture.History.Hint" xml:space="preserve"><value>Remembers copied text, images and files (encrypted for your Windows account). Passwords copied from password managers are skipped.</value></data>
+  <data name="Settings.Capture.Limit" xml:space="preserve"><value>History size</value></data>
+  <data name="Settings.Capture.Limit.Hint" xml:space="preserve"><value>Older entries drop off; pinned ones stay.</value></data>
+  <data name="Settings.Capture.Clear" xml:space="preserve"><value>Clear all history</value></data>
+  <data name="Settings.Capture.Clear.Confirm" xml:space="preserve"><value>Delete the whole clipboard history, pinned entries included? This cannot be undone.</value></data>
+  <data name="Settings.Capture.Folder" xml:space="preserve"><value>Screenshot folder</value></data>
+  <data name="Settings.Capture.Folder.Change" xml:space="preserve"><value>Change…</value></data>
+  <data name="Settings.Capture.Folder.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Settings.Capture.ShareX" xml:space="preserve"><value>ShareX (screen recording)</value></data>
+  <data name="Settings.Capture.ShareX.Found" xml:space="preserve"><value>Using: {0}</value></data>
+  <data name="Settings.Capture.ShareX.Missing" xml:space="preserve"><value>Not found. Install ShareX or point to ShareX.exe.</value></data>
+  <data name="Settings.Capture.ShareX.Pick" xml:space="preserve"><value>Choose ShareX.exe…</value></data>
 </root>

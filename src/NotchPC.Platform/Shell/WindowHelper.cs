@@ -35,6 +35,11 @@ public static class WindowHelper
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
             NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
 
+    public static IntPtr Foreground() => NativeMethods.GetForegroundWindow();
+
+    /// <summary>Gives focus to another window (allowed while our process is the foreground one).</summary>
+    public static bool SetForeground(IntPtr hwnd) => NativeMethods.SetForegroundWindow(hwnd);
+
     /// <summary>Mouse position in physical pixels (virtual-screen coordinates).</summary>
     public static (int X, int Y) CursorPosition() =>
         NativeMethods.GetCursorPos(out var p) ? (p.X, p.Y) : (0, 0);

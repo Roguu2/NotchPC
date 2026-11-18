@@ -1,10 +1,13 @@
 using System.Windows;
 using System.Windows.Threading;
 using System.Net.Http;
+using NotchPC.App.Apps;
+using NotchPC.App.Clipboard;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
 using NotchPC.App.Notch;
 using NotchPC.App.Settings;
+using NotchPC.App.Shelf;
 using NotchPC.App.Tray;
 using NotchPC.App.Widgets;
 using NotchPC.Core.Localization;
@@ -29,6 +32,8 @@ public partial class App : Application
     private HttpClient? _http;
     private SensorsClient? _sensors;
     private WidgetManager? _widgets;
+    private ClipboardService? _clipboard;
+    private CaptureService? _capture;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -57,7 +62,8 @@ public partial class App : Application
         var media = new MediaSessionService { Trace = (msg, ex) => AppLog.Error(msg, ex) };
         _music = new MusicViewModel(_settings, media, new LrclibClient(_http, lyricsCache));
 
-        _notch = new NotchWindow(_settings, _music);
+        _clipboard = new ClipboardService(_settings, System.IO.Path.Combine(SettingsStore.DefaultDirectory, "clipboard"));
+        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), new ShelfViewModel(_settings), new AppsViewModel(_settings, _capture = new CaptureService(_settings)));
         _notch.SettingsRequested += (_, _) => ShowSettings();
         _notch.Show();
         _ = _music.StartAsync();
@@ -87,6 +93,7 @@ public partial class App : Application
         }
 
         _notch?.Close();
+        _clipboard?.Dispose();
         _widgets?.Dispose();
         _sensors?.Dispose();
         _music?.Dispose();
@@ -123,7 +130,7 @@ public partial class App : Application
             return;
         }
 
-        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!));
+        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!, _clipboard!, _capture!));
         _settingsWindow.ShowAndActivate();
     }
 

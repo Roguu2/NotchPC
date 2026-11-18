@@ -35,6 +35,8 @@ Plik wykonywalny: `src/NotchPC.App/bin/Debug/net10.0-windows10.0.22621.0/NotchPC
 | `%AppData%\NotchPC\settings.json` | ustawienia użytkownika |
 | `%AppData%\NotchPC\logs\notchpc.log` | log (błędy i zmiany stanu pełnego ekranu) |
 | `%LocalAppData%\NotchPC\lyrics-cache` | pobrane teksty piosenek z LRCLIB (można bezpiecznie usunąć) |
+| `%AppData%\NotchPC\clipboard` | historia schowka, szyfrowana DPAPI (usunięcie folderu = pusta historia) |
+| `Obrazy\Screenshots` | zrzuty ekranu z notcha (folder do zmiany w ustawieniach) |
 
 ## Nowy język
 

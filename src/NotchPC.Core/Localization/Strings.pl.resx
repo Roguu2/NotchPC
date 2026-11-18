@@ -181,4 +181,67 @@
   <data name="Settings.LyricsPosition" xml:space="preserve"><value>Położenie karty z tekstem</value></data>
   <data name="Settings.LyricsPosition.Hint" xml:space="preserve"><value>Kartę możesz przeciągnąć za nagłówek w dowolne miejsce, także na inny monitor.</value></data>
   <data name="Settings.LyricsPosition.Reset" xml:space="preserve"><value>Przywróć pod notch</value></data>
+  <data name="Clip.Search" xml:space="preserve"><value>Szukaj w schowku</value></data>
+  <data name="Clip.Clear" xml:space="preserve"><value>Wyczyść historię (przypięte zostają)</value></data>
+  <data name="Clip.Empty" xml:space="preserve"><value>Nic jeszcze nie skopiowano</value></data>
+  <data name="Clip.EmptyHint" xml:space="preserve"><value>Skopiowany tekst, obrazy i pliki pojawią się tutaj.</value></data>
+  <data name="Clip.NoResults" xml:space="preserve"><value>Brak wyników</value></data>
+  <data name="Clip.Disabled" xml:space="preserve"><value>Historia schowka jest wyłączona w Ustawieniach</value></data>
+  <data name="Clip.Paste" xml:space="preserve"><value>Wklej do aplikacji, w której byłeś</value></data>
+  <data name="Clip.Pin" xml:space="preserve"><value>Przypnij</value></data>
+  <data name="Clip.Unpin" xml:space="preserve"><value>Odepnij</value></data>
+  <data name="Clip.Delete" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Clip.Image" xml:space="preserve"><value>Obraz {0}×{1}</value></data>
+  <data name="Clip.Files" xml:space="preserve"><value>Pliki: {0}</value></data>
+  <data name="Clip.JustNow" xml:space="preserve"><value>przed chwilą</value></data>
+  <data name="Clip.MinutesAgo" xml:space="preserve"><value>{0} min temu</value></data>
+  <data name="Clip.ClickToCopy" xml:space="preserve"><value>Kliknij, aby skopiować</value></data>
+  <data name="Flash.Copied" xml:space="preserve"><value>Skopiowano</value></data>
+  <data name="Flash.ClipboardBusy" xml:space="preserve"><value>Schowek zajęty, spróbuj ponownie</value></data>
+  <data name="Flash.PasteFailed" xml:space="preserve"><value>Nie udało się wkleić</value></data>
+  <data name="Shelf.Count" xml:space="preserve"><value>Elementy: {0}</value></data>
+  <data name="Shelf.Empty" xml:space="preserve"><value>Upuść tu pliki</value></data>
+  <data name="Shelf.EmptyHint" xml:space="preserve"><value>Przeciągnij pliki na notcha. Zostają na swoim miejscu – półka tylko je zapamiętuje.</value></data>
+  <data name="Shelf.DragAll" xml:space="preserve"><value>Przeciągnij wszystkie</value></data>
+  <data name="Shelf.DragAll.Hint" xml:space="preserve"><value>Przeciągnij to, aby zabrać z półki wszystkie pliki naraz</value></data>
+  <data name="Shelf.Clear" xml:space="preserve"><value>Wyczyść półkę</value></data>
+  <data name="Shelf.ShowInFolder" xml:space="preserve"><value>Pokaż w folderze</value></data>
+  <data name="Shelf.Remove" xml:space="preserve"><value>Usuń z półki</value></data>
+  <data name="Shelf.Missing" xml:space="preserve"><value>Nie znaleziono pliku (przeniesiony lub usunięty)</value></data>
+  <data name="Apps.Screenshot" xml:space="preserve"><value>Zrzut</value></data>
+  <data name="Apps.Screenshot.Hint" xml:space="preserve"><value>Zrzut całego ekranu, na którym jest notch (zapis w Obrazy\Screenshots i kopia do schowka)</value></data>
+  <data name="Apps.Snip" xml:space="preserve"><value>Wycinek</value></data>
+  <data name="Apps.Snip.Tip" xml:space="preserve"><value>Zaznacz fragment ekranu</value></data>
+  <data name="Apps.Snip.Hint" xml:space="preserve"><value>Przeciągnij, aby zaznaczyć obszar · Esc anuluje</value></data>
+  <data name="Apps.Record" xml:space="preserve"><value>Nagrywaj</value></data>
+  <data name="Apps.Record.Hint" xml:space="preserve"><value>Włącz lub zatrzymaj nagrywanie ekranu w ShareX</value></data>
+  <data name="Apps.Remove" xml:space="preserve"><value>Usuń skrót</value></data>
+  <data name="Apps.Add" xml:space="preserve"><value>Dodaj</value></data>
+  <data name="Apps.Add.Hint" xml:space="preserve"><value>Dodaj program lub skrót</value></data>
+  <data name="Apps.Add.Title" xml:space="preserve"><value>Wybierz program lub skrót</value></data>
+  <data name="Apps.Add.Filter" xml:space="preserve"><value>Programy i skróty</value></data>
+  <data name="Apps.Add.AllFiles" xml:space="preserve"><value>Wszystkie pliki</value></data>
+  <data name="Apps.Default.Notepad" xml:space="preserve"><value>Notatnik</value></data>
+  <data name="Apps.Default.Explorer" xml:space="preserve"><value>Pliki</value></data>
+  <data name="Apps.Default.Paint" xml:space="preserve"><value>Paint</value></data>
+  <data name="Apps.Default.Calculator" xml:space="preserve"><value>Kalkulator</value></data>
+  <data name="Apps.Default.Settings" xml:space="preserve"><value>Ustawienia</value></data>
+  <data name="Flash.ScreenshotSaved" xml:space="preserve"><value>Zrzut zapisany i skopiowany</value></data>
+  <data name="Flash.ScreenshotFailed" xml:space="preserve"><value>Nie udało się zrobić zrzutu</value></data>
+  <data name="Flash.ShareXMissing" xml:space="preserve"><value>Nie znaleziono ShareX – wskaż go w Ustawieniach</value></data>
+  <data name="Flash.LaunchFailed" xml:space="preserve"><value>Nie udało się uruchomić</value></data>
+  <data name="Settings.Capture" xml:space="preserve"><value>Schowek i zrzuty</value></data>
+  <data name="Settings.Capture.History" xml:space="preserve"><value>Historia schowka</value></data>
+  <data name="Settings.Capture.History.Hint" xml:space="preserve"><value>Zapamiętuje skopiowany tekst, obrazy i pliki (zaszyfrowane dla Twojego konta Windows). Hasła kopiowane z menedżerów haseł są pomijane.</value></data>
+  <data name="Settings.Capture.Limit" xml:space="preserve"><value>Rozmiar historii</value></data>
+  <data name="Settings.Capture.Limit.Hint" xml:space="preserve"><value>Starsze wpisy znikają, przypięte zostają.</value></data>
+  <data name="Settings.Capture.Clear" xml:space="preserve"><value>Wyczyść całą historię</value></data>
+  <data name="Settings.Capture.Clear.Confirm" xml:space="preserve"><value>Usunąć całą historię schowka, łącznie z przypiętymi wpisami? Tego nie da się cofnąć.</value></data>
+  <data name="Settings.Capture.Folder" xml:space="preserve"><value>Folder zrzutów ekranu</value></data>
+  <data name="Settings.Capture.Folder.Change" xml:space="preserve"><value>Zmień…</value></data>
+  <data name="Settings.Capture.Folder.Open" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="Settings.Capture.ShareX" xml:space="preserve"><value>ShareX (nagrywanie ekranu)</value></data>
+  <data name="Settings.Capture.ShareX.Found" xml:space="preserve"><value>Używam: {0}</value></data>
+  <data name="Settings.Capture.ShareX.Missing" xml:space="preserve"><value>Nie znaleziono. Zainstaluj ShareX albo wskaż ShareX.exe.</value></data>
+  <data name="Settings.Capture.ShareX.Pick" xml:space="preserve"><value>Wskaż ShareX.exe…</value></data>
 </root>
