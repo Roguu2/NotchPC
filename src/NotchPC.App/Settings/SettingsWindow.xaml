@@ -321,6 +321,72 @@
                     </ui:CardControl>
                 </StackPanel>
 
+                <!-- Notifications -->
+                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.Notify}" />
+                <StackPanel DataContext="{Binding Notify}">
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.App}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Notify.App.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Content="{loc:Tr Settings.Notify.Sample}" Margin="0,0,12,0" Click="OnSampleNotification" />
+                            <ui:ToggleSwitch IsChecked="{Binding ShowAppBanners}" />
+                        </StackPanel>
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.System}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Notify.System.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch IsChecked="{Binding ShowSystemBanners}" />
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.Busy}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Notify.Busy.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch IsChecked="{Binding RespectBusy}" />
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.Seconds}" />
+                        </ui:CardControl.Header>
+                        <ComboBox MinWidth="90" ItemsSource="{Binding SecondsOptions}" SelectedItem="{Binding BannerSeconds}" />
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.Reminder}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Notify.Reminder.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ComboBox MinWidth="90" ItemsSource="{Binding ReminderOptions}" SelectedItem="{Binding ReminderMinutes}" />
+                    </ui:CardControl>
+                    <ui:Card Margin="0,0,0,4" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.Identity}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Notify.Identity.Hint}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <ui:Button Content="{loc:Tr Settings.Notify.Identity.Register}" Appearance="Primary" Click="OnRegisterIdentity"
+                                           IsEnabled="{Binding CanRegister}" />
+                                <ui:Button Content="{loc:Tr Settings.Notify.Identity.Restart.Button}" Margin="8,0,0,0" Click="OnRestartApp"
+                                           Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}" />
+                                <ui:Button Content="{loc:Tr Settings.Notify.Identity.Unregister}" Margin="8,0,0,0" Click="OnUnregisterIdentity"
+                                           IsEnabled="{Binding CanUnregister}" />
+                                <ui:Button Content="{loc:Tr Settings.Notify.Identity.DevMode}" Margin="8,0,0,0" Click="OnOpenDeveloperSettings" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource RowHint}" Text="{Binding IdentityStatus}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </ui:Card>
+                </StackPanel>
+
                 <!-- Tabs -->
                 <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Tr Settings.Tabs}" />
                 <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Tabs.Hint}" Margin="2,0,0,8" />

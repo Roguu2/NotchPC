@@ -87,6 +87,9 @@ public sealed class SettingsStore
         s.Apps.ScreenshotFolder ??= "";
         s.Apps.ShareXPath ??= "";
         s.Apps.Shortcuts = s.Apps.Shortcuts?.Where(a => a is not null && !string.IsNullOrWhiteSpace(a.Target)).ToList();
+        s.Notifications ??= new NotificationSettings();
+        s.Notifications.BannerSeconds = Math.Clamp(s.Notifications.BannerSeconds, 2, 30);
+        s.Notifications.CalendarReminderMinutes = Math.Clamp(s.Notifications.CalendarReminderMinutes, 0, 120);
         s.Widgets ??= new WidgetSettings();
         s.Widgets.FocusMinutes = Math.Clamp(s.Widgets.FocusMinutes, 5, 120);
         s.Widgets.BreakMinutes = Math.Clamp(s.Widgets.BreakMinutes, 5, 120);

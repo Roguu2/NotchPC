@@ -26,6 +26,7 @@ public partial class SettingsWindow : FluentWindow
         _viewModel.RefreshLyricsMoved();
         _ = _viewModel.Widgets.RefreshCpuTempAsync();
         _viewModel.Capture.Refresh();
+        _viewModel.Notify.Refresh();
         if (!IsVisible)
         {
             Show();
@@ -110,6 +111,17 @@ public partial class SettingsWindow : FluentWindow
             _viewModel.Capture.SetShareX(dialog.FileName);
         }
     }
+
+    private void OnSampleNotification(object sender, RoutedEventArgs e) => _viewModel.Notify.ShowSample();
+
+    private async void OnRegisterIdentity(object sender, RoutedEventArgs e) => await _viewModel.Notify.RegisterAsync();
+
+    private async void OnUnregisterIdentity(object sender, RoutedEventArgs e) => await _viewModel.Notify.UnregisterAsync();
+
+    private void OnRestartApp(object sender, RoutedEventArgs e) => ((App)System.Windows.Application.Current).Restart();
+
+    private void OnOpenDeveloperSettings(object sender, RoutedEventArgs e) =>
+        Process.Start(new ProcessStartInfo("ms-settings:developers") { UseShellExecute = true })?.Dispose();
 
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {

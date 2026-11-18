@@ -24,6 +24,8 @@ public sealed class AppSettings
 
     public AppsSettings Apps { get; set; } = new();
 
+    public NotificationSettings Notifications { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }
@@ -150,6 +152,25 @@ public sealed class AppShortcut
     public string Name { get; set; } = "";
 
     public string Target { get; set; } = "";
+}
+
+/// <summary>Notifications (stage 6).</summary>
+public sealed class NotificationSettings
+{
+    /// <summary>NotchPC's own notifications (timer, calendar) pop up in the notch.</summary>
+    public bool ShowAppBanners { get; set; } = true;
+
+    /// <summary>New Windows notifications of other apps pop up in the notch (needs package identity).</summary>
+    public bool ShowSystemBanners { get; set; } = true;
+
+    /// <summary>How long a banner stays, in seconds.</summary>
+    public int BannerSeconds { get; set; } = 5;
+
+    /// <summary>No banners while Windows says the user is busy (fullscreen, presentation, Do not disturb).</summary>
+    public bool RespectBusy { get; set; } = true;
+
+    /// <summary>Minutes before a calendar event to remind; 0 = off.</summary>
+    public int CalendarReminderMinutes { get; set; } = 10;
 }
 
 public static class WidgetLayoutModes

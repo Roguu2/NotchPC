@@ -284,6 +284,14 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 - Własne toasty w stylu notcha (dla wszystkich modułów).
 - Historia powiadomień systemowych, jeśli wybierzesz opcję A lub B z R2.
 
+**Stan po etapie 6 (18.11.2026):**
+- **Własne powiadomienia:** pigułka rozrasta się w baner (ikona, aplikacja · czas, tytuł, treść) na 5 s (do zmiany), najechanie otwiera zakładkę powiadomień. Źródła: koniec sesji / przerwy timera, przypomnienie z kalendarza N minut przed wydarzeniem (domyślnie 10; działa, gdy widget kalendarza jest włączony; jeden timer ustawiony na najbliższe przypomnienie, bez odpytywania). Przycisk „Pokaż przykład” w ustawieniach.
+- **Powiadomienia Windows (R2), sprawdzone na tym PC:** odczyt Centrum powiadomień (`UserNotificationListener.GetNotificationsAsync`) działa **bez** tożsamości pakietu (dostęp „Allowed”). Zdarzenie o nowym powiadomieniu (`NotificationChanged`) wymaga tożsamości, bez niej jest błąd `0x80070490`. Bez tożsamości lista jest czytana przy otwarciu zakładki, z tożsamością powiadomienia przychodzą na żywo (baner + lista). Dostępny jest tylko tekst i logo aplikacji; kliknąć ani odpowiedzieć się nie da (ograniczenie API). „Usuń” i „Wyczyść” usuwają też z Centrum powiadomień Windows.
+- **Tożsamość zamiast certyfikatu (zmiana względem decyzji A):** nie ma Windows SDK (`makeappx`/`signtool`), a Tryb dewelopera jest włączony. Rejestruję więc pakiet „z zewnętrzną lokalizacją” bez podpisu (`PackageManager.RegisterPackageByUriAsync`, `DeveloperMode = true`): bez certyfikatu i bez UAC. NotchPC.exe ma w manifeście element `<msix>`, więc dostaje tożsamość przy każdym starcie, także z innego folderu (sprawdzone). Bez rejestracji działa normalnie. Pliki pakietu: `%LocalAppData%\Programs\NotchPC\identity`. Rejestracja, restart i wyrejestrowanie są dostępne w Ustawieniach → Powiadomienia. Wyłączenie Trybu dewelopera **do weryfikacji** (pakiet deweloperski prawdopodobnie przestanie działać).
+- **Ważne odkrycie (środowisko testowe):** procesy uruchamiane z sesji Claude (aplikacja MSIX) działają w jej kontenerze, a zapisy do `%AppData%` / `%LocalAppData%` trafiają do `…\Packages\Claude_…\LocalCache`. NotchPC uruchamiany w ten sposób miał więc **osobną kopię ustawień** niż NotchPC uruchamiany normalnie. Z tożsamością NotchPC czyta już prawdziwe `%AppData%\NotchPC`. Pierwsza próba rejestracji nie wyszła właśnie przez to przekierowanie (`0x80070003`).
+- **Wyciszenie:** baner nie pokazuje się, gdy `SHQueryUserNotificationState` mówi „zajęty” (pełny ekran, prezentacja, ciche godziny). Czy obejmuje to „Nie przeszkadzać” z Windows 11: **do weryfikacji**.
+- **CPU:** 0 ms / 20 s w spoczynku z włączonym nasłuchem na żywo (zdarzenia Windows, bez timerów).
+
 ### Etap 7: nakładka gier
 - Wykrywanie gry (proces na pierwszym planie, pełny ekran, lista gier w ustawieniach), pasek: FPS, CPU% i temp., GPU% i temp., RAM%, godzina. Skrót do pokazania i ukrycia.
 
