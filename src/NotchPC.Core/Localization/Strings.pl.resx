@@ -331,4 +331,30 @@
   <data name="Settings.Notify.Glow.FFFFFF" xml:space="preserve"><value>Biały</value></data>
   <data name="Notify.Open" xml:space="preserve"><value>Otwórz</value></data>
   <data name="Notify.OpenInWindows" xml:space="preserve"><value>Pokaż w Centrum powiadomień Windows – kliknięcie tam prowadzi dokładnie tam, gdzie powiadomienie</value></data>
+  <data name="Settings.Overlay" xml:space="preserve"><value>Nakładka gier</value></data>
+  <data name="Settings.Overlay.Enabled" xml:space="preserve"><value>Nakładka gier</value></data>
+  <data name="Settings.Overlay.Enabled.Hint" xml:space="preserve"><value>Mały pasek nad grą: FPS, obciążenie i temperatura CPU i GPU, RAM, godzina. FPS jest odczytywany ze zdarzeń grafiki Windows, nic nie jest wstrzykiwane do gry.</value></data>
+  <data name="Settings.Overlay.Preview" xml:space="preserve"><value>Podgląd</value></data>
+  <data name="Settings.Overlay.Auto" xml:space="preserve"><value>Wykrywaj gry automatycznie</value></data>
+  <data name="Settings.Overlay.Auto.Hint" xml:space="preserve"><value>Każda aplikacja na cały ekran, oprócz tych z listy poniżej (domyślnie przeglądarki i odtwarzacze).</value></data>
+  <data name="Settings.Overlay.Hotkey" xml:space="preserve"><value>Skrót</value></data>
+  <data name="Settings.Overlay.Hotkey.Hint" xml:space="preserve"><value>W grze: ukrywa nakładkę dla tej gry; w grze w oknie: pokazuje ją. NotchPC zapamiętuje wybór dla każdej gry.</value></data>
+  <data name="Settings.Overlay.Hotkey.Taken" xml:space="preserve"><value>Ten skrót zajmuje już inna aplikacja – wybierz inny.</value></data>
+  <data name="Settings.Overlay.Hotkey.None" xml:space="preserve"><value>Bez skrótu</value></data>
+  <data name="Settings.Overlay.Position" xml:space="preserve"><value>Położenie</value></data>
+  <data name="Settings.Overlay.Position.top-left" xml:space="preserve"><value>Lewy górny róg</value></data>
+  <data name="Settings.Overlay.Position.top-right" xml:space="preserve"><value>Prawy górny róg</value></data>
+  <data name="Settings.Overlay.Position.bottom-left" xml:space="preserve"><value>Lewy dolny róg</value></data>
+  <data name="Settings.Overlay.Position.bottom-right" xml:space="preserve"><value>Prawy dolny róg</value></data>
+  <data name="Settings.Overlay.Clock" xml:space="preserve"><value>Pokazuj godzinę</value></data>
+  <data name="Settings.Overlay.Games" xml:space="preserve"><value>Zawsze pokazuj dla</value></data>
+  <data name="Settings.Overlay.Games.Hint" xml:space="preserve"><value>Także gdy gra działa w oknie. Dodawane skrótem.</value></data>
+  <data name="Settings.Overlay.Ignored" xml:space="preserve"><value>Nigdy nie pokazuj dla</value></data>
+  <data name="Settings.Overlay.Ignored.Hint" xml:space="preserve"><value>Kliknij nazwę, aby ją usunąć.</value></data>
+  <data name="Settings.Overlay.Ignored.Reset" xml:space="preserve"><value>Przywróć domyślną listę</value></data>
+  <data name="Settings.Overlay.Remove" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Settings.Overlay.Fps.Hint" xml:space="preserve"><value>FPS: uruchamia się razem z nakładką.</value></data>
+  <data name="Overlay.Fps.Ok" xml:space="preserve"><value>FPS: odczyt zdarzeń grafiki Windows działa.</value></data>
+  <data name="Overlay.Fps.Error" xml:space="preserve"><value>FPS niedostępny: Windows odmówił sesji zdarzeń (błąd {0}). Konto musi należeć do grupy „Użytkownicy dzienników wydajności”.</value></data>
+  <data name="Overlay.HiddenFor" xml:space="preserve"><value>Nakładka wyłączona dla {0} · {1} włącza ją z powrotem</value></data>
 </root>

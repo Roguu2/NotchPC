@@ -331,4 +331,30 @@
   <data name="Settings.Notify.Glow.FFFFFF" xml:space="preserve"><value>White</value></data>
   <data name="Notify.Open" xml:space="preserve"><value>Open</value></data>
   <data name="Notify.OpenInWindows" xml:space="preserve"><value>Show in the Windows notification center – a click there goes exactly where the notification leads</value></data>
+  <data name="Settings.Overlay" xml:space="preserve"><value>Game overlay</value></data>
+  <data name="Settings.Overlay.Enabled" xml:space="preserve"><value>Game overlay</value></data>
+  <data name="Settings.Overlay.Enabled.Hint" xml:space="preserve"><value>A small bar over a game: FPS, CPU and GPU load and temperature, RAM, clock. FPS is read from Windows graphics events, nothing is injected into the game.</value></data>
+  <data name="Settings.Overlay.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Settings.Overlay.Auto" xml:space="preserve"><value>Detect games automatically</value></data>
+  <data name="Settings.Overlay.Auto.Hint" xml:space="preserve"><value>Any app that fills its whole screen, except the ones below (browsers and players by default).</value></data>
+  <data name="Settings.Overlay.Hotkey" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="Settings.Overlay.Hotkey.Hint" xml:space="preserve"><value>In a game: hides the overlay for that game; in a windowed game: shows it. NotchPC remembers the choice per game.</value></data>
+  <data name="Settings.Overlay.Hotkey.Taken" xml:space="preserve"><value>Another app already uses this shortcut – pick a different one.</value></data>
+  <data name="Settings.Overlay.Hotkey.None" xml:space="preserve"><value>No shortcut</value></data>
+  <data name="Settings.Overlay.Position" xml:space="preserve"><value>Position</value></data>
+  <data name="Settings.Overlay.Position.top-left" xml:space="preserve"><value>Top left</value></data>
+  <data name="Settings.Overlay.Position.top-right" xml:space="preserve"><value>Top right</value></data>
+  <data name="Settings.Overlay.Position.bottom-left" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="Settings.Overlay.Position.bottom-right" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="Settings.Overlay.Clock" xml:space="preserve"><value>Show the clock</value></data>
+  <data name="Settings.Overlay.Games" xml:space="preserve"><value>Always show for</value></data>
+  <data name="Settings.Overlay.Games.Hint" xml:space="preserve"><value>Also when the game runs in a window. Added with the shortcut.</value></data>
+  <data name="Settings.Overlay.Ignored" xml:space="preserve"><value>Never show for</value></data>
+  <data name="Settings.Overlay.Ignored.Hint" xml:space="preserve"><value>Click a name to remove it.</value></data>
+  <data name="Settings.Overlay.Ignored.Reset" xml:space="preserve"><value>Restore the default list</value></data>
+  <data name="Settings.Overlay.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Settings.Overlay.Fps.Hint" xml:space="preserve"><value>FPS: starts with the overlay.</value></data>
+  <data name="Overlay.Fps.Ok" xml:space="preserve"><value>FPS: reading Windows graphics events works.</value></data>
+  <data name="Overlay.Fps.Error" xml:space="preserve"><value>FPS unavailable: Windows refused the event session (error {0}). Your account must be in the "Performance Log Users" group.</value></data>
+  <data name="Overlay.HiddenFor" xml:space="preserve"><value>Overlay off for {0} · {1} turns it back on</value></data>
 </root>

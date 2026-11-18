@@ -114,6 +114,26 @@ public partial class SettingsWindow : FluentWindow
 
     private void OnSampleNotification(object sender, RoutedEventArgs e) => _viewModel.Notify.ShowSample();
 
+    private void OnOverlayPreview(object sender, RoutedEventArgs e) => _viewModel.Overlay.Preview();
+
+    private void OnRemoveOverlayGame(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is string name)
+        {
+            _viewModel.Overlay.RemoveGame(name);
+        }
+    }
+
+    private void OnRemoveOverlayIgnored(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is string name)
+        {
+            _viewModel.Overlay.RemoveIgnored(name);
+        }
+    }
+
+    private void OnResetOverlayIgnored(object sender, RoutedEventArgs e) => _viewModel.Overlay.ResetIgnored();
+
     private void OnPlayNotificationSound(object sender, RoutedEventArgs e) => _viewModel.Notify.PlaySound();
 
     private async void OnRegisterIdentity(object sender, RoutedEventArgs e) => await _viewModel.Notify.RegisterAsync();
