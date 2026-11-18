@@ -318,6 +318,14 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 ### Etap 9: reszta
 - Panel web (WebView2), czat Twitcha, notch na pasku zadań (eksperyment, R8), zakładka słuchawek (wybór wyjścia audio + mikser aplikacji), dopracowanie motywów i konfiguracji, instalator lub skrypt publikacji.
 
+**Stan po etapie 9 (18.11.2026):**
+- **Zakładka dźwięku:** lista wyjść (wybór domyślnego przez `IPolicyConfig`, jak w etapie 5), głośność i wyciszenie urządzenia, mikser aplikacji (`IAudioSessionManager2`, bez admina): sesje tego samego programu razem (Discord, przeglądarki), suwak, wyciszenie, ikona, grające jaśniej. Odczyt raz na sekundę tylko przy otwartej zakładce (~60 ms na wątku puli). **Uwaga:** mój pierwszy IID `ISimpleAudioVolume` był błędny (Windows odpowiadał E_NOINTERFACE); poprawny (`87CE5498-68D6-44E5-9215-6DA47EF883D8`) odczytałem z `AudioSes.dll`. Ustawianie głośności i wyciszenia sprawdzone na sesji dźwięków systemowych (z przywróceniem). **Sam panel w notchu nie sprawdzony na żywo** (gra na pełnym ekranie chowała notch).
+- **Panel web:** zakładka z polem adresu/wyszukiwania i kafelkami (domyślnie YouTube, Google, Tłumacz, ChatGPT, Wikipedia; dodawanie gwiazdką w panelu). Strona otwiera się w osobnym oknie z akrylem (WPF-UI) i WebView2 pod notchem. Okno chowa się po kliknięciu obok (pinezka to wyłącza) i zamyka minutę po schowaniu, żeby zwolnić pamięć. Tylko http/https. Bez faviconów (pobieranie ich zdradzałoby listę stron zewnętrznej usłudze). **Na żywo nie sprawdzony.**
+- **Czat Twitcha:** widget pulpitu, anonimowo przez IRC (bez konta), emotki Twitcha z CDN, /me, usuwanie przez moderatorów. Połączenie tylko gdy karta jest widoczna. Połączenie i parsowanie sprawdzone na żywo na publicznych kanałach (104 wiadomości w 12 s). Emotki BTTV/7TV: nie (R14). **Sama karta na pulpicie nie sprawdzona na żywo.**
+- **Notch na pasku zadań (R8, eksperyment):** zamiast całego notcha mała pigułka „teraz gra” na lewo od zegara (położenie `TrayNotifyWnd`), podnoszona przy każdej zmianie okna na pierwszym planie. Domyślnie wyłączona. **Nie sprawdzona na żywo.**
+- **Publikacja:** `scripts/publish.ps1` (framework-dependent, 66 MB, albo `-SelfContained`), zip. Sprawdzone: opublikowany NotchPC startuje i odpowiada.
+- **Motywy i konfiguracja:** bez zmian w tym etapie (motyw jest ciemny, jak w założeniach 2.4).
+
 ---
 
 ## 5. Decyzje (17.11.2026)

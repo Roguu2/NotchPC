@@ -5,7 +5,8 @@ Nakładka w stylu „Dynamic Island” dla Windows 11 (WPF, .NET 10). Plan i eta
 ## Wymagania
 
 - Windows 11 (działa też na Windows 10 2004+, ale nie było testowane)
-- .NET 10 SDK do budowania, a do samego uruchamiania wystarczy .NET 10 Desktop Runtime
+- .NET 10 SDK do budowania, a do samego uruchamiania wystarczą .NET 10 Desktop Runtime i ASP.NET Core Runtime 10 (pilot w telefonie)
+- Microsoft Edge WebView2 Runtime (panel web; jest w Windows 11)
 
 ## Budowanie i uruchamianie
 
@@ -23,6 +24,14 @@ dotnet run --project src/NotchPC.App
 
 Plik wykonywalny: `src/NotchPC.App/bin/Debug/net10.0-windows10.0.22621.0/NotchPC.exe`.
 
+### Wersja do używania (folder + zip)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
+```
+
+Wynik: `publish\NotchPC\NotchPC.exe` i `publish\NotchPC-<wersja>-win-x64.zip`. Z `-SelfContained` w środku jest też .NET (nic nie trzeba instalować, ale folder jest kilka razy większy). Po przeniesieniu NotchPC do innego folderu zarejestruj go ponownie w Ustawieniach → Powiadomienia (najpierw „Usuń rejestrację”), bo tożsamość pakietu wskazuje stary folder.
+
 ## Gdzie co jest
 
 | Ścieżka | Zawartość |
@@ -37,6 +46,9 @@ Plik wykonywalny: `src/NotchPC.App/bin/Debug/net10.0-windows10.0.22621.0/NotchPC
 | `%LocalAppData%\NotchPC\lyrics-cache` | pobrane teksty piosenek z LRCLIB (można bezpiecznie usunąć) |
 | `%AppData%\NotchPC\clipboard` | historia schowka, szyfrowana DPAPI (usunięcie folderu = pusta historia) |
 | `Obrazy\Screenshots` | zrzuty ekranu z notcha (folder do zmiany w ustawieniach) |
+| `%LocalAppData%\NotchPC\WebView2` | dane panelu web (logowania, ciasteczka); usunięcie = wylogowanie ze stron w panelu |
+| `%LocalAppData%\Programs\NotchPC\identity` | manifest tożsamości pakietu (powiadomienia Windows na żywo) |
+| `scripts/publish.ps1` | budowanie wersji do używania |
 
 ## Nowy język
 
