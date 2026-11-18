@@ -36,6 +36,17 @@ Write-Host "Publishing the sensors helper ..."
 dotnet publish (Join-Path $root "src\NotchPC.Sensors\NotchPC.Sensors.csproj") -c Release -r win-x64 --self-contained $sc -o (Join-Path $app "sensors") -nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish (sensors) failed" }
 
+# License notices of the bundled libraries (required when handing the program to anyone).
+$licenses = Join-Path $app "licenses"
+New-Item -ItemType Directory -Force $licenses | Out-Null
+Copy-Item (Join-Path $root "THIRD-PARTY-NOTICES.md") $app
+$nuget = Join-Path $env:USERPROFILE ".nuget\packages"
+foreach ($pkg in @("wpf-ui\4.3.0", "microsoft.web.webview2\1.0.2903.40", "hidsharp\2.6.4")) {
+    Get-ChildItem (Join-Path $nuget $pkg) -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^(LICENSE|NOTICE|ThirdPartyNotices)' } |
+        ForEach-Object { Copy-Item $_.FullName (Join-Path $licenses (($pkg -split '\\')[0] + "-" + $_.Name)) }
+}
+
 # The app build copies a Release sensors folder too; the published one above is the one to keep.
 $version = (Select-Xml -Path (Join-Path $root "Directory.Build.props") -XPath "//Version").Node.InnerText
 $suffix = if ($SelfContained) { "-selfcontained" } else { "" }

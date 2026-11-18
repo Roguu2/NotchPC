@@ -1,6 +1,6 @@
 # NotchPC
 
-Nakładka w stylu „Dynamic Island” dla Windows 11 (WPF, .NET 10). Plan i etapy: [PLAN.md](PLAN.md).
+Nakładka dla Windows 11 inspirowana „wyspą” z iPhone’a (WPF, .NET 10). Kod napisany od zera; nie jest związana z Apple ani z innymi aplikacjami tego typu. Plan i etapy: [PLAN.md](PLAN.md). Licencje bibliotek: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Wymagania
 
