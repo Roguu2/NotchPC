@@ -7,6 +7,7 @@
         xmlns:clip="clr-namespace:NotchPC.App.Clipboard"
         xmlns:shelf="clr-namespace:NotchPC.App.Shelf"
         xmlns:apps="clr-namespace:NotchPC.App.Apps"
+        xmlns:qs="clr-namespace:NotchPC.App.QuickSettings"
         xmlns:controls="clr-namespace:NotchPC.App.Controls"
         Title="NotchPC"
         WindowStyle="None"
@@ -141,6 +142,7 @@
                             <clip:ClipboardPanel x:Name="ClipboardPanel" Visibility="Collapsed" />
                             <shelf:ShelfPanel x:Name="ShelfPanel" Visibility="Collapsed" />
                             <apps:AppsPanel x:Name="AppsPanel" Visibility="Collapsed" />
+                            <qs:QuickSettingsPanel x:Name="QuickSettingsPanel" Visibility="Collapsed" />
                             <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center"
                                         DataContext="{Binding SelectedTab, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="30"

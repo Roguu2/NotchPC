@@ -244,4 +244,35 @@
   <data name="Settings.Capture.ShareX.Found" xml:space="preserve"><value>Używam: {0}</value></data>
   <data name="Settings.Capture.ShareX.Missing" xml:space="preserve"><value>Nie znaleziono. Zainstaluj ShareX albo wskaż ShareX.exe.</value></data>
   <data name="Settings.Capture.ShareX.Pick" xml:space="preserve"><value>Wskaż ShareX.exe…</value></data>
+  <data name="Quick.Mute" xml:space="preserve"><value>Wycisz / przywróć dźwięk</value></data>
+  <data name="Quick.Output" xml:space="preserve"><value>Urządzenie wyjściowe</value></data>
+  <data name="Quick.Output.Hint" xml:space="preserve"><value>Wybierz, gdzie leci dźwięk</value></data>
+  <data name="Quick.Output.None" xml:space="preserve"><value>Brak urządzenia</value></data>
+  <data name="Quick.Output.Settings" xml:space="preserve"><value>Ustawienia dźwięku</value></data>
+  <data name="Quick.Back" xml:space="preserve"><value>Wróć</value></data>
+  <data name="Quick.Brightness.Hint" xml:space="preserve"><value>Jasność monitorów przez DDC/CI (wszystkie monitory, które to obsługują)</value></data>
+  <data name="Quick.Brightness.Missing" xml:space="preserve"><value>Żaden monitor nie odpowiada przez DDC/CI – włącz to w menu monitora</value></data>
+  <data name="Quick.Mic" xml:space="preserve"><value>Mikrofon</value></data>
+  <data name="Quick.Mic.Hint" xml:space="preserve"><value>Wycisz domyślny mikrofon we wszystkich aplikacjach</value></data>
+  <data name="Quick.On" xml:space="preserve"><value>Włączony</value></data>
+  <data name="Quick.Off" xml:space="preserve"><value>Wyłączony</value></data>
+  <data name="Quick.Muted" xml:space="preserve"><value>Wyciszony</value></data>
+  <data name="Quick.None" xml:space="preserve"><value>Brak</value></data>
+  <data name="Quick.Network" xml:space="preserve"><value>Sieć</value></data>
+  <data name="Quick.Network.Hint" xml:space="preserve"><value>Stan sieci – kliknij, aby otworzyć ustawienia sieci Windows</value></data>
+  <data name="Quick.Network.Internet" xml:space="preserve"><value>Połączono</value></data>
+  <data name="Quick.Network.NoInternet" xml:space="preserve"><value>Bez internetu</value></data>
+  <data name="Quick.Network.None" xml:space="preserve"><value>Rozłączono</value></data>
+  <data name="Quick.Radio" xml:space="preserve"><value>Radio</value></data>
+  <data name="Quick.Dark" xml:space="preserve"><value>Tryb ciemny</value></data>
+  <data name="Quick.Dark.Status" xml:space="preserve"><value>Windows i aplikacje</value></data>
+  <data name="Quick.Dark.Hint" xml:space="preserve"><value>Przełącz Windows i aplikacje między trybem ciemnym i jasnym</value></data>
+  <data name="Quick.Awake" xml:space="preserve"><value>Nie usypiaj</value></data>
+  <data name="Quick.Awake.Hint" xml:space="preserve"><value>Komputer i ekran nie zasną, dopóki tego nie wyłączysz albo nie zamkniesz NotchPC</value></data>
+  <data name="Quick.NightLight" xml:space="preserve"><value>Nocne światło</value></data>
+  <data name="Quick.Dnd" xml:space="preserve"><value>Nie przeszkadzać</value></data>
+  <data name="Quick.InSettings" xml:space="preserve"><value>W ustawieniach</value></data>
+  <data name="Quick.NoApi.Hint" xml:space="preserve"><value>Windows nie ma do tego publicznego przełącznika – otwiera właściwą stronę Ustawień</value></data>
+  <data name="Quick.Lock" xml:space="preserve"><value>Zablokuj</value></data>
+  <data name="Quick.Lock.Hint" xml:space="preserve"><value>Zablokuj komputer</value></data>
 </root>

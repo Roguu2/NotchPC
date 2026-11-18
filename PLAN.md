@@ -271,6 +271,15 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 ### Etap 5: szybkie ustawienia
 - Głośność (+ wybór urządzenia wyjściowego), mikrofon, jasność (DDC/CI), sieć / Wi-Fi (R6), ewentualnie tryb Nie przeszkadzać (otwarcie ustawień; programowego przełącznika nie ma w publicznym API, **do weryfikacji**).
 
+**Stan po etapie 5 (18.11.2026):**
+- **Głośność:** suwak i wyciszanie domyślnego wyjścia (Core Audio, zdarzenia). Lista urządzeń wyjściowych pod przyciskiem z nazwą urządzenia; wybór ustawia urządzenie domyślne dla wszystkich ról. Do przełączania używam **nieudokumentowanego** interfejsu `IPolicyConfig` (Windows nie ma do tego publicznego API; tak samo robią EarTrumpet i SoundSwitch). Na tym PC przełączenie działa (sprawdzone na tym samym urządzeniu, bez słyszalnej zmiany).
+- **Jasność:** DDC/CI (`dxva2`), suwak ustawia wszystkie monitory, które odpowiadają. Odczyt pierwszego. Wysyłana jest tylko ostatnia wartość, jedna na raz, w tle. Na tym PC oba monitory odpowiadają (zapis na 2 monitory: 244 ms). Gdy żaden nie odpowiada, suwak jest wyszarzony z podpowiedzią.
+- **Kafelki:** Mikrofon (wyciszenie domyślnego mikrofonu), Sieć (Ethernet/Wi-Fi, internet, VPN; klik otwiera ustawienia sieci), Wi-Fi i Bluetooth (Windows.Devices.Radios; pokazują się tylko, gdy jest takie radio; na tym PC nie ma, więc **niesprawdzone**), Tryb ciemny (te same 2 wartości rejestru co aplikacja Ustawienia + `WM_SETTINGCHANGE` w tle), Nie usypiaj (`SetThreadExecutionState`, do wyłączenia lub zamknięcia NotchPC), Zablokuj (`LockWorkStation`).
+- **Bez publicznego API (powiedziane wprost):** Nocne światło i Nie przeszkadzać otwierają tylko właściwą stronę Ustawień (kafelek ma strzałkę ↗). Tryb samolotowy, hotspot i tryb oszczędzania energii pominąłem z tego samego powodu.
+- **Sieć bez odpytywania:** stan czytany przy otwarciu zakładki, zmiany z `NetworkInformation.NetworkStatusChanged` tylko wtedy, gdy zakładka jest otwarta. Nazwa sieci Wi-Fi wymaga zgody na lokalizację dla aplikacji klasycznych (R6), bez niej widać nazwę profilu.
+- **CPU:** zwinięty notch 0 ms / 20 s; otwarta zakładka bez ruchu ~0,5% jednego rdzenia.
+- **Poprawka po drodze:** powiadomienie wszystkich okien o zmianie motywu potrafi trwać sekundy (czeka na każde okno), więc idzie w tle, a nie w wątku interfejsu.
+
 ### Etap 6: powiadomienia
 - Własne toasty w stylu notcha (dla wszystkich modułów).
 - Historia powiadomień systemowych, jeśli wybierzesz opcję A lub B z R2.

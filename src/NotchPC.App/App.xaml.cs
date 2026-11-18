@@ -5,6 +5,7 @@ using NotchPC.App.Apps;
 using NotchPC.App.Clipboard;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
+using NotchPC.App.QuickSettings;
 using NotchPC.App.Notch;
 using NotchPC.App.Settings;
 using NotchPC.App.Shelf;
@@ -34,6 +35,7 @@ public partial class App : Application
     private WidgetManager? _widgets;
     private ClipboardService? _clipboard;
     private CaptureService? _capture;
+    private QuickSettingsViewModel? _quick;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -63,7 +65,7 @@ public partial class App : Application
         _music = new MusicViewModel(_settings, media, new LrclibClient(_http, lyricsCache));
 
         _clipboard = new ClipboardService(_settings, System.IO.Path.Combine(SettingsStore.DefaultDirectory, "clipboard"));
-        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), new ShelfViewModel(_settings), new AppsViewModel(_settings, _capture = new CaptureService(_settings)));
+        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), new ShelfViewModel(_settings), new AppsViewModel(_settings, _capture = new CaptureService(_settings)), _quick = new QuickSettingsViewModel());
         _notch.SettingsRequested += (_, _) => ShowSettings();
         _notch.Show();
         _ = _music.StartAsync();
@@ -94,6 +96,7 @@ public partial class App : Application
 
         _notch?.Close();
         _clipboard?.Dispose();
+        _quick?.Dispose();
         _widgets?.Dispose();
         _sensors?.Dispose();
         _music?.Dispose();

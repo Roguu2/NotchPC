@@ -27,6 +27,7 @@ public sealed class DefaultAudioEndpoint : IDisposable
     private readonly Lock _gate = new();
     private Guid _eventContext = Guid.NewGuid();
     private IAudioEndpointVolume? _volume;
+    private string? _deviceId;
     private bool _disposed;
 
     public DefaultAudioEndpoint(AudioFlow flow)
@@ -54,6 +55,18 @@ public sealed class DefaultAudioEndpoint : IDisposable
     }
 
     /// <summary>0..1, as in the Windows volume slider.</summary>
+    /// <summary>Id of the current default device (changes when the user switches devices).</summary>
+    public string? DeviceId
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _deviceId;
+            }
+        }
+    }
+
     public float Volume
     {
         get
@@ -123,6 +136,7 @@ public sealed class DefaultAudioEndpoint : IDisposable
 
             try
             {
+                device.GetId(out _deviceId);
                 var iid = AudioEndpointVolumeId;
                 if (device.Activate(ref iid, ClsCtxAll, IntPtr.Zero, out var obj) == 0 && obj is IAudioEndpointVolume volume)
                 {
@@ -147,6 +161,7 @@ public sealed class DefaultAudioEndpoint : IDisposable
         _volume.UnregisterControlChangeNotify(_sink);
         Marshal.ReleaseComObject(_volume);
         _volume = null;
+        _deviceId = null;
     }
 
     private void Raise()

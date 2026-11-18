@@ -10,6 +10,21 @@ public static unsafe class MonitorService
 {
     public static IReadOnlyList<MonitorDescriptor> GetMonitors()
     {
+        var result = new List<MonitorDescriptor>();
+        foreach (var h in GetHandles())
+        {
+            if (TryDescribe(h) is { } d)
+            {
+                result.Add(d);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>HMONITOR handles of all displays.</summary>
+    internal static List<IntPtr> GetHandles()
+    {
         var handles = new List<IntPtr>();
         var gc = GCHandle.Alloc(handles);
         try
@@ -21,16 +36,7 @@ public static unsafe class MonitorService
             gc.Free();
         }
 
-        var result = new List<MonitorDescriptor>(handles.Count);
-        foreach (var h in handles)
-        {
-            if (TryDescribe(h) is { } d)
-            {
-                result.Add(d);
-            }
-        }
-
-        return result;
+        return handles;
     }
 
     /// <summary>Monitor handle that contains the largest part of the window (null if none).</summary>

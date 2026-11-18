@@ -244,4 +244,35 @@
   <data name="Settings.Capture.ShareX.Found" xml:space="preserve"><value>Using: {0}</value></data>
   <data name="Settings.Capture.ShareX.Missing" xml:space="preserve"><value>Not found. Install ShareX or point to ShareX.exe.</value></data>
   <data name="Settings.Capture.ShareX.Pick" xml:space="preserve"><value>Choose ShareX.exe…</value></data>
+  <data name="Quick.Mute" xml:space="preserve"><value>Mute / unmute</value></data>
+  <data name="Quick.Output" xml:space="preserve"><value>Output device</value></data>
+  <data name="Quick.Output.Hint" xml:space="preserve"><value>Choose where the sound goes</value></data>
+  <data name="Quick.Output.None" xml:space="preserve"><value>No output device</value></data>
+  <data name="Quick.Output.Settings" xml:space="preserve"><value>Sound settings</value></data>
+  <data name="Quick.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Quick.Brightness.Hint" xml:space="preserve"><value>Monitor brightness over DDC/CI (all monitors that support it)</value></data>
+  <data name="Quick.Brightness.Missing" xml:space="preserve"><value>No monitor answers over DDC/CI – turn it on in the monitor's menu</value></data>
+  <data name="Quick.Mic" xml:space="preserve"><value>Microphone</value></data>
+  <data name="Quick.Mic.Hint" xml:space="preserve"><value>Mute the default microphone for every app</value></data>
+  <data name="Quick.On" xml:space="preserve"><value>On</value></data>
+  <data name="Quick.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Quick.Muted" xml:space="preserve"><value>Muted</value></data>
+  <data name="Quick.None" xml:space="preserve"><value>None</value></data>
+  <data name="Quick.Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Quick.Network.Hint" xml:space="preserve"><value>Network status – click for Windows network settings</value></data>
+  <data name="Quick.Network.Internet" xml:space="preserve"><value>Connected</value></data>
+  <data name="Quick.Network.NoInternet" xml:space="preserve"><value>No internet</value></data>
+  <data name="Quick.Network.None" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="Quick.Radio" xml:space="preserve"><value>Radio</value></data>
+  <data name="Quick.Dark" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="Quick.Dark.Status" xml:space="preserve"><value>Windows and apps</value></data>
+  <data name="Quick.Dark.Hint" xml:space="preserve"><value>Switch Windows and apps between dark and light mode</value></data>
+  <data name="Quick.Awake" xml:space="preserve"><value>Stay awake</value></data>
+  <data name="Quick.Awake.Hint" xml:space="preserve"><value>Keep the PC and the screen awake until you turn it off or close NotchPC</value></data>
+  <data name="Quick.NightLight" xml:space="preserve"><value>Night light</value></data>
+  <data name="Quick.Dnd" xml:space="preserve"><value>Do not disturb</value></data>
+  <data name="Quick.InSettings" xml:space="preserve"><value>In settings</value></data>
+  <data name="Quick.NoApi.Hint" xml:space="preserve"><value>Windows has no public switch for this – opens the right page in Settings</value></data>
+  <data name="Quick.Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Quick.Lock.Hint" xml:space="preserve"><value>Lock the PC</value></data>
 </root>

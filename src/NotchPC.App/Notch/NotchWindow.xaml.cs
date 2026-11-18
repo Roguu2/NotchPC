@@ -12,6 +12,7 @@ using NotchPC.App.Apps;
 using NotchPC.App.Clipboard;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
+using NotchPC.App.QuickSettings;
 using NotchPC.App.Shelf;
 using NotchPC.App.Widgets;
 using NotchPC.Core.Layout;
@@ -65,6 +66,7 @@ public partial class NotchWindow : Window
     private readonly ClipboardViewModel _clipboard;
     private readonly ShelfViewModel _shelf;
     private readonly AppsViewModel _apps;
+    private readonly QuickSettingsViewModel _quick;
     private bool _captureHidden;
     private readonly FullscreenWatcher _fullscreen = new();
     private readonly ObservableCollection<NotchTab> _tabs = [];
@@ -86,7 +88,7 @@ public partial class NotchWindow : Window
     private bool _flashActive;
     private int _animationGeneration;
 
-    internal NotchWindow(SettingsService settings, MusicViewModel music, ClipboardViewModel clipboard, ShelfViewModel shelf, AppsViewModel apps)
+    internal NotchWindow(SettingsService settings, MusicViewModel music, ClipboardViewModel clipboard, ShelfViewModel shelf, AppsViewModel apps, QuickSettingsViewModel quick)
     {
         _settings = settings;
         _music = music;
@@ -104,6 +106,15 @@ public partial class NotchWindow : Window
         ClipboardPanel.DataContext = clipboard;
         ShelfPanel.DataContext = shelf;
         AppsPanel.DataContext = apps;
+        QuickSettingsPanel.DataContext = quick;
+        _quick = quick;
+        _quick.LayoutChanged += (_, _) =>
+        {
+            if (_expanded && SelectedTab?.Id == TabIds.QuickSettings)
+            {
+                Select(SelectedTab);
+            }
+        };
         _apps = apps;
         _apps.RowsChanged += (_, _) =>
         {
@@ -202,6 +213,7 @@ public partial class NotchWindow : Window
         TabIds.Clipboard => MaxExpandedHeight,
         TabIds.Files => 260,
         TabIds.Apps => 106 + (74 * _apps.Rows),
+        TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
         _ => ExpandedHeight,
     };
 
@@ -668,6 +680,7 @@ public partial class NotchWindow : Window
         (TabIds.Clipboard, ClipboardPanel),
         (TabIds.Files, ShelfPanel),
         (TabIds.Apps, AppsPanel),
+        (TabIds.QuickSettings, QuickSettingsPanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)
@@ -752,6 +765,7 @@ public partial class NotchWindow : Window
         _music.SetPanelVisible(MusicTabShown);
         _clipboard.SetVisible(TabShown(TabIds.Clipboard));
         _shelf.SetVisible(TabShown(TabIds.Files));
+        _quick.SetVisible(TabShown(TabIds.QuickSettings));
     }
 
     private void OnMusicChanged(object? sender, PropertyChangedEventArgs e)
