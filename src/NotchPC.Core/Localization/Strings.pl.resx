@@ -357,4 +357,29 @@
   <data name="Overlay.Fps.Ok" xml:space="preserve"><value>FPS: odczyt zdarzeń grafiki Windows działa.</value></data>
   <data name="Overlay.Fps.Error" xml:space="preserve"><value>FPS niedostępny: Windows odmówił sesji zdarzeń (błąd {0}). Konto musi należeć do grupy „Użytkownicy dzienników wydajności”.</value></data>
   <data name="Overlay.HiddenFor" xml:space="preserve"><value>Nakładka wyłączona dla {0} · {1} włącza ją z powrotem</value></data>
+  <data name="Remote.Status.Off" xml:space="preserve"><value>Pilot jest wyłączony.</value></data>
+  <data name="Remote.Status.On" xml:space="preserve"><value>Działa pod adresem {0}</value></data>
+  <data name="Remote.Status.Starting" xml:space="preserve"><value>Uruchamianie…</value></data>
+  <data name="Remote.Status.NoNetwork" xml:space="preserve"><value>Działa, ale nie znaleziono sieci domowej (Wi-Fi albo kabel).</value></data>
+  <data name="Remote.Status.Error" xml:space="preserve"><value>Nie udało się uruchomić: {0}</value></data>
+  <data name="Remote.Scan" xml:space="preserve"><value>Zeskanuj kod aparatem telefonu. Telefon musi być w tej samej sieci Wi-Fi. Kod działa raz i przez 10 minut.</value></data>
+  <data name="Remote.OffHint" xml:space="preserve"><value>Włączenie otwiera port tylko w sieci domowej. Windows może raz zapytać, czy pozwolić NotchPC na sieci prywatne – wybierz Zezwalaj.</value></data>
+  <data name="Remote.Devices" xml:space="preserve"><value>Sparowane telefony: {0} · połączone teraz: {1}</value></data>
+  <data name="Remote.TurnOn" xml:space="preserve"><value>Włącz</value></data>
+  <data name="Remote.TurnOff" xml:space="preserve"><value>Wyłącz</value></data>
+  <data name="Remote.NewCode" xml:space="preserve"><value>Nowy kod</value></data>
+  <data name="Remote.Paired.Title" xml:space="preserve"><value>Sparowano nowy telefon</value></data>
+  <data name="Remote.Paired.Body" xml:space="preserve"><value>{0} może teraz sterować tym komputerem. Usuniesz go w ustawieniach.</value></data>
+  <data name="Remote.Shutdown.Title" xml:space="preserve"><value>Wyłączanie (z telefonu)</value></data>
+  <data name="Remote.Restart.Title" xml:space="preserve"><value>Ponowne uruchamianie (z telefonu)</value></data>
+  <data name="Remote.Shutdown.Body" xml:space="preserve"><value>Za {0} s. Możesz to anulować w telefonie (Zasilanie → Anuluj wyłączanie).</value></data>
+  <data name="Remote.Device.Paired" xml:space="preserve"><value>Sparowano {0}</value></data>
+  <data name="Remote.Device.Seen" xml:space="preserve"><value>Sparowano {0} · ostatnio {1}</value></data>
+  <data name="Settings.Remote.Enabled" xml:space="preserve"><value>Pilot w telefonie</value></data>
+  <data name="Settings.Remote.Delay" xml:space="preserve"><value>Opóźnienie wyłączenia / restartu (s)</value></data>
+  <data name="Settings.Remote.Delay.Hint" xml:space="preserve"><value>Czas na anulowanie z telefonu. 0 = od razu.</value></data>
+  <data name="Settings.Remote.Devices" xml:space="preserve"><value>Sparowane telefony</value></data>
+  <data name="Settings.Remote.Devices.Hint" xml:space="preserve"><value>Usunięcie telefonu od razu go rozłącza; żeby wrócić, musi zeskanować nowy kod. Parowanie: notch → zakładka Telefon.</value></data>
+  <data name="Settings.Remote.Devices.None" xml:space="preserve"><value>Nie ma jeszcze sparowanych telefonów.</value></data>
+  <data name="Settings.Remote.Unpair" xml:space="preserve"><value>Usuń</value></data>
 </root>

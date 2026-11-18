@@ -308,6 +308,13 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 ### Etap 8: pilot w telefonie
 - Kestrel w LAN, kod QR z tokenem, strona na telefon: touchpad, klawiatura, muzyka, uruchamianie aplikacji, tryb gry, slajdy, wyłączenie PC z potwierdzeniem. Unieważnianie parowania.
 
+**Stan po etapie 8 (18.11.2026):**
+- **Serwer:** Kestrel w procesie NotchPC (framework ASP.NET Core 10, już zainstalowany; bez nowych NuGetów poza QRCoder z planu). Domyślnie **wyłączony**; włącza się w notchu (zakładka Telefon) albo w ustawieniach. Port 47800. Obsługuje tylko adresy z sieci domowej (prywatne IPv4, link-local, ULA IPv6, loopback); resztę odrzuca z 403.
+- **Parowanie:** QR = adres + jednorazowy kod (128 bitów, ważny 10 min, po użyciu od razu nowy). Telefon wymienia kod na **własny token** (256 bitów, w localStorage telefonu); w ustawieniach zapisany jest tylko skrót SHA-256. Każde połączenie WebSocket musi najpierw podać token. Usunięcie telefonu w ustawieniach rozłącza go od razu. Po sparowaniu NotchPC pokazuje powiadomienie.
+- **Strona na telefon** (HTML/CSS/JS w zasobach exe, bez bibliotek): touchpad (ruch z przyspieszeniem, stuknięcie = klik, dwa palce = przewijanie / prawy klik, przyciski i przytrzymanie do przeciągania), klawiatura (pole z różnicowaniem tekstu, więc autokorekta i pisanie gestami działają; tekst idzie jako Unicode, niezależnie od układu klawiatury PC), muzyka (tytuł, sterowanie, głośność, wyciszenie), aplikacje (tylko skróty z listy użytkownika, wskazane po numerze, więc telefon nie uruchomi dowolnego programu), gra (FPS i obciążenia aplikacji na pierwszym planie, przełącznik nakładki), slajdy (←/→, F5, Shift+F5, B, Esc), zasilanie (blokada, uśpienie, restart i wyłączenie z potwierdzeniem na telefonie i opóźnieniem 30 s do anulowania; opóźnienie do zmiany).
+- **Bez HTTPS** (R9): to zwykła strona w Chrome, którą można dodać do ekranu głównego. Ruch w sieci domowej nie jest szyfrowany (ktoś w tej samej sieci Wi-Fi mógłby podsłuchać naciśnięcia klawiszy).
+- **Testy:** jednostkowe (tokeny, kod jednorazowy, adresy, parsowanie i limity poleceń, ustawienia). **Na żywo nie testowane**: w trakcie gry nie włączałem serwera, bo pierwsze uruchomienie pokazuje okno Zapory Windows. Do sprawdzenia: zapora, skan QR, każda zakładka na telefonie.
+
 ### Etap 9: reszta
 - Panel web (WebView2), czat Twitcha, notch na pasku zadań (eksperyment, R8), zakładka słuchawek (wybór wyjścia audio + mikser aplikacji), dopracowanie motywów i konfiguracji, instalator lub skrypt publikacji.
 

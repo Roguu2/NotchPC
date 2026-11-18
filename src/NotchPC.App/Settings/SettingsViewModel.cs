@@ -22,11 +22,12 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 {
     private readonly SettingsService _settings;
 
-    public SettingsViewModel(SettingsService settings, System.Net.Http.HttpClient http, Widgets.SensorsClient sensors, Clipboard.ClipboardService clipboard, Apps.CaptureService capture, Notifications.NotificationHub hub, Games.GameOverlayController overlay)
+    public SettingsViewModel(SettingsService settings, System.Net.Http.HttpClient http, Widgets.SensorsClient sensors, Clipboard.ClipboardService clipboard, Apps.CaptureService capture, Notifications.NotificationHub hub, Games.GameOverlayController overlay, Remote.RemoteServer remote)
     {
         _settings = settings;
         Notify = new NotificationSettingsViewModel(settings, hub);
         Overlay = new GameOverlaySettingsViewModel(settings, overlay);
+        Remote = new RemoteSettingsViewModel(settings, remote);
         Widgets = new WidgetSettingsViewModel(settings, http, sensors);
         Capture = new CaptureSettingsViewModel(settings, clipboard, capture);
         MoveUpCommand = new RelayCommand<TabRow>(row => Move(row, -1), row => row is not null && Tabs.IndexOf(row) > 0);
@@ -48,6 +49,9 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 
     /// <summary>The "Game overlay" section.</summary>
     public GameOverlaySettingsViewModel Overlay { get; }
+
+    /// <summary>The "Phone remote" section.</summary>
+    public RemoteSettingsViewModel Remote { get; }
 
     public ObservableCollection<SelectOption> Languages { get; } = [];
 

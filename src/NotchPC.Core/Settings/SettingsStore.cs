@@ -98,6 +98,14 @@ public sealed class SettingsStore
         s.GameOverlay.Hotkey = NotchPC.Core.Games.OverlayHotkeys.Normalize(s.GameOverlay.Hotkey);
         s.GameOverlay.Games = NotchPC.Core.Games.GameDetection.Normalize(s.GameOverlay.Games);
         s.GameOverlay.Ignored = NotchPC.Core.Games.GameDetection.Normalize(s.GameOverlay.Ignored);
+        s.Remote ??= new RemoteSettings();
+        s.Remote.Port = s.Remote.Port is >= 1024 and <= 65535 ? s.Remote.Port : 47800;
+        s.Remote.PowerDelaySeconds = Math.Clamp(s.Remote.PowerDelaySeconds, 0, 600);
+        s.Remote.Devices = (s.Remote.Devices ?? [])
+            .Where(d => d is not null && d.Id.Length > 0 && d.TokenHash.Length == 64)
+            .GroupBy(d => d.Id, StringComparer.Ordinal)
+            .Select(g => g.First())
+            .ToList();
         s.Widgets ??= new WidgetSettings();
         s.Widgets.FocusMinutes = Math.Clamp(s.Widgets.FocusMinutes, 5, 120);
         s.Widgets.BreakMinutes = Math.Clamp(s.Widgets.BreakMinutes, 5, 120);

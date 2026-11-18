@@ -28,6 +28,8 @@ public sealed class AppSettings
 
     public GameOverlaySettings GameOverlay { get; set; } = new();
 
+    public RemoteSettings Remote { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }
@@ -185,6 +187,34 @@ public sealed class NotificationSettings
 
     /// <summary>Glow colour: "accent" (Windows accent colour) or #RRGGBB.</summary>
     public string GlowColor { get; set; } = "accent";
+}
+
+/// <summary>Phone remote (stage 8).</summary>
+public sealed class RemoteSettings
+{
+    /// <summary>Off until the user turns it on: it opens a port in the home network.</summary>
+    public bool Enabled { get; set; }
+
+    public int Port { get; set; } = 47800;
+
+    /// <summary>Shutdown / restart from the phone waits this long (and can be cancelled), seconds.</summary>
+    public int PowerDelaySeconds { get; set; } = 30;
+
+    public List<PairedDevice> Devices { get; set; } = [];
+}
+
+public sealed class PairedDevice
+{
+    public string Id { get; set; } = "";
+
+    public string Name { get; set; } = "";
+
+    /// <summary>SHA-256 of the device token (the token itself is only on the phone).</summary>
+    public string TokenHash { get; set; } = "";
+
+    public DateTimeOffset PairedAt { get; set; }
+
+    public DateTimeOffset? LastSeen { get; set; }
 }
 
 /// <summary>Game overlay (stage 7).</summary>
