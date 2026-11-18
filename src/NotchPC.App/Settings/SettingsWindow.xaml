@@ -348,6 +348,49 @@
                     <ui:CardControl Margin="0,0,0,4">
                         <ui:CardControl.Header>
                             <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.Sound}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Notify.Sound.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ComboBox MinWidth="150" ItemsSource="{Binding SoundOptions}" DisplayMemberPath="Display"
+                                  SelectedValuePath="Value" SelectedValue="{Binding Sound}" />
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4" IsEnabled="{Binding HasSound}">
+                        <ui:CardControl.Header>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.Volume}" />
+                        </ui:CardControl.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding SoundVolumeText}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Right" Margin="0,0,10,0" />
+                            <Slider Width="160" Minimum="5" Maximum="100" SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="5"
+                                    Value="{Binding SoundVolume}" VerticalAlignment="Center" />
+                            <ui:Button Content="{loc:Tr Settings.Notify.Sound.Play}" Margin="12,0,0,0" Click="OnPlayNotificationSound" />
+                        </StackPanel>
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.Glow}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Notify.Glow.Hint}" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox MinWidth="170" Margin="0,0,12,0" ItemsSource="{Binding GlowColorOptions}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding GlowColor}" IsEnabled="{Binding Glow}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="12" Height="12" Fill="{Binding Swatch}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Display}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ui:ToggleSwitch IsChecked="{Binding Glow}" />
+                        </StackPanel>
+                    </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
                                 <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Notify.Busy}" />
                                 <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Notify.Busy.Hint}" />
                             </StackPanel>

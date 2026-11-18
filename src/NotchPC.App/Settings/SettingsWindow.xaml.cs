@@ -114,6 +114,8 @@ public partial class SettingsWindow : FluentWindow
 
     private void OnSampleNotification(object sender, RoutedEventArgs e) => _viewModel.Notify.ShowSample();
 
+    private void OnPlayNotificationSound(object sender, RoutedEventArgs e) => _viewModel.Notify.PlaySound();
+
     private async void OnRegisterIdentity(object sender, RoutedEventArgs e) => await _viewModel.Notify.RegisterAsync();
 
     private async void OnUnregisterIdentity(object sender, RoutedEventArgs e) => await _viewModel.Notify.UnregisterAsync();

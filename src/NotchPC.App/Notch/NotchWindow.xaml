@@ -79,6 +79,16 @@
         <!-- Almost invisible (alpha 1/255) so it still catches the mouse: a slightly larger target than the pill itself. -->
         <Border x:Name="HotZone" Background="#01000000" HorizontalAlignment="Center" VerticalAlignment="Top" />
 
+        <!-- Coloured glow behind the island while a notification banner shows (only its blurred halo is visible). -->
+        <Border x:Name="Glow" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Collapsed" Opacity="0"
+                IsHitTestVisible="False" Background="Black"
+                Width="{Binding ActualWidth, ElementName=Island}" Height="{Binding ActualHeight, ElementName=Island}"
+                Margin="{Binding Margin, ElementName=Island}" CornerRadius="{Binding CornerRadius, ElementName=Island}">
+            <Border.Effect>
+                <DropShadowEffect x:Name="GlowEffect" ShadowDepth="0" BlurRadius="36" Opacity="1" RenderingBias="Performance" />
+            </Border.Effect>
+        </Border>
+
         <Border x:Name="Island"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
                 Background="{StaticResource IslandBackground}"

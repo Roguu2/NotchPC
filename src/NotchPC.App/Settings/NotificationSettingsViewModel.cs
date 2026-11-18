@@ -4,6 +4,7 @@ using System.Windows.Media.Imaging;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Notifications;
 using NotchPC.Core.Localization;
+using NotchPC.Core.Notifications;
 using NotchPC.Platform.Notifications;
 
 namespace NotchPC.App.Settings;
@@ -20,12 +21,56 @@ internal sealed class NotificationSettingsViewModel : ObservableObject
     {
         _settings = settings;
         _hub = hub;
-        Loc.CultureChanged += (_, _) => Refresh();
+        BuildOptions();
+        Loc.CultureChanged += (_, _) =>
+        {
+            BuildOptions();
+            Raise(nameof(SoundOptions));
+            Raise(nameof(GlowColorOptions));
+            Refresh();
+        };
     }
 
     public static IReadOnlyList<int> SecondsOptions { get; } = [3, 5, 8, 12];
 
     public static IReadOnlyList<int> ReminderOptions { get; } = [0, 5, 10, 15, 30];
+
+    /// <summary>Built once per language: a new list on every change would make the combo boxes re-select.</summary>
+    public IReadOnlyList<SelectOption> SoundOptions { get; private set; } = [];
+
+    public IReadOnlyList<ColorOption> GlowColorOptions { get; private set; } = [];
+
+    public string Sound
+    {
+        get => _settings.Current.Notifications.Sound;
+        set
+        {
+            Update(s => s.Sound = NotificationSounds.Normalize(value));
+            _hub.PlaySound(); // let the user hear the choice right away
+        }
+    }
+
+    public bool HasSound => Sound != NotificationSounds.None;
+
+    public int SoundVolume
+    {
+        get => _settings.Current.Notifications.SoundVolume;
+        set => Update(s => s.SoundVolume = Math.Clamp(value, 0, 100));
+    }
+
+    public string SoundVolumeText => $"{SoundVolume}%";
+
+    public bool Glow
+    {
+        get => _settings.Current.Notifications.Glow;
+        set => Update(s => s.Glow = value);
+    }
+
+    public string GlowColor
+    {
+        get => _settings.Current.Notifications.GlowColor;
+        set => Update(s => s.GlowColor = GlowColors.Normalize(value));
+    }
 
     public bool ShowAppBanners
     {
@@ -142,7 +187,9 @@ internal sealed class NotificationSettingsViewModel : ObservableObject
         Refresh();
     }
 
-    /// <summary>Shows what a NotchPC notification looks like.</summary>
+    public void PlaySound() => _hub.PlaySound();
+
+        /// <summary>Shows what a NotchPC notification looks like.</summary>
     public void ShowSample() =>
         _hub.Post(Loc.Get("Notify.Sample.Title"), Loc.Get("Notify.Sample.Body"), "");
 
@@ -170,9 +217,37 @@ internal sealed class NotificationSettingsViewModel : ObservableObject
         }
     }
 
+    private void BuildOptions()
+    {
+        SoundOptions = NotificationSounds.All.Select(id => new SelectOption(id, Loc.Get("Settings.Notify.Sound." + id))).ToList();
+        GlowColorOptions = GlowColors.All
+            .Select(id => new ColorOption(id, Loc.Get("Settings.Notify.Glow." + (id == GlowColors.Accent ? "Accent" : id.TrimStart('#'))), Swatch(id)))
+            .ToList();
+    }
+
+    private static SolidColorBrush Swatch(string id)
+    {
+        var brush = new SolidColorBrush(GlowColorResolver.Resolve(id));
+        brush.Freeze();
+        return brush;
+    }
+
     private void Update(Action<Core.Settings.NotificationSettings> change)
     {
         _settings.Update(s => change(s.Notifications));
-        Raise(string.Empty);
+        foreach (var name in new[]
+                 {
+                     nameof(ShowAppBanners), nameof(ShowSystemBanners), nameof(RespectBusy), nameof(BannerSeconds), nameof(ReminderMinutes),
+                     nameof(Sound), nameof(HasSound), nameof(SoundVolume), nameof(SoundVolumeText), nameof(Glow), nameof(GlowColor),
+                 })
+        {
+            Raise(name);
+        }
     }
+}
+
+/// <summary>A colour choice with its sample.</summary>
+public sealed record ColorOption(string Value, string Display, Brush Swatch)
+{
+    public override string ToString() => Display;
 }

@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NotchPC.App.Infrastructure;
 using NotchPC.Core.Notifications;
+using NotchPC.Platform.Audio;
 using NotchPC.Platform.Notifications;
 
 namespace NotchPC.App.Notifications;
@@ -22,6 +23,8 @@ internal sealed class NotificationHub : IDisposable
     private readonly NotificationHistory _history = new();
     private readonly Dictionary<string, ImageSource?> _logos = new(StringComparer.OrdinalIgnoreCase);
     private int _counter;
+    private (string Sound, int Volume, byte[]? Wav) _sound;
+    private DateTime _lastSound;
 
     public NotificationHub(SettingsService settings)
     {
@@ -101,6 +104,22 @@ internal sealed class NotificationHub : IDisposable
         }
 
         HistoryChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Plays the notification sound from the settings (also the preview button).</summary>
+    public void PlaySound()
+    {
+        var s = _settings.Current.Notifications;
+        if (_sound.Wav is null || _sound.Sound != s.Sound || _sound.Volume != s.SoundVolume)
+        {
+            _sound = (s.Sound, s.SoundVolume, ChimeSynth.Build(s.Sound, s.SoundVolume));
+        }
+
+        if (_sound.Wav is { } wav)
+        {
+            _lastSound = DateTime.UtcNow;
+            SoundPlayback.Play(wav);
+        }
     }
 
     public void ClearAll()
@@ -188,6 +207,10 @@ internal sealed class NotificationHub : IDisposable
         if (BannerPolicy.ShouldShow(n, s.ShowAppBanners, s.ShowSystemBanners, s.RespectBusy, UserPresenceReader.Read()))
         {
             BannerRequested?.Invoke(this, n);
+            if (DateTime.UtcNow - _lastSound > TimeSpan.FromSeconds(1.5)) // a burst of notifications rings once
+            {
+                PlaySound();
+            }
         }
         else
         {
