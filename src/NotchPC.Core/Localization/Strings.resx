@@ -275,4 +275,41 @@
   <data name="Quick.NoApi.Hint" xml:space="preserve"><value>Windows has no public switch for this – opens the right page in Settings</value></data>
   <data name="Quick.Lock" xml:space="preserve"><value>Lock</value></data>
   <data name="Quick.Lock.Hint" xml:space="preserve"><value>Lock the PC</value></data>
+  <data name="Notify.Count" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Notify.Empty" xml:space="preserve"><value>No notifications</value></data>
+  <data name="Notify.Dismiss" xml:space="preserve"><value>Remove (also from the Windows Action Center)</value></data>
+  <data name="Notify.ClearAll" xml:space="preserve"><value>Clear all (also the Windows Action Center)</value></data>
+  <data name="Notify.Status.Live" xml:space="preserve"><value>Windows notifications arrive live</value></data>
+  <data name="Notify.Status.OnOpen" xml:space="preserve"><value>Windows notifications are read when this tab opens – live ones: Settings → Notifications</value></data>
+  <data name="Notify.Status.Denied" xml:space="preserve"><value>Windows does not allow reading notifications – Settings → Privacy → Notifications</value></data>
+  <data name="Notify.Timer.FocusDone" xml:space="preserve"><value>Focus session done</value></data>
+  <data name="Notify.Timer.FocusDone.Body" xml:space="preserve"><value>Time for a break.</value></data>
+  <data name="Notify.Timer.BreakDone" xml:space="preserve"><value>Break is over</value></data>
+  <data name="Notify.Timer.BreakDone.Body" xml:space="preserve"><value>Ready for the next session?</value></data>
+  <data name="Notify.Calendar.Body" xml:space="preserve"><value>At {0} (in {1} min)</value></data>
+  <data name="Settings.Notify" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Settings.Notify.App" xml:space="preserve"><value>NotchPC notifications</value></data>
+  <data name="Settings.Notify.App.Hint" xml:space="preserve"><value>Timer end and calendar reminders pop up in the notch.</value></data>
+  <data name="Settings.Notify.System" xml:space="preserve"><value>Windows notifications in the notch</value></data>
+  <data name="Settings.Notify.System.Hint" xml:space="preserve"><value>New notifications of other apps pop up in the notch (Windows still shows its own as well). Needs the registration below.</value></data>
+  <data name="Settings.Notify.Busy" xml:space="preserve"><value>Quiet while busy</value></data>
+  <data name="Settings.Notify.Busy.Hint" xml:space="preserve"><value>No pop-ups when Windows says you are busy: fullscreen app, presentation, Do not disturb. They still land in the list.</value></data>
+  <data name="Settings.Notify.Seconds" xml:space="preserve"><value>Pop-up time (seconds)</value></data>
+  <data name="Settings.Notify.Reminder" xml:space="preserve"><value>Calendar reminder (minutes before)</value></data>
+  <data name="Settings.Notify.Reminder.Hint" xml:space="preserve"><value>0 = off. Works while the calendar widget is on.</value></data>
+  <data name="Settings.Notify.Identity" xml:space="preserve"><value>Live Windows notifications</value></data>
+  <data name="Settings.Notify.Identity.Hint" xml:space="preserve"><value>Windows only tells apps with a package identity about new notifications. NotchPC registers a small package for your account that points at this NotchPC.exe – no certificate, no admin, but Windows Developer Mode must be on. You can remove it at any time.</value></data>
+  <data name="Settings.Notify.Identity.Register" xml:space="preserve"><value>Register NotchPC</value></data>
+  <data name="Settings.Notify.Identity.Unregister" xml:space="preserve"><value>Remove registration</value></data>
+  <data name="Settings.Notify.Identity.Restart.Button" xml:space="preserve"><value>Restart NotchPC</value></data>
+  <data name="Settings.Notify.Identity.DevMode" xml:space="preserve"><value>Developer settings</value></data>
+  <data name="Settings.Notify.Identity.Live" xml:space="preserve"><value>On: new Windows notifications arrive live.</value></data>
+  <data name="Settings.Notify.Identity.Restart" xml:space="preserve"><value>Registered. Restart NotchPC to start receiving them.</value></data>
+  <data name="Settings.Notify.Identity.Off" xml:space="preserve"><value>Off: the list is read from the Action Center when you open the tab.</value></data>
+  <data name="Settings.Notify.Identity.NoDevMode" xml:space="preserve"><value>Developer Mode is off, so the registration is not possible (Settings → System → For developers).</value></data>
+  <data name="Settings.Notify.Identity.Denied" xml:space="preserve"><value>Windows does not allow reading notifications: Settings → Privacy &amp; security → Notifications.</value></data>
+  <data name="Settings.Notify.Identity.Error" xml:space="preserve"><value>Did not work: {0}</value></data>
+  <data name="Settings.Notify.Sample" xml:space="preserve"><value>Show example</value></data>
+  <data name="Notify.Sample.Title" xml:space="preserve"><value>This is a NotchPC notification</value></data>
+  <data name="Notify.Sample.Body" xml:space="preserve"><value>Hover it to open the list, or wait – it hides by itself.</value></data>
 </root>

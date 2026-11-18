@@ -8,6 +8,7 @@
         xmlns:shelf="clr-namespace:NotchPC.App.Shelf"
         xmlns:apps="clr-namespace:NotchPC.App.Apps"
         xmlns:qs="clr-namespace:NotchPC.App.QuickSettings"
+        xmlns:notif="clr-namespace:NotchPC.App.Notifications"
         xmlns:controls="clr-namespace:NotchPC.App.Controls"
         Title="NotchPC"
         WindowStyle="None"
@@ -123,6 +124,26 @@
                     <TextBlock x:Name="FlashText" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </StackPanel>
 
+                <!-- New notification: the pill becomes a banner for a few seconds -->
+                <Grid x:Name="BannerLayer" Visibility="Collapsed" Margin="14,0,18,0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="40" Height="40" CornerRadius="11" Background="#1FFFFFFF">
+                        <Grid>
+                            <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="17"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image Source="{Binding Logo}" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Header}" FontSize="10.5" Foreground="{StaticResource IslandForegroundMuted}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Body}" FontSize="11.5" Foreground="{StaticResource IslandForegroundMuted}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+
                 <Grid x:Name="ExpandedContent" HorizontalAlignment="Center" VerticalAlignment="Top"
                       Opacity="0" Visibility="Collapsed">
                     <DockPanel Margin="16,8,16,14">
@@ -143,6 +164,7 @@
                             <shelf:ShelfPanel x:Name="ShelfPanel" Visibility="Collapsed" />
                             <apps:AppsPanel x:Name="AppsPanel" Visibility="Collapsed" />
                             <qs:QuickSettingsPanel x:Name="QuickSettingsPanel" Visibility="Collapsed" />
+                            <notif:NotificationsPanel x:Name="NotificationsPanel" Visibility="Collapsed" />
                             <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center"
                                         DataContext="{Binding SelectedTab, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="30"

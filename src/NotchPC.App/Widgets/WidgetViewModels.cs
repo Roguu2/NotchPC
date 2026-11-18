@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Windows.Threading;
 using NotchPC.App.Infrastructure;
 using NotchPC.Core.Localization;
+using NotchPC.Core.Notifications;
 using NotchPC.Core.Widgets;
 using NotchPC.Platform.Security;
 
@@ -195,6 +196,11 @@ internal sealed class FocusTimerViewModel : WidgetViewModel
         if (_timer.CompleteIfDue(DateTimeOffset.Now) is { } finished)
         {
             SystemSounds.Exclamation.Play();
+            Notifications.NotificationHub.Current?.Post(
+                Loc.Get(finished == FocusPhase.Focus ? "Notify.Timer.FocusDone" : "Notify.Timer.BreakDone"),
+                Loc.Get(finished == FocusPhase.Focus ? "Notify.Timer.FocusDone.Body" : "Notify.Timer.BreakDone.Body"),
+                "",
+                Loc.Get("Settings.Widgets.Timer"));
             if (finished == FocusPhase.Focus)
             {
                 var (sessions, minutes) = TodayCounters();
@@ -483,6 +489,9 @@ internal sealed class CalendarViewModel : WidgetViewModel
     private readonly HttpClient _http;
     private readonly DispatcherTimer _refresh;
     private readonly DispatcherTimer _minute;
+    private readonly DispatcherTimer _reminder;
+    private readonly HashSet<string> _reminded = [];
+    private CalendarEvent? _reminderEvent;
     private readonly Func<DateTime> _clock = () => DateTime.Now;
     private IcsFeed? _feed;
     private IReadOnlyList<CalendarEvent> _events = [];
@@ -503,6 +512,9 @@ internal sealed class CalendarViewModel : WidgetViewModel
         // Once a minute while on screen: date rollover, "now" for a running event, day progress.
         _minute = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(1) };
         _minute.Tick += (_, _) => RaiseAll();
+        // One timer, set to the next reminder only (no polling).
+        _reminder = new DispatcherTimer(DispatcherPriority.Background);
+        _reminder.Tick += (_, _) => OnReminder();
         _settings.Changed += OnSettingsChanged;
         _ = LoadAsync();
     }
@@ -593,6 +605,7 @@ internal sealed class CalendarViewModel : WidgetViewModel
     {
         _refresh.Stop();
         _minute.Stop();
+        _reminder.Stop();
         _settings.Changed -= OnSettingsChanged;
         base.Dispose();
     }
@@ -640,11 +653,18 @@ internal sealed class CalendarViewModel : WidgetViewModel
         return withDay && startDay != DateOnly.FromDateTime(now) ? $"{DayLabel(startDay)} {time}" : time;
     }
 
+    private int _reminderMinutes = -1;
+
     private void OnSettingsChanged(object? sender, EventArgs e)
     {
         if (_settings.Current.Widgets.CalendarUrlProtected != _loadedFor)
         {
             _ = LoadAsync();
+        }
+        else if (_settings.Current.Notifications.CalendarReminderMinutes != _reminderMinutes)
+        {
+            _reminderMinutes = _settings.Current.Notifications.CalendarReminderMinutes;
+            ScheduleReminder();
         }
     }
 
@@ -742,7 +762,42 @@ internal sealed class CalendarViewModel : WidgetViewModel
         }
 
         _refresh.Start();
+        ScheduleReminder();
         RaiseAll();
+    }
+
+    /// <summary>Arms the timer for the next event that needs a reminder (settings: minutes before, 0 = off).</summary>
+    private void ScheduleReminder()
+    {
+        _reminder.Stop();
+        _reminderEvent = null;
+        var minutes = _settings.Current.Notifications.CalendarReminderMinutes;
+        if (ReminderPlanner.Next(_events, DateTime.Now, minutes, _reminded) is not { } next)
+        {
+            return;
+        }
+
+        _reminderEvent = next.Event;
+        var delay = next.FireAt - DateTime.Now;
+        _reminder.Interval = delay < TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : delay;
+        _reminder.Start();
+    }
+
+    private void OnReminder()
+    {
+        _reminder.Stop();
+        if (_reminderEvent is { } e && e.StartLocal > DateTime.Now)
+        {
+            _reminded.Add(ReminderPlanner.KeyOf(e));
+            var left = (int)Math.Ceiling((e.StartLocal - DateTime.Now).TotalMinutes);
+            Notifications.NotificationHub.Current?.Post(
+                e.Title,
+                Loc.Format("Notify.Calendar.Body", e.StartLocal.ToString("t", Loc.Culture), left),
+                "",
+                Loc.Get("Settings.Widgets.Calendar"));
+        }
+
+        ScheduleReminder();
     }
 
     private void RaiseAll()

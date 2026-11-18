@@ -30,7 +30,19 @@ internal static class AppLog
                 }
 
                 var line = string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [{level}] {message}{Environment.NewLine}");
-                File.AppendAllText(FilePath, line);
+                // Another NotchPC process (e.g. during a restart) may be writing at the same moment: retry briefly.
+                for (var attempt = 0; ; attempt++)
+                {
+                    try
+                    {
+                        File.AppendAllText(FilePath, line);
+                        break;
+                    }
+                    catch (IOException) when (attempt < 3)
+                    {
+                        Thread.Sleep(15);
+                    }
+                }
             }
         }
         catch (IOException)

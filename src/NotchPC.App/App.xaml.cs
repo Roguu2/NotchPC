@@ -5,6 +5,7 @@ using NotchPC.App.Apps;
 using NotchPC.App.Clipboard;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
+using NotchPC.App.Notifications;
 using NotchPC.App.QuickSettings;
 using NotchPC.App.Notch;
 using NotchPC.App.Settings;
@@ -36,6 +37,7 @@ public partial class App : Application
     private ClipboardService? _clipboard;
     private CaptureService? _capture;
     private QuickSettingsViewModel? _quick;
+    private NotificationHub? _hub;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -67,6 +69,8 @@ public partial class App : Application
         _clipboard = new ClipboardService(_settings, System.IO.Path.Combine(SettingsStore.DefaultDirectory, "clipboard"));
         _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), new ShelfViewModel(_settings), new AppsViewModel(_settings, _capture = new CaptureService(_settings)), _quick = new QuickSettingsViewModel());
         _notch.SettingsRequested += (_, _) => ShowSettings();
+        _hub = new NotificationHub(_settings);
+        _notch.AttachNotifications(_hub, new NotificationsViewModel(_hub));
         _notch.Show();
         _ = _music.StartAsync();
 
@@ -97,6 +101,7 @@ public partial class App : Application
         _notch?.Close();
         _clipboard?.Dispose();
         _quick?.Dispose();
+        _hub?.Dispose();
         _widgets?.Dispose();
         _sensors?.Dispose();
         _music?.Dispose();
@@ -126,6 +131,21 @@ public partial class App : Application
         }
     }
 
+    /// <summary>Starts a fresh NotchPC and closes this one (needed after registering the package identity).</summary>
+    public void Restart()
+    {
+        if (Environment.ProcessPath is not { } exe)
+        {
+            return;
+        }
+
+        _settings?.Flush();
+        _singleInstance?.Dispose(); // let the new process take the single-instance lock
+        _singleInstance = null;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true })?.Dispose();
+        Shutdown();
+    }
+
     private void ShowSettings()
     {
         if (_settings is null)
@@ -133,7 +153,7 @@ public partial class App : Application
             return;
         }
 
-        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!, _clipboard!, _capture!));
+        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!, _clipboard!, _capture!, _hub!));
         _settingsWindow.ShowAndActivate();
     }
 

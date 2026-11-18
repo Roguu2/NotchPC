@@ -275,4 +275,41 @@
   <data name="Quick.NoApi.Hint" xml:space="preserve"><value>Windows nie ma do tego publicznego przełącznika – otwiera właściwą stronę Ustawień</value></data>
   <data name="Quick.Lock" xml:space="preserve"><value>Zablokuj</value></data>
   <data name="Quick.Lock.Hint" xml:space="preserve"><value>Zablokuj komputer</value></data>
+  <data name="Notify.Count" xml:space="preserve"><value>Elementy: {0}</value></data>
+  <data name="Notify.Empty" xml:space="preserve"><value>Brak powiadomień</value></data>
+  <data name="Notify.Dismiss" xml:space="preserve"><value>Usuń (także z Centrum powiadomień Windows)</value></data>
+  <data name="Notify.ClearAll" xml:space="preserve"><value>Wyczyść wszystko (także w Centrum powiadomień Windows)</value></data>
+  <data name="Notify.Status.Live" xml:space="preserve"><value>Powiadomienia Windows przychodzą na żywo</value></data>
+  <data name="Notify.Status.OnOpen" xml:space="preserve"><value>Powiadomienia Windows są czytane po otwarciu tej zakładki – na żywo: Ustawienia → Powiadomienia</value></data>
+  <data name="Notify.Status.Denied" xml:space="preserve"><value>Windows nie pozwala czytać powiadomień – Ustawienia → Prywatność → Powiadomienia</value></data>
+  <data name="Notify.Timer.FocusDone" xml:space="preserve"><value>Koniec sesji skupienia</value></data>
+  <data name="Notify.Timer.FocusDone.Body" xml:space="preserve"><value>Czas na przerwę.</value></data>
+  <data name="Notify.Timer.BreakDone" xml:space="preserve"><value>Koniec przerwy</value></data>
+  <data name="Notify.Timer.BreakDone.Body" xml:space="preserve"><value>Gotowy na kolejną sesję?</value></data>
+  <data name="Notify.Calendar.Body" xml:space="preserve"><value>O {0} (za {1} min)</value></data>
+  <data name="Settings.Notify" xml:space="preserve"><value>Powiadomienia</value></data>
+  <data name="Settings.Notify.App" xml:space="preserve"><value>Powiadomienia NotchPC</value></data>
+  <data name="Settings.Notify.App.Hint" xml:space="preserve"><value>Koniec timera i przypomnienia z kalendarza wyskakują w notchu.</value></data>
+  <data name="Settings.Notify.System" xml:space="preserve"><value>Powiadomienia Windows w notchu</value></data>
+  <data name="Settings.Notify.System.Hint" xml:space="preserve"><value>Nowe powiadomienia innych aplikacji wyskakują w notchu (Windows dalej pokazuje też swoje). Wymaga rejestracji poniżej.</value></data>
+  <data name="Settings.Notify.Busy" xml:space="preserve"><value>Cisza, gdy jesteś zajęty</value></data>
+  <data name="Settings.Notify.Busy.Hint" xml:space="preserve"><value>Bez wyskakiwania, gdy Windows uznaje, że jesteś zajęty: aplikacja pełnoekranowa, prezentacja, Nie przeszkadzać. Na liście i tak się pojawią.</value></data>
+  <data name="Settings.Notify.Seconds" xml:space="preserve"><value>Czas wyświetlania (sekundy)</value></data>
+  <data name="Settings.Notify.Reminder" xml:space="preserve"><value>Przypomnienie z kalendarza (minut przed)</value></data>
+  <data name="Settings.Notify.Reminder.Hint" xml:space="preserve"><value>0 = wyłączone. Działa, gdy widget kalendarza jest włączony.</value></data>
+  <data name="Settings.Notify.Identity" xml:space="preserve"><value>Powiadomienia Windows na żywo</value></data>
+  <data name="Settings.Notify.Identity.Hint" xml:space="preserve"><value>Windows informuje o nowych powiadomieniach tylko aplikacje z „tożsamością pakietu”. NotchPC rejestruje dla Twojego konta mały pakiet wskazujący na ten NotchPC.exe – bez certyfikatu i bez administratora, ale musi być włączony Tryb dewelopera Windows. Możesz go w każdej chwili usunąć.</value></data>
+  <data name="Settings.Notify.Identity.Register" xml:space="preserve"><value>Zarejestruj NotchPC</value></data>
+  <data name="Settings.Notify.Identity.Unregister" xml:space="preserve"><value>Usuń rejestrację</value></data>
+  <data name="Settings.Notify.Identity.Restart.Button" xml:space="preserve"><value>Uruchom ponownie NotchPC</value></data>
+  <data name="Settings.Notify.Identity.DevMode" xml:space="preserve"><value>Ustawienia deweloperskie</value></data>
+  <data name="Settings.Notify.Identity.Live" xml:space="preserve"><value>Włączone: nowe powiadomienia Windows przychodzą na żywo.</value></data>
+  <data name="Settings.Notify.Identity.Restart" xml:space="preserve"><value>Zarejestrowano. Uruchom NotchPC ponownie, żeby zaczęły przychodzić.</value></data>
+  <data name="Settings.Notify.Identity.Off" xml:space="preserve"><value>Wyłączone: lista jest czytana z Centrum powiadomień po otwarciu zakładki.</value></data>
+  <data name="Settings.Notify.Identity.NoDevMode" xml:space="preserve"><value>Tryb dewelopera jest wyłączony, więc rejestracja nie jest możliwa (Ustawienia → System → Dla deweloperów).</value></data>
+  <data name="Settings.Notify.Identity.Denied" xml:space="preserve"><value>Windows nie pozwala czytać powiadomień: Ustawienia → Prywatność i zabezpieczenia → Powiadomienia.</value></data>
+  <data name="Settings.Notify.Identity.Error" xml:space="preserve"><value>Nie udało się: {0}</value></data>
+  <data name="Settings.Notify.Sample" xml:space="preserve"><value>Pokaż przykład</value></data>
+  <data name="Notify.Sample.Title" xml:space="preserve"><value>Tak wygląda powiadomienie NotchPC</value></data>
+  <data name="Notify.Sample.Body" xml:space="preserve"><value>Najedź, aby otworzyć listę, albo poczekaj – samo zniknie.</value></data>
 </root>

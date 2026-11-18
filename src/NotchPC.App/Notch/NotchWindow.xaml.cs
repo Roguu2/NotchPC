@@ -12,6 +12,7 @@ using NotchPC.App.Apps;
 using NotchPC.App.Clipboard;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
+using NotchPC.App.Notifications;
 using NotchPC.App.QuickSettings;
 using NotchPC.App.Shelf;
 using NotchPC.App.Widgets;
@@ -42,6 +43,9 @@ public partial class NotchWindow : Window
     private const double CollapsedWidth = 180;
     private const double MiniPlayerWidth = 330;
     private const double FlashWidth = 290;
+    private const double BannerWidth = 400;
+    private const double BannerHeight = 74;
+    private const double BannerRadius = 26;
     private const double CollapsedHeight = 32;
     private const double CollapsedRadius = 16;
     private const double ExpandedWidth = 470;
@@ -74,6 +78,9 @@ public partial class NotchWindow : Window
     private readonly DispatcherTimer _collapseTimer;
     private readonly DispatcherTimer _miniOffTimer;
     private readonly DispatcherTimer _flashTimer;
+    private readonly DispatcherTimer _bannerTimer;
+    private bool _bannerActive;
+    private NotificationsViewModel? _notifications;
     private readonly Brush _defaultBackground;
     private LyricsWindow? _lyricsWindow;
     private MonitorDescriptor? _monitor;
@@ -148,6 +155,8 @@ public partial class NotchWindow : Window
 
         _flashTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2400) };
         _flashTimer.Tick += (_, _) => EndFlash();
+        _bannerTimer = new DispatcherTimer();
+        _bannerTimer.Tick += (_, _) => EndBanner();
 
         MouseEnter += OnPointerEnter;
         MouseLeave += OnPointerLeave;
@@ -210,7 +219,7 @@ public partial class NotchWindow : Window
     /// <summary>Height of the expanded panel for the selected tab (lists need more room than the player).</summary>
     private double CurrentExpandedHeight => SelectedTab?.Id switch
     {
-        TabIds.Clipboard => MaxExpandedHeight,
+        TabIds.Clipboard or TabIds.Notifications => MaxExpandedHeight,
         TabIds.Files => 260,
         TabIds.Apps => 106 + (74 * _apps.Rows),
         TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
@@ -355,8 +364,16 @@ public partial class NotchWindow : Window
         SetCanvas(large: true);
         WindowHelper.BringToTopmost(_hwnd);
 
-        // While music plays the pill is the mini-player: opening it should show the player.
-        if (_miniActive && _tabs.FirstOrDefault(t => t.Id == TabIds.Music) is { } musicTab)
+        // Hovering a banner opens the notifications tab; otherwise, while music plays, the player.
+        if (_bannerActive)
+        {
+            StopBanner();
+            if (_tabs.FirstOrDefault(t => t.Id == TabIds.Notifications) is { } notificationsTab)
+            {
+                Select(notificationsTab);
+            }
+        }
+        else if (_miniActive && _tabs.FirstOrDefault(t => t.Id == TabIds.Music) is { } musicTab)
         {
             Select(musicTab);
         }
@@ -391,7 +408,10 @@ public partial class NotchWindow : Window
             {
                 ExpandedContent.Visibility = Visibility.Collapsed;
                 UpdateIslandBackground();
-                SetCanvas(large: false);
+                if (!_bannerActive)
+                {
+                    SetCanvas(large: false);
+                }
             }
         });
         FadeMiniPlayer(show: _miniActive, delayMs: 160);
@@ -405,6 +425,7 @@ public partial class NotchWindow : Window
         _collapseTimer.Stop();
         _expanded = false;
         _animationGeneration++;
+        StopBanner();
 
         Island.BeginAnimation(WidthProperty, null);
         Island.BeginAnimation(HeightProperty, null);
@@ -516,6 +537,88 @@ public partial class NotchWindow : Window
         UpdateVisibility();
     }
 
+    /// <summary>Connects the notifications tab and the banners.</summary>
+    internal void AttachNotifications(NotificationHub hub, NotificationsViewModel notifications)
+    {
+        _notifications = notifications;
+        NotificationsPanel.DataContext = notifications;
+        hub.BannerRequested += (_, n) => ShowBanner(new NotificationItem(n, hub.LogoFor(n), DateTimeOffset.Now));
+    }
+
+    /// <summary>
+    /// A new notification: the pill grows into a banner (icon, app, title, text) for a few seconds.
+    /// Hovering it opens the notifications tab. Skipped while the panel is open or the notch is hidden.
+    /// </summary>
+    private void ShowBanner(NotificationItem item)
+    {
+        if (_expanded || !IsVisible)
+        {
+            return;
+        }
+
+        if (_flashActive)
+        {
+            _flashTimer.Stop();
+            _flashActive = false;
+            FlashLayer.Visibility = Visibility.Collapsed;
+        }
+
+        BannerLayer.DataContext = item;
+        _bannerActive = true;
+        SetCanvas(large: true);
+        WindowHelper.BringToTopmost(_hwnd);
+        MiniPlayer.BeginAnimation(OpacityProperty, null);
+        MiniPlayer.Visibility = Visibility.Collapsed;
+        UpdateEqualizer();
+        BannerLayer.Visibility = Visibility.Visible;
+        BannerLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) { BeginTime = TimeSpan.FromMilliseconds(140) });
+        AnimateIsland(BannerWidth, BannerHeight, BannerRadius, new SpringEase { Damping = 0.78, Frequency = 11 }, ExpandDuration, null);
+        _bannerTimer.Stop();
+        _bannerTimer.Interval = TimeSpan.FromSeconds(_settings.Current.Notifications.BannerSeconds);
+        _bannerTimer.Start();
+    }
+
+    /// <summary>Banner time is up: shrink back to the pill.</summary>
+    private void EndBanner()
+    {
+        if (!_bannerActive)
+        {
+            return;
+        }
+
+        if (IsMouseOver && !_expanded && IsVisible)
+        {
+            Expand(); // the pointer rests on the banner: open the notifications tab instead
+            return;
+        }
+
+        StopBanner();
+        if (_expanded || !IsVisible)
+        {
+            return;
+        }
+
+        SetHotZone(expanded: false);
+        AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 1, Frequency = 9 }, CollapseDuration, () =>
+        {
+            if (!_expanded && !_bannerActive)
+            {
+                SetCanvas(large: false);
+            }
+        });
+        FadeMiniPlayer(show: _miniActive, delayMs: 160);
+        UpdateEqualizer();
+    }
+
+    /// <summary>Hides the banner content without animating the island (the caller decides the next shape).</summary>
+    private void StopBanner()
+    {
+        _bannerTimer.Stop();
+        _bannerActive = false;
+        BannerLayer.BeginAnimation(OpacityProperty, null);
+        BannerLayer.Visibility = Visibility.Collapsed;
+    }
+
     /// <summary>Closes the panel right away (e.g. before pasting into the app below).</summary>
     public void CollapseNow()
     {
@@ -538,6 +641,11 @@ public partial class NotchWindow : Window
     /// </summary>
     public void ShowFlash(string glyph, string text)
     {
+        if (_bannerActive)
+        {
+            EndBanner();
+        }
+
         FlashGlyph.Text = glyph;
         FlashText.Text = text;
         _flashTimer.Stop();
@@ -681,6 +789,7 @@ public partial class NotchWindow : Window
         (TabIds.Files, ShelfPanel),
         (TabIds.Apps, AppsPanel),
         (TabIds.QuickSettings, QuickSettingsPanel),
+        (TabIds.Notifications, NotificationsPanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)
@@ -766,6 +875,7 @@ public partial class NotchWindow : Window
         _clipboard.SetVisible(TabShown(TabIds.Clipboard));
         _shelf.SetVisible(TabShown(TabIds.Files));
         _quick.SetVisible(TabShown(TabIds.QuickSettings));
+        _notifications?.SetVisible(TabShown(TabIds.Notifications));
     }
 
     private void OnMusicChanged(object? sender, PropertyChangedEventArgs e)
@@ -823,7 +933,7 @@ public partial class NotchWindow : Window
         }
 
         _miniActive = active;
-        if (!_expanded)
+        if (!_expanded && !_bannerActive)
         {
             SetHotZone(expanded: false);
             if (IsVisible)
@@ -862,7 +972,7 @@ public partial class NotchWindow : Window
     private void UpdateEqualizer(bool force = false)
     {
         UpdateMarquee();
-        var run = _miniActive && !_expanded && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
+        var run = _miniActive && !_expanded && !_bannerActive && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
         if (run == _equalizerRunning && !force)
         {
             return;
@@ -896,7 +1006,7 @@ public partial class NotchWindow : Window
 
     /// <summary>The pill title scrolls only while the mini-player is actually on screen.</summary>
     private void UpdateMarquee() =>
-        MiniTitle.IsActive = _miniActive && !_expanded && IsVisible && _settings.Current.Music.ScrollLongTitles;
+        MiniTitle.IsActive = _miniActive && !_expanded && !_bannerActive && IsVisible && _settings.Current.Music.ScrollLongTitles;
 
     /// <summary>On the music tab the island picks up a glow from the album cover (as in ref/Notch.jpg).</summary>
     private void UpdateIslandBackground()
