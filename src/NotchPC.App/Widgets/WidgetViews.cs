@@ -154,3 +154,46 @@ public sealed class InvertBool : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
 }
+
+public partial class TwitchWidget : UserControl
+{
+    private bool _atBottom = true;
+
+    public TwitchWidget()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (DataContext is TwitchChatViewModel vm)
+            {
+                vm.Messages.CollectionChanged += (_, _) =>
+                {
+                    if (_atBottom)
+                    {
+                        Dispatcher.BeginInvoke(Scroll.ScrollToEnd, System.Windows.Threading.DispatcherPriority.Background);
+                    }
+                };
+                vm.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(TwitchChatViewModel.IsLive))
+                    {
+                        Dot.Fill = vm.IsLive ? LiveBrush : IdleBrush;
+                    }
+                };
+            }
+        };
+    }
+
+    private static readonly System.Windows.Media.Brush LiveBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x30, 0xD1, 0x58));
+
+    private static readonly System.Windows.Media.Brush IdleBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF));
+
+    /// <summary>New messages keep the view at the bottom, unless the user scrolled up to read.</summary>
+    private void OnScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (e.ExtentHeightChange == 0)
+        {
+            _atBottom = Scroll.VerticalOffset >= Scroll.ScrollableHeight - 4;
+        }
+    }
+}

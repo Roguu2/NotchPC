@@ -42,6 +42,8 @@
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <!-- QR code for pairing the phone remote. -->
     <PackageReference Include="QRCoder" Version="1.6.0" />
+    <!-- Web panel (uses the Evergreen WebView2 runtime that ships with Windows 11). -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
   </ItemGroup>
 
   <ItemGroup>

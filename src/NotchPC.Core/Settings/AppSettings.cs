@@ -30,6 +30,8 @@ public sealed class AppSettings
 
     public RemoteSettings Remote { get; set; } = new();
 
+    public WebSettings Web { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }
@@ -46,6 +48,9 @@ public sealed class NotchSettings
     public int CollapseDelayMs { get; set; } = 350;
 
     public bool HideOnFullscreen { get; set; } = true;
+
+    /// <summary>Experiment: a now-playing pill over the taskbar, left of the clock.</summary>
+    public bool TaskbarPill { get; set; }
 
     /// <summary>Gap between the top edge of the screen and the pill, in DIPs.</summary>
     public int TopOffset { get; set; } = 6;
@@ -79,6 +84,12 @@ public sealed class WidgetSettings
     public bool CalendarEnabled { get; set; } = true;
 
     public bool StatsEnabled { get; set; } = true;
+
+    /// <summary>Twitch chat card (off by default: it needs a channel name).</summary>
+    public bool TwitchEnabled { get; set; }
+
+    /// <summary>Channel whose chat the card shows (login name, e.g. "some_streamer").</summary>
+    public string TwitchChannel { get; set; } = "";
 
     /// <summary>Widgets cannot be dragged (no accidental moves).</summary>
     public bool Locked { get; set; }
@@ -187,6 +198,28 @@ public sealed class NotificationSettings
 
     /// <summary>Glow colour: "accent" (Windows accent colour) or #RRGGBB.</summary>
     public string GlowColor { get; set; } = "accent";
+}
+
+/// <summary>Web panel (stage 9).</summary>
+public sealed class WebSettings
+{
+    /// <summary>Tiles in the notch's web tab. Null = never set (defaults are filled in once).</summary>
+    public List<WebBookmark>? Bookmarks { get; set; }
+
+    /// <summary>Panel size in DIPs.</summary>
+    public double Width { get; set; } = 980;
+
+    public double Height { get; set; } = 680;
+
+    /// <summary>Hide the panel when another window is clicked.</summary>
+    public bool HideOnDeactivate { get; set; } = true;
+}
+
+public sealed class WebBookmark
+{
+    public string Name { get; set; } = "";
+
+    public string Url { get; set; } = "";
 }
 
 /// <summary>Phone remote (stage 8).</summary>

@@ -162,6 +162,16 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool TaskbarPill
+    {
+        get => _settings.Current.Notch.TaskbarPill;
+        set
+        {
+            _settings.Update(s => s.Notch.TaskbarPill = value);
+            OnPropertyChanged();
+        }
+    }
+
     public double HoverDelay
     {
         get => _settings.Current.Notch.HoverDelayMs;

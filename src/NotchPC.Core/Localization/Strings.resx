@@ -382,4 +382,30 @@
   <data name="Settings.Remote.Devices.Hint" xml:space="preserve"><value>Removing a phone disconnects it at once; it has to scan a new code to come back. Pairing: notch → Phone tab.</value></data>
   <data name="Settings.Remote.Devices.None" xml:space="preserve"><value>No paired phones yet.</value></data>
   <data name="Settings.Remote.Unpair" xml:space="preserve"><value>Remove</value></data>
+  <data name="Audio.Output" xml:space="preserve"><value>Output</value></data>
+  <data name="Audio.Apps" xml:space="preserve"><value>Apps</value></data>
+  <data name="Audio.SystemSounds" xml:space="preserve"><value>System sounds</value></data>
+  <data name="Audio.NoApps" xml:space="preserve"><value>No app is playing sound.</value></data>
+  <data name="Web.Address" xml:space="preserve"><value>Address or search…</value></data>
+  <data name="Web.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Web.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Web.Forward" xml:space="preserve"><value>Forward</value></data>
+  <data name="Web.Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Web.Bookmark" xml:space="preserve"><value>Add this page to the notch</value></data>
+  <data name="Web.Pin" xml:space="preserve"><value>Keep open (do not hide when another window is clicked)</value></data>
+  <data name="Web.OpenInBrowser" xml:space="preserve"><value>Open in the browser</value></data>
+  <data name="Web.Close" xml:space="preserve"><value>Hide (Esc)</value></data>
+  <data name="Web.NoRuntime" xml:space="preserve"><value>The Microsoft Edge WebView2 Runtime is missing. Install it from microsoft.com (search: WebView2 Runtime) and open the page again.</value></data>
+  <data name="Web.Failed" xml:space="preserve"><value>The page view could not start: {0}</value></data>
+  <data name="Settings.Widgets.Twitch" xml:space="preserve"><value>Twitch chat</value></data>
+  <data name="Settings.Widgets.Twitch.Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="Settings.Widgets.Twitch.Placeholder" xml:space="preserve"><value>name or twitch.tv link</value></data>
+  <data name="Settings.Widgets.Twitch.Invalid" xml:space="preserve"><value>That is not a Twitch channel name (3–25 letters, digits, _).</value></data>
+  <data name="Widget.Twitch.NoChannel" xml:space="preserve"><value>Enter a channel in Settings → Desktop widgets.</value></data>
+  <data name="Widget.Twitch.Connecting" xml:space="preserve"><value>Connecting to the chat…</value></data>
+  <data name="Widget.Twitch.Retrying" xml:space="preserve"><value>No connection – trying again…</value></data>
+  <data name="Widget.Twitch.Quiet" xml:space="preserve"><value>Connected. Nobody has written yet.</value></data>
+  <data name="Settings.TaskbarPill" xml:space="preserve"><value>Now playing on the taskbar (experiment)</value></data>
+  <data name="Settings.TaskbarPill.Hint" xml:space="preserve"><value>A small pill left of the clock while music plays; a click opens the music tab. Windows 11 cannot host it in the taskbar itself, so it is laid over it (bottom taskbar, not auto-hidden).</value></data>
+  <data name="Taskbar.Pill.Hint" xml:space="preserve"><value>Open the music tab</value></data>
 </root>

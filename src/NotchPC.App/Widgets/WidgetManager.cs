@@ -17,8 +17,9 @@ public static class WidgetIds
     public const string Weather = "weather";
     public const string Calendar = "calendar";
     public const string Stats = "stats";
+    public const string Twitch = "twitch";
 
-    public static IReadOnlyList<string> DefaultOrder { get; } = [Timer, Weather, Calendar, Stats];
+    public static IReadOnlyList<string> DefaultOrder { get; } = [Timer, Weather, Calendar, Stats, Twitch];
 }
 
 /// <summary>
@@ -212,6 +213,7 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
         WidgetIds.Weather => w.WeatherEnabled,
         WidgetIds.Calendar => w.CalendarEnabled,
         WidgetIds.Stats => w.StatsEnabled,
+        WidgetIds.Twitch => w.TwitchEnabled,
         _ => false,
     };
 
@@ -317,6 +319,7 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
             WidgetIds.Timer => ((FrameworkElement)new TimerWidget(), (WidgetViewModel)new FocusTimerViewModel(_settings)),
             WidgetIds.Weather => (new WeatherWidget(), new WeatherViewModel(_settings, _http)),
             WidgetIds.Calendar => (new CalendarWidget(), new CalendarViewModel(_settings, _http)),
+            WidgetIds.Twitch => (new TwitchWidget(), new TwitchChatViewModel(_settings)),
             _ => (new StatsWidget(), new StatsViewModel(_sensors)),
         };
 

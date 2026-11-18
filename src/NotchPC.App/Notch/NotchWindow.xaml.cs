@@ -224,9 +224,10 @@ public partial class NotchWindow : Window
     /// <summary>Height of the expanded panel for the selected tab (lists need more room than the player).</summary>
     private double CurrentExpandedHeight => SelectedTab?.Id switch
     {
-        TabIds.Clipboard or TabIds.Notifications => MaxExpandedHeight,
+        TabIds.Clipboard or TabIds.Notifications or TabIds.Audio => MaxExpandedHeight,
         TabIds.Files => 260,
         TabIds.Phone => 270,
+        TabIds.Web => 74 + (84 * _webRows),
         TabIds.Apps => 106 + (74 * _apps.Rows),
         TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
         _ => ExpandedHeight,
@@ -543,6 +544,29 @@ public partial class NotchWindow : Window
         UpdateVisibility();
     }
 
+    /// <summary>Connects the web tab; opening a page collapses the notch (the panel opens under it).</summary>
+    internal void AttachWeb(Web.WebViewModel web)
+    {
+        WebPanel.DataContext = web;
+        web.Opening += (_, _) => CollapseNow();
+        void Rows()
+        {
+            _webRows = Math.Clamp((web.Tiles.Count + 5) / 6, 1, 3);
+            if (_expanded && SelectedTab?.Id == TabIds.Web)
+            {
+                Select(SelectedTab);
+            }
+        }
+
+        web.Tiles.CollectionChanged += (_, _) => Rows();
+        Rows();
+    }
+
+    private int _webRows = 1;
+
+    /// <summary>Connects the audio tab (output device and per-app mixer).</summary>
+    internal void AttachAudio(Audio.AudioMixerViewModel mixer) => AudioPanel.DataContext = mixer;
+
     /// <summary>Connects the phone tab (remote status and pairing QR code).</summary>
     internal void AttachPhone(Remote.PhoneViewModel phone) => PhonePanel.DataContext = phone;
 
@@ -577,7 +601,7 @@ public partial class NotchWindow : Window
     }
 
     /// <summary>Opens the notch on a tab (a click on a NotchPC notification, e.g. the timer).</summary>
-    private void OpenTab(string id)
+    internal void OpenTab(string id)
     {
         if (_tabs.FirstOrDefault(t => t.Id == id) is not { } tab)
         {
@@ -901,6 +925,8 @@ public partial class NotchWindow : Window
         (TabIds.QuickSettings, QuickSettingsPanel),
         (TabIds.Notifications, NotificationsPanel),
         (TabIds.Phone, PhonePanel),
+        (TabIds.Audio, AudioPanel),
+        (TabIds.Web, WebPanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)
