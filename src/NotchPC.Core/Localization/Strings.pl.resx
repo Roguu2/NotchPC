@@ -397,4 +397,12 @@
   <data name="Web.Close" xml:space="preserve"><value>Schowaj (Esc)</value></data>
   <data name="Web.NoRuntime" xml:space="preserve"><value>Brakuje Microsoft Edge WebView2 Runtime. Zainstaluj go ze strony microsoft.com (szukaj: WebView2 Runtime) i otwórz stronę ponownie.</value></data>
   <data name="Web.Failed" xml:space="preserve"><value>Nie udało się uruchomić podglądu strony: {0}</value></data>
+  <data name="Settings.Widgets.Twitch" xml:space="preserve"><value>Czat Twitcha</value></data>
+  <data name="Settings.Widgets.Twitch.Channel" xml:space="preserve"><value>Kanał</value></data>
+  <data name="Settings.Widgets.Twitch.Placeholder" xml:space="preserve"><value>nazwa albo link twitch.tv</value></data>
+  <data name="Settings.Widgets.Twitch.Invalid" xml:space="preserve"><value>To nie jest nazwa kanału Twitcha (3–25 liter, cyfr, _).</value></data>
+  <data name="Widget.Twitch.NoChannel" xml:space="preserve"><value>Wpisz kanał w Ustawieniach → Widgety pulpitu.</value></data>
+  <data name="Widget.Twitch.Connecting" xml:space="preserve"><value>Łączenie z czatem…</value></data>
+  <data name="Widget.Twitch.Retrying" xml:space="preserve"><value>Brak połączenia – ponawiam…</value></data>
+  <data name="Widget.Twitch.Quiet" xml:space="preserve"><value>Połączono. Nikt jeszcze nie pisał.</value></data>
 </root>

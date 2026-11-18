@@ -397,4 +397,12 @@
   <data name="Web.Close" xml:space="preserve"><value>Hide (Esc)</value></data>
   <data name="Web.NoRuntime" xml:space="preserve"><value>The Microsoft Edge WebView2 Runtime is missing. Install it from microsoft.com (search: WebView2 Runtime) and open the page again.</value></data>
   <data name="Web.Failed" xml:space="preserve"><value>The page view could not start: {0}</value></data>
+  <data name="Settings.Widgets.Twitch" xml:space="preserve"><value>Twitch chat</value></data>
+  <data name="Settings.Widgets.Twitch.Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="Settings.Widgets.Twitch.Placeholder" xml:space="preserve"><value>name or twitch.tv link</value></data>
+  <data name="Settings.Widgets.Twitch.Invalid" xml:space="preserve"><value>That is not a Twitch channel name (3–25 letters, digits, _).</value></data>
+  <data name="Widget.Twitch.NoChannel" xml:space="preserve"><value>Enter a channel in Settings → Desktop widgets.</value></data>
+  <data name="Widget.Twitch.Connecting" xml:space="preserve"><value>Connecting to the chat…</value></data>
+  <data name="Widget.Twitch.Retrying" xml:space="preserve"><value>No connection – trying again…</value></data>
+  <data name="Widget.Twitch.Quiet" xml:space="preserve"><value>Connected. Nobody has written yet.</value></data>
 </root>

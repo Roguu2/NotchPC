@@ -82,6 +82,12 @@ public sealed class WidgetSettings
 
     public bool StatsEnabled { get; set; } = true;
 
+    /// <summary>Twitch chat card (off by default: it needs a channel name).</summary>
+    public bool TwitchEnabled { get; set; }
+
+    /// <summary>Channel whose chat the card shows (login name, e.g. "some_streamer").</summary>
+    public string TwitchChannel { get; set; } = "";
+
     /// <summary>Widgets cannot be dragged (no accidental moves).</summary>
     public bool Locked { get; set; }
 

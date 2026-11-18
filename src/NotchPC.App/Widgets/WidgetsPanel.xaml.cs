@@ -27,6 +27,7 @@ internal sealed class WidgetsTabViewModel : ObservableObject
             Raise(nameof(WeatherEnabled));
             Raise(nameof(CalendarEnabled));
             Raise(nameof(StatsEnabled));
+            Raise(nameof(TwitchEnabled));
             Raise(nameof(Locked));
             Raise(nameof(GridMode));
         };
@@ -54,6 +55,12 @@ internal sealed class WidgetsTabViewModel : ObservableObject
     {
         get => _settings.Current.Widgets.StatsEnabled;
         set => _settings.Update(s => s.Widgets.StatsEnabled = value);
+    }
+
+    public bool TwitchEnabled
+    {
+        get => _settings.Current.Widgets.TwitchEnabled;
+        set => _settings.Update(s => s.Widgets.TwitchEnabled = value);
     }
 
     public bool GridMode

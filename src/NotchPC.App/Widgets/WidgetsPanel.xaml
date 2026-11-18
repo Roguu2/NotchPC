@@ -69,6 +69,12 @@
                 <TextBlock Style="{StaticResource ChipLabel}" Text="{loc:Tr Widget.Chip.Stats}" />
             </StackPanel>
         </ToggleButton>
+        <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,0" IsChecked="{Binding TwitchEnabled}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xE8BD;" />
+                <TextBlock Style="{StaticResource ChipLabel}" Text="Twitch" />
+            </StackPanel>
+        </ToggleButton>
         <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,0" IsChecked="{Binding GridMode}" ToolTip="{loc:Tr Settings.Widgets.Layout.Hint}">
             <StackPanel>
                 <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xE8A9;" />

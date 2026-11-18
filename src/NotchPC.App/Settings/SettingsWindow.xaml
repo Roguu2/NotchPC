@@ -173,6 +173,23 @@
                             <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding StatsEnabled}" />
                         </Grid>
                         <Grid Margin="0,2">
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Twitch}" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding TwitchEnabled}" />
+                        </Grid>
+                        <Grid Margin="0,2,0,6" Visibility="{Binding TwitchEnabled, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="220" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{loc:Tr Settings.Widgets.Twitch.Channel}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Widgets.Twitch.Invalid}"
+                                           Visibility="{Binding TwitchChannelError, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                            <ui:TextBox Grid.Column="1" PlaceholderText="{loc:Tr Settings.Widgets.Twitch.Placeholder}"
+                                        Text="{Binding TwitchChannel, UpdateSourceTrigger=LostFocus}" />
+                        </Grid>
+                        <Grid Margin="0,2">
                             <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Locked}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding Locked}" />
                         </Grid>

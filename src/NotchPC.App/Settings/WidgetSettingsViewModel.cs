@@ -58,6 +58,30 @@ internal sealed class WidgetSettingsViewModel : ObservableObject
         set => Update(s => s.Widgets.StatsEnabled = value);
     }
 
+    public bool TwitchEnabled
+    {
+        get => W.TwitchEnabled;
+        set => Update(s => s.Widgets.TwitchEnabled = value);
+    }
+
+    /// <summary>Accepts a name or a twitch.tv link; saved only when valid.</summary>
+    public string TwitchChannel
+    {
+        get => W.TwitchChannel;
+        set
+        {
+            var channel = Core.Twitch.TwitchIrc.NormalizeChannel(value);
+            TwitchChannelError = channel is null && !string.IsNullOrWhiteSpace(value);
+            Raise(nameof(TwitchChannelError));
+            if (channel is not null && channel != W.TwitchChannel)
+            {
+                Update(s => s.Widgets.TwitchChannel = channel);
+            }
+        }
+    }
+
+    public bool TwitchChannelError { get; private set; }
+
     public bool Locked
     {
         get => W.Locked;
