@@ -1,11 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Media;
 using System.Net.Http;
 using System.Windows.Threading;
 using NotchPC.App.Infrastructure;
 using NotchPC.Core.Localization;
 using NotchPC.Core.Notifications;
+using NotchPC.Core.Settings;
 using NotchPC.Core.Widgets;
 using NotchPC.Platform.Security;
 
@@ -195,12 +195,13 @@ internal sealed class FocusTimerViewModel : WidgetViewModel
         var focusMinutes = (int)_timer.FocusLength.TotalMinutes;
         if (_timer.CompleteIfDue(DateTimeOffset.Now) is { } finished)
         {
-            SystemSounds.Exclamation.Play();
+            // The notification plays NotchPC's own sound (settings → Notifications); no extra system sound.
             Notifications.NotificationHub.Current?.Post(
                 Loc.Get(finished == FocusPhase.Focus ? "Notify.Timer.FocusDone" : "Notify.Timer.BreakDone"),
                 Loc.Get(finished == FocusPhase.Focus ? "Notify.Timer.FocusDone.Body" : "Notify.Timer.BreakDone.Body"),
                 "",
-                Loc.Get("Settings.Widgets.Timer"));
+                Loc.Get("Settings.Widgets.Timer"),
+                NotificationTargets.Tab(TabIds.Widgets));
             if (finished == FocusPhase.Focus)
             {
                 var (sessions, minutes) = TodayCounters();
@@ -794,7 +795,9 @@ internal sealed class CalendarViewModel : WidgetViewModel
                 e.Title,
                 Loc.Format("Notify.Calendar.Body", e.StartLocal.ToString("t", Loc.Culture), left),
                 "",
-                Loc.Get("Settings.Widgets.Calendar"));
+                Loc.Get("Settings.Widgets.Calendar"),
+                CalendarWebLink.For(IcsCalendar.NormalizeUrl(Dpapi.TryUnprotect(_settings.Current.Widgets.CalendarUrlProtected)), e.StartLocal)?.AbsoluteUri
+                    ?? NotificationTargets.Tab(TabIds.Widgets));
         }
 
         ScheduleReminder();

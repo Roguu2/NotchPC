@@ -329,4 +329,6 @@
   <data name="Settings.Notify.Glow.FF9F0A" xml:space="preserve"><value>Orange</value></data>
   <data name="Settings.Notify.Glow.30D158" xml:space="preserve"><value>Green</value></data>
   <data name="Settings.Notify.Glow.FFFFFF" xml:space="preserve"><value>White</value></data>
+  <data name="Notify.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Notify.OpenInWindows" xml:space="preserve"><value>Show in the Windows notification center – a click there goes exactly where the notification leads</value></data>
 </root>
