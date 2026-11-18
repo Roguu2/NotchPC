@@ -24,13 +24,17 @@ dotnet run --project src/NotchPC.App
 
 Plik wykonywalny: `src/NotchPC.App/bin/Debug/net10.0-windows10.0.22621.0/NotchPC.exe`.
 
-### Wersja do używania (folder + zip)
+### Wersja do rozdania (instalator)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 ```
 
-Wynik: `publish\NotchPC\NotchPC.exe` i `publish\NotchPC-<wersja>-win-x64.zip`. Z `-SelfContained` w środku jest też .NET (nic nie trzeba instalować, ale folder jest kilka razy większy). Po przeniesieniu NotchPC do innego folderu zarejestruj go ponownie w Ustawieniach → Powiadomienia (najpierw „Usuń rejestrację”), bo tożsamość pakietu wskazuje stary folder.
+W folderze `publish` powstają:
+- `NotchPC-Setup-<wersja>.exe` – instalator: instaluje dla bieżącego użytkownika w `%LocalAppData%\Programs\NotchPC` (bez uprawnień administratora), dodaje skrót w menu Start (i opcjonalnie na pulpicie), opcjonalnie autostart, a w Ustawieniach → Aplikacje pozycję do odinstalowania. Program ma w sobie .NET, więc nic więcej nie trzeba instalować. Aktualizacja = uruchomienie nowszego instalatora (ustawienia zostają).
+- `NotchPC-<wersja>-win-x64-portable.zip` – to samo bez instalacji (rozpakuj i uruchom `NotchPC.exe`).
+
+Plik nie ma podpisu cyfrowego (to płatny certyfikat), więc Windows przy pierwszym uruchomieniu pokaże „System Windows chronił ten komputer” → „Więcej informacji” → „Uruchom mimo to”. Powiadomienia Windows na żywo wymagają włączonego Trybu dewelopera (Ustawienia → Powiadomienia w NotchPC); bez niego reszta działa normalnie.
 
 ## Gdzie co jest
 
@@ -48,7 +52,8 @@ Wynik: `publish\NotchPC\NotchPC.exe` i `publish\NotchPC-<wersja>-win-x64.zip`. Z
 | `Obrazy\Screenshots` | zrzuty ekranu z notcha (folder do zmiany w ustawieniach) |
 | `%LocalAppData%\NotchPC\WebView2` | dane panelu web (logowania, ciasteczka); usunięcie = wylogowanie ze stron w panelu |
 | `%LocalAppData%\Programs\NotchPC\identity` | manifest tożsamości pakietu (powiadomienia Windows na żywo) |
-| `scripts/publish.ps1` | budowanie wersji do używania |
+| `scripts/publish.ps1` | budowanie instalatora i wersji przenośnej |
+| `src/NotchPC.Setup` | instalator (.NET Framework 4.7.2, wbudowany w Windows) |
 
 ## Nowy język
 
