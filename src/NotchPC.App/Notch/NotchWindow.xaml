@@ -10,6 +10,7 @@
         xmlns:qs="clr-namespace:NotchPC.App.QuickSettings"
         xmlns:notif="clr-namespace:NotchPC.App.Notifications"
         xmlns:remote="clr-namespace:NotchPC.App.Remote"
+        xmlns:audio="clr-namespace:NotchPC.App.Audio"
         xmlns:controls="clr-namespace:NotchPC.App.Controls"
         Title="NotchPC"
         WindowStyle="None"
@@ -177,6 +178,7 @@
                             <qs:QuickSettingsPanel x:Name="QuickSettingsPanel" Visibility="Collapsed" />
                             <notif:NotificationsPanel x:Name="NotificationsPanel" Visibility="Collapsed" />
                             <remote:PhonePanel x:Name="PhonePanel" Visibility="Collapsed" />
+                            <audio:AudioPanel x:Name="AudioPanel" Visibility="Collapsed" />
                             <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center"
                                         DataContext="{Binding SelectedTab, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="30"

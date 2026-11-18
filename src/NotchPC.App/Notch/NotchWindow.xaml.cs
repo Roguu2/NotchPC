@@ -224,7 +224,7 @@ public partial class NotchWindow : Window
     /// <summary>Height of the expanded panel for the selected tab (lists need more room than the player).</summary>
     private double CurrentExpandedHeight => SelectedTab?.Id switch
     {
-        TabIds.Clipboard or TabIds.Notifications => MaxExpandedHeight,
+        TabIds.Clipboard or TabIds.Notifications or TabIds.Audio => MaxExpandedHeight,
         TabIds.Files => 260,
         TabIds.Phone => 270,
         TabIds.Apps => 106 + (74 * _apps.Rows),
@@ -542,6 +542,9 @@ public partial class NotchWindow : Window
         _captureHidden = false;
         UpdateVisibility();
     }
+
+    /// <summary>Connects the audio tab (output device and per-app mixer).</summary>
+    internal void AttachAudio(Audio.AudioMixerViewModel mixer) => AudioPanel.DataContext = mixer;
 
     /// <summary>Connects the phone tab (remote status and pairing QR code).</summary>
     internal void AttachPhone(Remote.PhoneViewModel phone) => PhonePanel.DataContext = phone;
@@ -901,6 +904,7 @@ public partial class NotchWindow : Window
         (TabIds.QuickSettings, QuickSettingsPanel),
         (TabIds.Notifications, NotificationsPanel),
         (TabIds.Phone, PhonePanel),
+        (TabIds.Audio, AudioPanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)

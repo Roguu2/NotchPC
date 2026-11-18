@@ -382,4 +382,8 @@
   <data name="Settings.Remote.Devices.Hint" xml:space="preserve"><value>Usunięcie telefonu od razu go rozłącza; żeby wrócić, musi zeskanować nowy kod. Parowanie: notch → zakładka Telefon.</value></data>
   <data name="Settings.Remote.Devices.None" xml:space="preserve"><value>Nie ma jeszcze sparowanych telefonów.</value></data>
   <data name="Settings.Remote.Unpair" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Audio.Output" xml:space="preserve"><value>Wyjście</value></data>
+  <data name="Audio.Apps" xml:space="preserve"><value>Aplikacje</value></data>
+  <data name="Audio.SystemSounds" xml:space="preserve"><value>Dźwięki systemowe</value></data>
+  <data name="Audio.NoApps" xml:space="preserve"><value>Żadna aplikacja nie odtwarza dźwięku.</value></data>
 </root>

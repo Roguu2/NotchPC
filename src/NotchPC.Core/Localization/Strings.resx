@@ -382,4 +382,8 @@
   <data name="Settings.Remote.Devices.Hint" xml:space="preserve"><value>Removing a phone disconnects it at once; it has to scan a new code to come back. Pairing: notch → Phone tab.</value></data>
   <data name="Settings.Remote.Devices.None" xml:space="preserve"><value>No paired phones yet.</value></data>
   <data name="Settings.Remote.Unpair" xml:space="preserve"><value>Remove</value></data>
+  <data name="Audio.Output" xml:space="preserve"><value>Output</value></data>
+  <data name="Audio.Apps" xml:space="preserve"><value>Apps</value></data>
+  <data name="Audio.SystemSounds" xml:space="preserve"><value>System sounds</value></data>
+  <data name="Audio.NoApps" xml:space="preserve"><value>No app is playing sound.</value></data>
 </root>
