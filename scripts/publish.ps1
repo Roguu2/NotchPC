@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds NotchPC for other people: an installer (NotchPC-Setup-<version>.exe) and a portable zip, in .\publish.
+    Builds NotchPC for other people: an installer (NotchPC-<version>-Setup.exe) and a portable zip, in .\publish.
 
 .DESCRIPTION
     By default the app is self-contained (it carries its own .NET), so the people you give it to install nothing
@@ -60,7 +60,7 @@ Write-Host "4/4 Installer ..."
 $setupBuild = Join-Path $outRoot "setup-build"
 dotnet build (Join-Path $root "src\NotchPC.Setup\NotchPC.Setup.csproj") -c Release -o $setupBuild -nologo -v q "-p:Payload=$zip"
 if ($LASTEXITCODE -ne 0) { throw "dotnet build (setup) failed" }
-$setup = Join-Path $outRoot "NotchPC-Setup-$version$suffix.exe"
+$setup = Join-Path $outRoot "NotchPC-$version-Setup$suffix.exe"
 Copy-Item (Join-Path $setupBuild "NotchPC-Setup.exe") $setup -Force
 Remove-Item $setupBuild -Recurse -Force
 
