@@ -227,6 +227,7 @@ public partial class NotchWindow : Window
         TabIds.Clipboard or TabIds.Notifications or TabIds.Audio => MaxExpandedHeight,
         TabIds.Files => 260,
         TabIds.Phone => 270,
+        TabIds.Web => 74 + (84 * _webRows),
         TabIds.Apps => 106 + (74 * _apps.Rows),
         TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
         _ => ExpandedHeight,
@@ -542,6 +543,26 @@ public partial class NotchWindow : Window
         _captureHidden = false;
         UpdateVisibility();
     }
+
+    /// <summary>Connects the web tab; opening a page collapses the notch (the panel opens under it).</summary>
+    internal void AttachWeb(Web.WebViewModel web)
+    {
+        WebPanel.DataContext = web;
+        web.Opening += (_, _) => CollapseNow();
+        void Rows()
+        {
+            _webRows = Math.Clamp((web.Tiles.Count + 5) / 6, 1, 3);
+            if (_expanded && SelectedTab?.Id == TabIds.Web)
+            {
+                Select(SelectedTab);
+            }
+        }
+
+        web.Tiles.CollectionChanged += (_, _) => Rows();
+        Rows();
+    }
+
+    private int _webRows = 1;
 
     /// <summary>Connects the audio tab (output device and per-app mixer).</summary>
     internal void AttachAudio(Audio.AudioMixerViewModel mixer) => AudioPanel.DataContext = mixer;
@@ -905,6 +926,7 @@ public partial class NotchWindow : Window
         (TabIds.Notifications, NotificationsPanel),
         (TabIds.Phone, PhonePanel),
         (TabIds.Audio, AudioPanel),
+        (TabIds.Web, WebPanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)

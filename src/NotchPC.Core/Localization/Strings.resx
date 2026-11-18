@@ -386,4 +386,15 @@
   <data name="Audio.Apps" xml:space="preserve"><value>Apps</value></data>
   <data name="Audio.SystemSounds" xml:space="preserve"><value>System sounds</value></data>
   <data name="Audio.NoApps" xml:space="preserve"><value>No app is playing sound.</value></data>
+  <data name="Web.Address" xml:space="preserve"><value>Address or search…</value></data>
+  <data name="Web.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Web.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Web.Forward" xml:space="preserve"><value>Forward</value></data>
+  <data name="Web.Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Web.Bookmark" xml:space="preserve"><value>Add this page to the notch</value></data>
+  <data name="Web.Pin" xml:space="preserve"><value>Keep open (do not hide when another window is clicked)</value></data>
+  <data name="Web.OpenInBrowser" xml:space="preserve"><value>Open in the browser</value></data>
+  <data name="Web.Close" xml:space="preserve"><value>Hide (Esc)</value></data>
+  <data name="Web.NoRuntime" xml:space="preserve"><value>The Microsoft Edge WebView2 Runtime is missing. Install it from microsoft.com (search: WebView2 Runtime) and open the page again.</value></data>
+  <data name="Web.Failed" xml:space="preserve"><value>The page view could not start: {0}</value></data>
 </root>

@@ -386,4 +386,15 @@
   <data name="Audio.Apps" xml:space="preserve"><value>Aplikacje</value></data>
   <data name="Audio.SystemSounds" xml:space="preserve"><value>Dźwięki systemowe</value></data>
   <data name="Audio.NoApps" xml:space="preserve"><value>Żadna aplikacja nie odtwarza dźwięku.</value></data>
+  <data name="Web.Address" xml:space="preserve"><value>Adres albo wyszukiwanie…</value></data>
+  <data name="Web.Remove" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Web.Back" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="Web.Forward" xml:space="preserve"><value>Dalej</value></data>
+  <data name="Web.Reload" xml:space="preserve"><value>Odśwież</value></data>
+  <data name="Web.Bookmark" xml:space="preserve"><value>Dodaj tę stronę do notcha</value></data>
+  <data name="Web.Pin" xml:space="preserve"><value>Nie chowaj (po kliknięciu innego okna)</value></data>
+  <data name="Web.OpenInBrowser" xml:space="preserve"><value>Otwórz w przeglądarce</value></data>
+  <data name="Web.Close" xml:space="preserve"><value>Schowaj (Esc)</value></data>
+  <data name="Web.NoRuntime" xml:space="preserve"><value>Brakuje Microsoft Edge WebView2 Runtime. Zainstaluj go ze strony microsoft.com (szukaj: WebView2 Runtime) i otwórz stronę ponownie.</value></data>
+  <data name="Web.Failed" xml:space="preserve"><value>Nie udało się uruchomić podglądu strony: {0}</value></data>
 </root>

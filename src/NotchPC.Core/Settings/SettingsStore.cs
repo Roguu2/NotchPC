@@ -98,6 +98,12 @@ public sealed class SettingsStore
         s.GameOverlay.Hotkey = NotchPC.Core.Games.OverlayHotkeys.Normalize(s.GameOverlay.Hotkey);
         s.GameOverlay.Games = NotchPC.Core.Games.GameDetection.Normalize(s.GameOverlay.Games);
         s.GameOverlay.Ignored = NotchPC.Core.Games.GameDetection.Normalize(s.GameOverlay.Ignored);
+        s.Web ??= new WebSettings();
+        s.Web.Width = Math.Clamp(s.Web.Width, 480, 2400);
+        s.Web.Height = Math.Clamp(s.Web.Height, 360, 1600);
+        s.Web.Bookmarks = s.Web.Bookmarks?
+            .Where(b => b is not null && NotchPC.Core.Web.WebAddress.IsWeb(b.Url))
+            .ToList();
         s.Remote ??= new RemoteSettings();
         s.Remote.Port = s.Remote.Port is >= 1024 and <= 65535 ? s.Remote.Port : 47800;
         s.Remote.PowerDelaySeconds = Math.Clamp(s.Remote.PowerDelaySeconds, 0, 600);
