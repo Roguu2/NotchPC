@@ -44,7 +44,6 @@ public partial class SettingsWindow : FluentWindow
         PageScroll?.ScrollToTop();
     }
 
-    private void OnCenterNotch(object sender, RoutedEventArgs e) => _viewModel.CenterNotch();
 
     private async void OnCheckUpdates(object sender, RoutedEventArgs e) => await _viewModel.Updates.CheckAsync();
 
