@@ -807,6 +807,16 @@
                     </ui:CardControl.Header>
                     <ui:Button Content="{loc:Tr Settings.OpenFolder}" Click="OnOpenFolder" />
                 </ui:CardControl>
+                <ui:CardControl Margin="0,4,0,0">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Uninstall}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{Binding UninstallHint}" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:Button Content="{loc:Tr Settings.Uninstall.Button}" Appearance="Danger" Click="OnUninstall"
+                               Visibility="{Binding CanUninstall, Converter={StaticResource BoolToVis}}" />
+                </ui:CardControl>
                 </StackPanel>
                 </Grid>
             </ScrollViewer>

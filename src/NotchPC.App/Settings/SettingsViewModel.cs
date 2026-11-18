@@ -263,6 +263,37 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 
     internal SettingsService Settings => _settings;
 
+    /// <summary>Installed with the installer: the uninstaller sits next to NotchPC.exe.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Bound from XAML.")]
+    public bool CanUninstall => global::NotchPC.App.Updates.UpdateService.IsInstalled;
+
+    public string UninstallHint => CanUninstall
+        ? Loc.Get("Settings.Uninstall.Hint")
+        : Loc.Get("Settings.Uninstall.Portable");
+
+    /// <summary>
+    /// Starts the same uninstaller as Windows Settings → Apps. It asks first (and whether to keep the settings),
+    /// then closes NotchPC itself; saying "No" leaves everything as it is.
+    /// </summary>
+    public void Uninstall()
+    {
+        if (!CanUninstall)
+        {
+            return;
+        }
+
+        _settings.Flush();
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                System.IO.Path.Combine(AppContext.BaseDirectory, "Uninstall.exe"), "--uninstall") { UseShellExecute = false })?.Dispose();
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            AppLog.Error("Starting the uninstaller failed", ex);
+        }
+    }
+
     public void RefreshNotchPosition()
     {
         foreach (var name in new[] { nameof(OffsetMax), nameof(OffsetMin), nameof(Offset), nameof(OffsetText), nameof(PositionLeft), nameof(PositionCenter), nameof(PositionRight) })

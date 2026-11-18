@@ -453,4 +453,8 @@
   <data name="Settings.Position.Exact.Hint" xml:space="preserve"><value>Odległość od środka ekranu.</value></data>
   <data name="Settings.Position.LeftBy" xml:space="preserve"><value>{0} px w lewo</value></data>
   <data name="Settings.Position.RightBy" xml:space="preserve"><value>{0} px w prawo</value></data>
+  <data name="Settings.Uninstall" xml:space="preserve"><value>Odinstaluj NotchPC</value></data>
+  <data name="Settings.Uninstall.Button" xml:space="preserve"><value>Odinstaluj…</value></data>
+  <data name="Settings.Uninstall.Hint" xml:space="preserve"><value>Usuwa NotchPC z tego komputera. Najpierw zapyta o potwierdzenie i o to, czy zachować Twoje ustawienia.</value></data>
+  <data name="Settings.Uninstall.Portable" xml:space="preserve"><value>Ta kopia nie jest zainstalowana instalatorem: żeby ją usunąć, zamknij NotchPC i skasuj jej folder.</value></data>
 </root>

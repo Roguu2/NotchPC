@@ -186,6 +186,8 @@ public partial class SettingsWindow : FluentWindow
     private void OnOpenDeveloperSettings(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo("ms-settings:developers") { UseShellExecute = true })?.Dispose();
 
+    private void OnUninstall(object sender, RoutedEventArgs e) => _viewModel.Uninstall();
+
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {
         var folder = _viewModel.SettingsFolder;
