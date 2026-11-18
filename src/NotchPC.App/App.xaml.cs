@@ -3,6 +3,7 @@ using System.Windows.Threading;
 using System.Net.Http;
 using NotchPC.App.Apps;
 using NotchPC.App.Clipboard;
+using NotchPC.App.Games;
 using NotchPC.App.Infrastructure;
 using NotchPC.App.Music;
 using NotchPC.App.Notifications;
@@ -33,6 +34,7 @@ public partial class App : Application
     private MusicViewModel? _music;
     private HttpClient? _http;
     private SensorsClient? _sensors;
+    private GameOverlayController? _overlay;
     private WidgetManager? _widgets;
     private ClipboardService? _clipboard;
     private CaptureService? _capture;
@@ -84,6 +86,7 @@ public partial class App : Application
         _sensors = new SensorsClient();
         _widgets = new WidgetManager(_settings, _http, _sensors);
         _widgets.Start();
+        _overlay = new GameOverlayController(_settings, _sensors, _notch.Fullscreen);
 
         _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));
     }
@@ -103,6 +106,7 @@ public partial class App : Application
         _quick?.Dispose();
         _hub?.Dispose();
         _widgets?.Dispose();
+        _overlay?.Dispose();
         _sensors?.Dispose();
         _music?.Dispose();
         _http?.Dispose();
@@ -153,7 +157,7 @@ public partial class App : Application
             return;
         }
 
-        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!, _clipboard!, _capture!, _hub!));
+        _settingsWindow ??= new SettingsWindow(new SettingsViewModel(_settings, _http!, _sensors!, _clipboard!, _capture!, _hub!, _overlay!));
         _settingsWindow.ShowAndActivate();
     }
 

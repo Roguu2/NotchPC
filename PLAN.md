@@ -297,6 +297,14 @@ Każdy etap: gałąź `etap/N-nazwa`, `TreatWarningsAsErrors=true` (kompiluje si
 ### Etap 7: nakładka gier
 - Wykrywanie gry (proces na pierwszym planie, pełny ekran, lista gier w ustawieniach), pasek: FPS, CPU% i temp., GPU% i temp., RAM%, godzina. Skrót do pokazania i ukrycia.
 
+**Stan po etapie 7 (18.11.2026):**
+- **FPS bez PresentMon:** zamiast pobierać `PresentMon.exe` czytam te same zdarzenia grafiki Windows (ETW) bezpośrednio z kodu, bez nowych zależności. Sesja czasu rzeczywistego `NotchPC-FPS` działa **bez admina** (konto jest w „Użytkownicy dzienników wydajności”, sprawdzone). Klatka = DXGI `Present_Start` (id 42), dla DirectX 9 D3D9 `Present_Start` (id 1), a w razie braku obu DxgKrnl `PresentHistoryDetailed_Start` (id 215). Na Overwatchu DXGI 42 i DxgKrnl 184/215 dały tę samą liczbę na sekundę. Filtr id zdarzeń ogranicza sesję do ok. 340 zdarzeń/s w całym systemie. Nic nie jest wstrzykiwane do gry. Gry Vulkan/OpenGL, które nie prezentują przez DXGI, liczone są z DxgKrnl: **do weryfikacji**.
+- **Wykrywanie gry:** na zmianę okna na pierwszym planie (ten sam hak co ukrywanie notcha, bez odpytywania): gra = aplikacja na cały swój monitor (dowolny monitor) albo z listy „zawsze”, z wyjątkiem listy „nigdy” (domyślnie przeglądarki, odtwarzacze, PowerPoint, pulpit zdalny).
+- **Nakładka:** pasek w rogu monitora gry (do wyboru róg): FPS (zielony od 60, żółty 30–59, czerwony poniżej 30), CPU %·°C, GPU %·°C, RAM %, godzina. Nie przejmuje fokusu, przepuszcza kliknięcia i co sekundę wraca na wierzch. Czujniki i licznik FPS działają tylko wtedy, gdy nakładka jest widoczna. Temperatura CPU jak w etapie 3 (bez PawnIO i admina jej nie ma).
+- **Skrót** (domyślnie Ctrl+Alt+F, do wyboru 4 kombinacje albo brak; `RegisterHotKey`): w grze z nakładką wyłącza ją dla tej gry (wpis na listę „nigdy”), w grze bez nakładki (np. w oknie) włącza ją (wpis na listę „zawsze”). Listy można edytować w ustawieniach.
+- **Sprawdzone na żywo:** nakładka nad Overwatchem (pełny ekran): FPS 63–67, obciążenie i temperatura GPU, gra została na pierwszym planie. NotchPC z nakładką: ok. 8 ms CPU/s. **Skrótu nie testowałem** (gra była w toku).
+- **Ograniczenie:** gry w prawdziwym exclusive fullscreen mogą przykryć każde okno (R5).
+
 ### Etap 8: pilot w telefonie
 - Kestrel w LAN, kod QR z tokenem, strona na telefon: touchpad, klawiatura, muzyka, uruchamianie aplikacji, tryb gry, slajdy, wyłączenie PC z potwierdzeniem. Unieważnianie parowania.
 

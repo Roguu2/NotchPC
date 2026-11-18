@@ -26,6 +26,8 @@ public sealed class AppSettings
 
     public NotificationSettings Notifications { get; set; } = new();
 
+    public GameOverlaySettings GameOverlay { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }
@@ -183,6 +185,29 @@ public sealed class NotificationSettings
 
     /// <summary>Glow colour: "accent" (Windows accent colour) or #RRGGBB.</summary>
     public string GlowColor { get; set; } = "accent";
+}
+
+/// <summary>Game overlay (stage 7).</summary>
+public sealed class GameOverlaySettings
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Show for any app whose window covers its monitor (except the ignored ones).</summary>
+    public bool AutoFullscreen { get; set; } = true;
+
+    /// <summary>top-left, top-right, bottom-left, bottom-right (of the game's monitor).</summary>
+    public string Position { get; set; } = "top-left";
+
+    /// <summary>Show / hide shortcut, see OverlayHotkeys.</summary>
+    public string Hotkey { get; set; } = "ctrl+alt+f";
+
+    public bool ShowClock { get; set; } = true;
+
+    /// <summary>Process names (without .exe) that always get the overlay, also windowed.</summary>
+    public List<string> Games { get; set; } = [];
+
+    /// <summary>Process names that never get it (browsers and players by default).</summary>
+    public List<string> Ignored { get; set; } = [.. NotchPC.Core.Games.GameDetection.DefaultIgnored];
 }
 
 public static class WidgetLayoutModes

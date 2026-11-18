@@ -73,6 +73,9 @@ public partial class NotchWindow : Window
     private readonly QuickSettingsViewModel _quick;
     private bool _captureHidden;
     private readonly FullscreenWatcher _fullscreen = new();
+
+    /// <summary>Foreground / fullscreen changes (also used by the game overlay).</summary>
+    internal FullscreenWatcher Fullscreen => _fullscreen;
     private readonly ObservableCollection<NotchTab> _tabs = [];
     private readonly DispatcherTimer _expandTimer;
     private readonly DispatcherTimer _collapseTimer;

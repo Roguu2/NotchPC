@@ -29,6 +29,9 @@ public sealed unsafe class FullscreenWatcher : IDisposable
 
     public event EventHandler? Changed;
 
+    /// <summary>The foreground window changed or the shell reported fullscreen (raised every time, changed or not).</summary>
+    public event EventHandler? Evaluated;
+
     public bool IsFullscreen { get; private set; }
 
     /// <summary>Optional diagnostics sink (state changes and swallowed callback errors).</summary>
@@ -91,6 +94,7 @@ public sealed unsafe class FullscreenWatcher : IDisposable
     public void Evaluate()
     {
         var now = ComputeFullscreen();
+        Evaluated?.Invoke(this, EventArgs.Empty);
         if (now == IsFullscreen)
         {
             return;

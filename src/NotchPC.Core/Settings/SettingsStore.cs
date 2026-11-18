@@ -93,6 +93,11 @@ public sealed class SettingsStore
         s.Notifications.Sound = NotchPC.Core.Notifications.NotificationSounds.Normalize(s.Notifications.Sound);
         s.Notifications.SoundVolume = Math.Clamp(s.Notifications.SoundVolume, 0, 100);
         s.Notifications.GlowColor = NotchPC.Core.Notifications.GlowColors.Normalize(s.Notifications.GlowColor);
+        s.GameOverlay ??= new GameOverlaySettings();
+        s.GameOverlay.Position = NotchPC.Core.Games.OverlayPositions.Normalize(s.GameOverlay.Position);
+        s.GameOverlay.Hotkey = NotchPC.Core.Games.OverlayHotkeys.Normalize(s.GameOverlay.Hotkey);
+        s.GameOverlay.Games = NotchPC.Core.Games.GameDetection.Normalize(s.GameOverlay.Games);
+        s.GameOverlay.Ignored = NotchPC.Core.Games.GameDetection.Normalize(s.GameOverlay.Ignored);
         s.Widgets ??= new WidgetSettings();
         s.Widgets.FocusMinutes = Math.Clamp(s.Widgets.FocusMinutes, 5, 120);
         s.Widgets.BreakMinutes = Math.Clamp(s.Widgets.BreakMinutes, 5, 120);

@@ -37,6 +37,12 @@ public static class WindowHelper
 
     public static IntPtr Foreground() => NativeMethods.GetForegroundWindow();
 
+    public static uint ProcessIdOf(IntPtr hwnd)
+    {
+        NativeMethods.GetWindowThreadProcessId(hwnd, out var pid);
+        return pid;
+    }
+
     /// <summary>Gives focus to another window (allowed while our process is the foreground one).</summary>
     public static bool SetForeground(IntPtr hwnd) => NativeMethods.SetForegroundWindow(hwnd);
 
