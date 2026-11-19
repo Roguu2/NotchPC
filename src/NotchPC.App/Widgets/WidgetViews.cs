@@ -197,3 +197,78 @@ public partial class TwitchWidget : UserControl
         }
     }
 }
+
+/// <summary>Fixed compact height for cards whose lists would otherwise grow the card when it is first measured.</summary>
+internal static class CompactMeasure
+{
+    public static Size Limit(Size constraint, double compactHeight) =>
+        double.IsInfinity(constraint.Height) ? constraint with { Height = compactHeight } : constraint;
+}
+
+public partial class StickyWidget : UserControl
+{
+    private const double CompactHeight = 140;
+
+    public StickyWidget() => InitializeComponent();
+
+    private StickyNotesViewModel? ViewModel => DataContext as StickyNotesViewModel;
+
+    protected override Size MeasureOverride(Size constraint)
+    {
+        var size = base.MeasureOverride(CompactMeasure.Limit(constraint, CompactHeight));
+        return double.IsInfinity(constraint.Height) ? size with { Height = CompactHeight } : size;
+    }
+
+    private void OnColor(object sender, RoutedEventArgs e) => ViewModel?.CycleColor();
+
+    private void OnPrev(object sender, RoutedEventArgs e) => ViewModel?.Next(-1);
+
+    private void OnNext(object sender, RoutedEventArgs e) => ViewModel?.Next(+1);
+
+    private void OnAdd(object sender, RoutedEventArgs e)
+    {
+        ViewModel?.Add();
+        Editor.Focus();
+    }
+
+    private void OnDelete(object sender, RoutedEventArgs e) => ViewModel?.Delete();
+}
+
+public partial class TodoWidget : UserControl
+{
+    private const double CompactHeight = 170;
+
+    public TodoWidget() => InitializeComponent();
+
+    private TodoViewModel? ViewModel => DataContext as TodoViewModel;
+
+    protected override Size MeasureOverride(Size constraint)
+    {
+        var size = base.MeasureOverride(CompactMeasure.Limit(constraint, CompactHeight));
+        return double.IsInfinity(constraint.Height) ? size with { Height = CompactHeight } : size;
+    }
+
+    private void OnNewKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            ViewModel?.Add();
+            e.Handled = true;
+        }
+    }
+
+    private void OnRemove(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is TodoItem item)
+        {
+            ViewModel?.Remove(item);
+        }
+    }
+
+    private void OnClearDone(object sender, RoutedEventArgs e) => ViewModel?.ClearDone();
+}
+
+public partial class SystemWidget : UserControl
+{
+    public SystemWidget() => InitializeComponent();
+}

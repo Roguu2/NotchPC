@@ -18,8 +18,11 @@ public static class WidgetIds
     public const string Calendar = "calendar";
     public const string Stats = "stats";
     public const string Twitch = "twitch";
+    public const string Sticky = "sticky";
+    public const string Todo = "todo";
+    public const string System = "system";
 
-    public static IReadOnlyList<string> DefaultOrder { get; } = [Timer, Weather, Calendar, Stats, Twitch];
+    public static IReadOnlyList<string> DefaultOrder { get; } = [Timer, Weather, Calendar, Stats, Twitch, Sticky, Todo, System];
 }
 
 /// <summary>
@@ -214,6 +217,9 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
         WidgetIds.Calendar => w.CalendarEnabled,
         WidgetIds.Stats => w.StatsEnabled,
         WidgetIds.Twitch => w.TwitchEnabled,
+        WidgetIds.Sticky => w.StickyEnabled,
+        WidgetIds.Todo => w.TodoEnabled,
+        WidgetIds.System => w.SystemEnabled,
         _ => false,
     };
 
@@ -320,6 +326,9 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
             WidgetIds.Weather => (new WeatherWidget(), new WeatherViewModel(_settings, _http)),
             WidgetIds.Calendar => (new CalendarWidget(), new CalendarViewModel(_settings, _http)),
             WidgetIds.Twitch => (new TwitchWidget(), new TwitchChatViewModel(_settings)),
+            WidgetIds.Sticky => (new StickyWidget(), new StickyNotesViewModel()),
+            WidgetIds.Todo => (new TodoWidget(), new TodoViewModel()),
+            WidgetIds.System => (new SystemWidget(), new SystemViewModel()),
             _ => (new StatsWidget(), new StatsViewModel(_sensors)),
         };
 

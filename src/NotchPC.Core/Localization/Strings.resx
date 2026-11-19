@@ -511,4 +511,22 @@
   <data name="Search.Hint" xml:space="preserve"><value>Try: spotify · 2*19,99 · 15 usd w pln · 200*15%</value></data>
   <data name="Settings.SearchHotkey" xml:space="preserve"><value>Ctrl+Alt+Space opens search</value></data>
   <data name="Settings.SearchHotkey.Hint" xml:space="preserve"><value>From anywhere: the notch opens on the search tab, ready to type.</value></data>
+  <data name="Widget.Chip.Sticky" xml:space="preserve"><value>Notes</value></data>
+  <data name="Widget.Chip.Todo" xml:space="preserve"><value>To-do</value></data>
+  <data name="Widget.Chip.System" xml:space="preserve"><value>System</value></data>
+  <data name="Settings.Widgets.Sticky" xml:space="preserve"><value>Sticky notes</value></data>
+  <data name="Settings.Widgets.Todo" xml:space="preserve"><value>To-do list</value></data>
+  <data name="Settings.Widgets.System" xml:space="preserve"><value>Disks and system</value></data>
+  <data name="Widget.Sticky.Placeholder" xml:space="preserve"><value>Write something…</value></data>
+  <data name="Widget.Sticky.Add" xml:space="preserve"><value>New sticky note</value></data>
+  <data name="Widget.Sticky.Delete" xml:space="preserve"><value>Delete this note</value></data>
+  <data name="Widget.Sticky.Color" xml:space="preserve"><value>Change colour</value></data>
+  <data name="Widget.Todo.Title" xml:space="preserve"><value>To-do</value></data>
+  <data name="Widget.Todo.Count" xml:space="preserve"><value>{0} of {1} left</value></data>
+  <data name="Widget.Todo.Placeholder" xml:space="preserve"><value>Add a task and press Enter</value></data>
+  <data name="Widget.Todo.ClearDone" xml:space="preserve"><value>Remove done tasks</value></data>
+  <data name="Widget.Todo.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Widget.Todo.Empty" xml:space="preserve"><value>Nothing to do. Add a task below.</value></data>
+  <data name="Widget.System.Free" xml:space="preserve"><value>{0} free of {1}</value></data>
+  <data name="Widget.System.Uptime" xml:space="preserve"><value>Up for {0}</value></data>
 </root>

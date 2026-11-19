@@ -511,4 +511,22 @@
   <data name="Search.Hint" xml:space="preserve"><value>Spróbuj: spotify · 2*19,99 · 15 usd w pln · 200*15%</value></data>
   <data name="Settings.SearchHotkey" xml:space="preserve"><value>Ctrl+Alt+Spacja otwiera wyszukiwarkę</value></data>
   <data name="Settings.SearchHotkey.Hint" xml:space="preserve"><value>Z dowolnego miejsca: notch otwiera się na wyszukiwarce, gotowy do pisania.</value></data>
+  <data name="Widget.Chip.Sticky" xml:space="preserve"><value>Karteczki</value></data>
+  <data name="Widget.Chip.Todo" xml:space="preserve"><value>Zadania</value></data>
+  <data name="Widget.Chip.System" xml:space="preserve"><value>System</value></data>
+  <data name="Settings.Widgets.Sticky" xml:space="preserve"><value>Karteczki</value></data>
+  <data name="Settings.Widgets.Todo" xml:space="preserve"><value>Lista zadań</value></data>
+  <data name="Settings.Widgets.System" xml:space="preserve"><value>Dyski i system</value></data>
+  <data name="Widget.Sticky.Placeholder" xml:space="preserve"><value>Zapisz coś…</value></data>
+  <data name="Widget.Sticky.Add" xml:space="preserve"><value>Nowa karteczka</value></data>
+  <data name="Widget.Sticky.Delete" xml:space="preserve"><value>Usuń tę karteczkę</value></data>
+  <data name="Widget.Sticky.Color" xml:space="preserve"><value>Zmień kolor</value></data>
+  <data name="Widget.Todo.Title" xml:space="preserve"><value>Zadania</value></data>
+  <data name="Widget.Todo.Count" xml:space="preserve"><value>zostało {0} z {1}</value></data>
+  <data name="Widget.Todo.Placeholder" xml:space="preserve"><value>Dodaj zadanie i naciśnij Enter</value></data>
+  <data name="Widget.Todo.ClearDone" xml:space="preserve"><value>Usuń zrobione</value></data>
+  <data name="Widget.Todo.Remove" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Widget.Todo.Empty" xml:space="preserve"><value>Nic do zrobienia. Dodaj zadanie poniżej.</value></data>
+  <data name="Widget.System.Free" xml:space="preserve"><value>{0} wolne z {1}</value></data>
+  <data name="Widget.System.Uptime" xml:space="preserve"><value>Włączony od {0}</value></data>
 </root>

@@ -320,6 +320,7 @@ public partial class NotchWindow : Window
         TabIds.Phone => 270,
         TabIds.Search => 330,
         TabIds.Notes => 300,
+        TabIds.Widgets => 262,
         TabIds.Web => 74 + (84 * _webRows),
         TabIds.Apps => 106 + (74 * _apps.Rows),
         TabIds.QuickSettings => 142 + (76 * _quick.TileRows),

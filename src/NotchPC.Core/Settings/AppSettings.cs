@@ -107,6 +107,15 @@ public sealed class WidgetSettings
     /// <summary>Twitch chat card (off by default: it needs a channel name).</summary>
     public bool TwitchEnabled { get; set; }
 
+    /// <summary>Sticky notes card (off by default).</summary>
+    public bool StickyEnabled { get; set; }
+
+    /// <summary>To-do list card (off by default).</summary>
+    public bool TodoEnabled { get; set; }
+
+    /// <summary>Disks and system card (off by default).</summary>
+    public bool SystemEnabled { get; set; }
+
     /// <summary>Channel whose chat the card shows (login name, e.g. "some_streamer").</summary>
     public string TwitchChannel { get; set; } = "";
 

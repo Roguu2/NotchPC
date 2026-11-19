@@ -431,6 +431,18 @@
                             <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding StatsEnabled}" />
                         </Grid>
                         <Grid Margin="0,2">
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Sticky}" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding StickyEnabled}" />
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Todo}" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding TodoEnabled}" />
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.System}" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding SystemEnabled}" />
+                        </Grid>
+                        <Grid Margin="0,2">
                             <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Twitch}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding TwitchEnabled}" />
                         </Grid>
