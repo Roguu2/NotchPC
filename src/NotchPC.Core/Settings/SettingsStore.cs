@@ -99,6 +99,11 @@ public sealed class SettingsStore
         s.GameOverlay.Games = NotchPC.Core.Games.GameDetection.Normalize(s.GameOverlay.Games);
         s.GameOverlay.Ignored = NotchPC.Core.Games.GameDetection.Normalize(s.GameOverlay.Ignored);
         s.Updates ??= new UpdateSettings();
+        s.Theme ??= new ThemeSettings();
+        s.Theme.Style = ThemeStyles.Normalize(s.Theme.Style);
+        s.Theme.Accent = ThemeAccents.Normalize(s.Theme.Accent);
+        s.Theme.Corners = ThemeCorners.Normalize(s.Theme.Corners);
+        s.Theme.Opacity = Math.Clamp(s.Theme.Opacity, 60, 100);
         s.Web ??= new WebSettings();
         s.Web.Width = Math.Clamp(s.Web.Width, 480, 2400);
         s.Web.Height = Math.Clamp(s.Web.Height, 360, 1600);

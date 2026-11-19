@@ -62,7 +62,7 @@
                     <Grid>
                         <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="15"
                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                        <Ellipse x:Name="Dot" Width="3" Height="3" Fill="White" Margin="0,0,0,-7"
+                        <Ellipse x:Name="Dot" Width="3" Height="3" Fill="{StaticResource NotchAccent}" Margin="0,0,0,-7"
                                  HorizontalAlignment="Center" VerticalAlignment="Bottom" Visibility="Hidden" />
                     </Grid>
                 </Button>

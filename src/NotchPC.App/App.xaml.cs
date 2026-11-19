@@ -65,6 +65,8 @@ public partial class App : Application
         _settings = new SettingsService(new SettingsStore(System.IO.Path.Combine(SettingsStore.DefaultDirectory, "settings.json")));
         Loc.SetCulture(Loc.Resolve(_settings.Current.Language));
         ApplicationThemeManager.Apply(ApplicationTheme.Dark, WindowBackdropType.Mica);
+        ThemeService.Apply(_settings.Current.Theme);
+        _settings.Changed += (_, _) => ThemeService.Apply(_settings.Current.Theme);
 
         // The installer passes the user's choice once: "--autostart on" / "--autostart off".
         var autostartArg = Array.IndexOf(e.Args, "--autostart");

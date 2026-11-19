@@ -34,6 +34,8 @@ public sealed class AppSettings
 
     public UpdateSettings Updates { get; set; } = new();
 
+    public ThemeSettings Theme { get; set; } = new();
+
     /// <summary>Tabs in display order. Unknown ids are dropped and missing ones appended on load.</summary>
     public List<TabSetting> Tabs { get; set; } = TabIds.DefaultOrder.Select(id => new TabSetting(id, true)).ToList();
 }

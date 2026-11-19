@@ -34,7 +34,7 @@ public partial class NotchWindow : Window
 {
     public static readonly DependencyProperty IslandRadiusProperty = DependencyProperty.Register(
         nameof(IslandRadius), typeof(double), typeof(NotchWindow),
-        new PropertyMetadata(CollapsedRadius, (d, e) => ((NotchWindow)d).Island.CornerRadius = new CornerRadius((double)e.NewValue)));
+        new PropertyMetadata(DefaultCollapsedRadius, (d, e) => ((NotchWindow)d).Island.CornerRadius = new CornerRadius((double)e.NewValue)));
 
     public static readonly DependencyProperty SelectedTabProperty = DependencyProperty.Register(
         nameof(SelectedTab), typeof(NotchTab), typeof(NotchWindow), new PropertyMetadata(null));
@@ -45,12 +45,14 @@ public partial class NotchWindow : Window
     private const double FlashWidth = 290;
     private const double BannerWidth = 400;
     private const double BannerHeight = 74;
-    private const double BannerRadius = 26;
+    private double BannerRadius => ThemeCorners.Radii(_settings.Current.Theme.Corners).Banner;
     private const double CollapsedHeight = 32;
-    private const double CollapsedRadius = 16;
+    private const double DefaultCollapsedRadius = 16;
+
+    private double CollapsedRadius => ThemeCorners.Radii(_settings.Current.Theme.Corners).Collapsed;
     private const double ExpandedWidth = 470;
     private const double ExpandedHeight = 190;
-    private const double ExpandedRadius = 28;
+    private double ExpandedRadius => ThemeCorners.Radii(_settings.Current.Theme.Corners).Expanded;
     // The window is resized between two fixed "canvases" (never during an animation). WPF redraws and copies the
     // whole transparent window on every animation frame, so the small collapsed canvas keeps the pill's equalizer cheap.
     private const double CanvasWidth = ExpandedWidth + 90;   // room for spring overshoot
@@ -1422,6 +1424,12 @@ public partial class NotchWindow : Window
         }
 
         ApplyTopOffset();
+        if (!_expanded && !_bannerActive && Math.Abs(IslandRadius - CollapsedRadius) > 0.1)
+        {
+            BeginAnimation(IslandRadiusProperty, null);
+            IslandRadius = CollapsedRadius; // corners changed in the theme
+        }
+
         SetHotZone(_expanded);
         Reposition();
         _fullscreen.Evaluate();

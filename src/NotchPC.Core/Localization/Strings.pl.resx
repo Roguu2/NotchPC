@@ -468,4 +468,26 @@
   <data name="Settings.Widgets.CpuTemp.Result.TaskFailed" xml:space="preserve"><value>PawnIO jest zainstalowany, ale nie udało się utworzyć zadania czujników. Kliknij ponownie.</value></data>
   <data name="Music.Volume.App" xml:space="preserve"><value>Głośność: {0} (inne dźwięki bez zmian)</value></data>
   <data name="Music.Volume.Device" xml:space="preserve"><value>Głośność całego komputera (nie znaleziono głośności samego odtwarzacza)</value></data>
+  <data name="Settings.Appearance" xml:space="preserve"><value>Wygląd</value></data>
+  <data name="Settings.Page.Appearance" xml:space="preserve"><value>Kolory i kształt notcha oraz widgetów na pulpicie. Zmiany widać od razu.</value></data>
+  <data name="Theme.Style" xml:space="preserve"><value>Styl</value></data>
+  <data name="Theme.Style.Hint" xml:space="preserve"><value>Ciemny jak w telefonie, czysta czerń (najlepiej wygląda na ekranach OLED) albo przezroczyste szkło.</value></data>
+  <data name="Theme.Style.dark" xml:space="preserve"><value>Ciemny</value></data>
+  <data name="Theme.Style.oled" xml:space="preserve"><value>Czysta czerń (OLED)</value></data>
+  <data name="Theme.Style.glass" xml:space="preserve"><value>Szkło</value></data>
+  <data name="Theme.Accent" xml:space="preserve"><value>Kolor akcentu</value></data>
+  <data name="Theme.Accent.Hint" xml:space="preserve"><value>Suwaki, wybrana zakładka i wyróżnienia.</value></data>
+  <data name="Theme.Accent.white" xml:space="preserve"><value>Biały</value></data>
+  <data name="Theme.Accent.accent" xml:space="preserve"><value>Kolor akcentu Windows</value></data>
+  <data name="Theme.Accent.5AC8FA" xml:space="preserve"><value>Niebieski</value></data>
+  <data name="Theme.Accent.BF5AF2" xml:space="preserve"><value>Fioletowy</value></data>
+  <data name="Theme.Accent.FF375F" xml:space="preserve"><value>Różowy</value></data>
+  <data name="Theme.Accent.FF9F0A" xml:space="preserve"><value>Pomarańczowy</value></data>
+  <data name="Theme.Accent.30D158" xml:space="preserve"><value>Zielony</value></data>
+  <data name="Theme.Opacity" xml:space="preserve"><value>Krycie</value></data>
+  <data name="Theme.Opacity.Hint" xml:space="preserve"><value>Mniej = bardziej prześwituje pulpit przez notch i widgety.</value></data>
+  <data name="Theme.Corners" xml:space="preserve"><value>Rogi</value></data>
+  <data name="Theme.Corners.round" xml:space="preserve"><value>Okrągłe (pigułka)</value></data>
+  <data name="Theme.Corners.soft" xml:space="preserve"><value>Łagodne</value></data>
+  <data name="Theme.Reset" xml:space="preserve"><value>Przywróć domyślny wygląd</value></data>
 </root>
