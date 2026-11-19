@@ -10,6 +10,27 @@ public static class GameSources
     public const string Steam = "steam";
     public const string Epic = "epic";
     public const string Gog = "gog";
+    public const string Riot = "riot";
+    public const string Blizzard = "battlenet";
+    public const string Ubisoft = "ubisoft";
+    public const string Ea = "ea";
+    public const string Rockstar = "rockstar";
+    public const string Minecraft = "minecraft";
+
+    /// <summary>"Steam", "Battle.net" … for the tile subtitle.</summary>
+    public static string DisplayName(string source) => source switch
+    {
+        Steam => "Steam",
+        Epic => "Epic Games",
+        Gog => "GOG",
+        Riot => "Riot Games",
+        Blizzard => "Battle.net",
+        Ubisoft => "Ubisoft Connect",
+        Ea => "EA app",
+        Rockstar => "Rockstar Games",
+        Minecraft => "Minecraft",
+        _ => source,
+    };
 }
 
 /// <summary>
@@ -24,7 +45,17 @@ public sealed record InstalledGame(
     string Launch,
     string? WorkingDir = null,
     string? Image = null,
-    DateTimeOffset? LastPlayed = null);
+    DateTimeOffset? LastPlayed = null,
+    string? LaunchArgs = null);
+
+/// <summary>One entry of the Windows "installed apps" list (the Uninstall registry keys).</summary>
+public sealed record UninstallEntry(
+    string Key,
+    string? Name,
+    string? Publisher,
+    string? InstallLocation,
+    string? DisplayIcon,
+    string? UninstallString);
 
 /// <summary>Valve's KeyValues text format (libraryfolders.vdf, appmanifest_*.acf): quoted keys, values and { } blocks.</summary>
 public sealed class Vdf
@@ -223,6 +254,178 @@ public static class GameLibrary
             Path.Combine(libraryPath.TrimEnd('\\', '/'), "steamapps", "common", dir),
             "steam://rungameid/" + id,
             LastPlayed: played);
+    }
+
+    /// <summary>Battle.net product codes (uid in the uninstaller → battlenet:// launch code).</summary>
+    private static readonly Dictionary<string, string> BlizzardCodes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["prometheus"] = "Pro", ["wow"] = "WoW", ["wow_classic"] = "WoWC", ["wow_classic_era"] = "WoWC", ["fenris"] = "Fen",
+        ["hs_beta"] = "WTCG", ["diablo3"] = "D3", ["s2"] = "S2", ["s1"] = "S1", ["heroes"] = "Hero", ["w3"] = "W3",
+        ["osi"] = "OSI", ["anbs"] = "ANBS", ["odin"] = "ODIN", ["viper"] = "VIPR", ["lazarus"] = "LAZR", ["fore"] = "FORE",
+        ["aqua"] = "AQUA", ["auks"] = "AUKS", ["zeus"] = "ZEUS", ["rtro"] = "RTRO", ["wlby"] = "WLBY",
+    };
+
+    private static readonly HashSet<string> LauncherNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Battle.net", "EA app", "Origin", "Rockstar Games Launcher", "Rockstar Games SDK", "Rockstar Games Social Club",
+        "Ubisoft Connect", "Uplay", "Riot Client", "Riot Vanguard",
+    };
+
+    /// <summary>"C:\x\game.ico,0" or "\"C:\x\game.exe\"" → the file path.</summary>
+    public static string? IconPath(string? displayIcon)
+    {
+        if (string.IsNullOrWhiteSpace(displayIcon))
+        {
+            return null;
+        }
+
+        var s = displayIcon.Trim();
+        var comma = s.LastIndexOf(',');
+        if (comma > 2 && int.TryParse(s[(comma + 1)..].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+        {
+            s = s[..comma];
+        }
+
+        s = s.Trim().Trim('"').Replace('/', '\\');
+        return s.Length == 0 ? null : s;
+    }
+
+    /// <summary>The program at the start of a command line ("\"C:\a b\x.exe\" --arg" → C:\a b\x.exe).</summary>
+    public static string? CommandExe(string? command)
+    {
+        if (string.IsNullOrWhiteSpace(command))
+        {
+            return null;
+        }
+
+        var s = command.Trim();
+        if (s.StartsWith('"'))
+        {
+            var end = s.IndexOf('"', 1);
+            return end > 1 ? s[1..end] : null;
+        }
+
+        var exe = s.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+        return exe > 0 ? s[..(exe + 4)] : s.Split(' ')[0];
+    }
+
+    /// <summary>
+    /// Games from other launchers, found in the installed apps list: Riot (VALORANT, League …), Battle.net, Ubisoft
+    /// Connect, the EA app, Rockstar and Minecraft. Launchers themselves and Steam/Epic/GOG entries (read elsewhere)
+    /// give null. <paramref name="exists"/> checks files (the installed list may point to deleted games).
+    /// </summary>
+    public static InstalledGame? FromUninstall(UninstallEntry e, Func<string, bool> exists)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        ArgumentNullException.ThrowIfNull(exists);
+        var name = e.Name?.Trim();
+        if (string.IsNullOrEmpty(name) || LauncherNames.Contains(name))
+        {
+            return null;
+        }
+
+        var dir = e.InstallLocation?.Trim().Trim('"').Replace('/', '\\').TrimEnd('\\') ?? "";
+        var icon = IconPath(e.DisplayIcon);
+        var publisher = e.Publisher ?? "";
+
+        // Riot: key "Riot Game valorant.live", started through the Riot Client.
+        if (e.Key.StartsWith("Riot Game ", StringComparison.Ordinal))
+        {
+            var product = e.Key["Riot Game ".Length..];
+            var dot = product.IndexOf('.');
+            var client = CommandExe(e.UninstallString);
+            if (dot <= 0 || client is null || !exists(client))
+            {
+                return null;
+            }
+
+            return new InstalledGame(GameSources.Riot, product, name, dir, client, Image: icon,
+                LaunchArgs: $"--launch-product={product[..dot]} --launch-patchline={product[(dot + 1)..]}");
+        }
+
+        // Ubisoft Connect: key "Uplay Install 1234".
+        if (e.Key.StartsWith("Uplay Install ", StringComparison.Ordinal))
+        {
+            var id = e.Key["Uplay Install ".Length..].Trim();
+            return dir.Length > 0 && exists(dir)
+                ? new InstalledGame(GameSources.Ubisoft, id, name, dir, $"uplay://launch/{id}/0", Image: icon)
+                : null;
+        }
+
+        if (publisher.Contains("Blizzard", StringComparison.OrdinalIgnoreCase))
+        {
+            var uid = Arg(e.UninstallString, "--uid=");
+            var exe = icon is not null && icon.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? icon : null;
+            if (dir.Length == 0 || !exists(dir))
+            {
+                return null;
+            }
+
+            var launch = uid is not null && BlizzardCodes.TryGetValue(uid, out var code) ? "battlenet://" + code : exe;
+            return launch is null ? null : new InstalledGame(GameSources.Blizzard, uid ?? name, name, dir, launch, Image: icon);
+        }
+
+        if (publisher.Contains("Mojang", StringComparison.OrdinalIgnoreCase) && name.Contains("Minecraft", StringComparison.OrdinalIgnoreCase))
+        {
+            var exe = Path.Combine(dir, "MinecraftLauncher.exe");
+            return exists(exe) ? new InstalledGame(GameSources.Minecraft, "minecraft", "Minecraft", dir, exe, dir, exe) : null;
+        }
+
+        var source = publisher.Contains("Electronic Arts", StringComparison.OrdinalIgnoreCase) ? GameSources.Ea
+            : publisher.Contains("Rockstar Games", StringComparison.OrdinalIgnoreCase) ? GameSources.Rockstar
+            : null;
+        if (source is not null && icon is not null && icon.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && exists(icon) && dir.Length > 0)
+        {
+            return new InstalledGame(source, e.Key, name, dir, icon, dir, icon);
+        }
+
+        return null;
+    }
+
+    private static string? Arg(string? command, string prefix)
+    {
+        if (command is null)
+        {
+            return null;
+        }
+
+        var i = command.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
+        if (i < 0)
+        {
+            return null;
+        }
+
+        var rest = command[(i + prefix.Length)..].TrimStart('"');
+        var end = rest.IndexOfAny([' ', '"']);
+        return end < 0 ? rest : rest[..end];
+    }
+
+    /// <summary>
+    /// The best cover among the files Steam caches for an app (paths relative to its cache folder; newer Steam keeps
+    /// localised copies in sub-folders): the wide header first, then the hero picture. Null when there is none.
+    /// </summary>
+    public static string? PickSteamImage(IEnumerable<string> files)
+    {
+        static int Rank(string file)
+        {
+            var name = Path.GetFileName(file).ToLowerInvariant();
+            if (!name.EndsWith(".jpg", StringComparison.Ordinal) && !name.EndsWith(".png", StringComparison.Ordinal))
+            {
+                return -1;
+            }
+
+            return name switch
+            {
+                "header.jpg" => 6,
+                _ when name.EndsWith("_header.jpg", StringComparison.Ordinal) && !name.StartsWith("library", StringComparison.Ordinal) => 5,
+                _ when name.StartsWith("library_header", StringComparison.Ordinal) => 4,
+                "library_hero.jpg" => 3,
+                _ when name.StartsWith("library_hero", StringComparison.Ordinal) && !name.Contains("blur", StringComparison.Ordinal) => 2,
+                _ => -1,
+            };
+        }
+
+        return files.Select(f => (File: f, Rank: Rank(f))).Where(x => x.Rank > 0).OrderByDescending(x => x.Rank).Select(x => x.File).FirstOrDefault();
     }
 
     /// <summary>Cover images Steam caches for an app, best first (newer and older cache layouts).</summary>

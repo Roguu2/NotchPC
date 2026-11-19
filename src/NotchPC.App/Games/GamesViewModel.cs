@@ -148,7 +148,7 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
         var g = tile.Game;
         try
         {
-            Process.Start(new ProcessStartInfo(g.Launch)
+            Process.Start(new ProcessStartInfo(g.Launch, g.LaunchArgs ?? "")
             {
                 UseShellExecute = true,
                 WorkingDirectory = g.WorkingDir ?? "",
@@ -193,14 +193,6 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
             : null;
     }
 
-    private static string SourceName(string source) => source switch
-    {
-        GameSources.Steam => "Steam",
-        GameSources.Epic => "Epic Games",
-        GameSources.Gog => "GOG",
-        _ => source,
-    };
-
     private static async Task LoadImageAsync(GameTile tile)
     {
         if (tile.Game.Image is not { } path)
@@ -210,7 +202,7 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
 
         if (path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
         {
-            tile.Icon = await ShellImageLoader.LoadAsync(path, 48, iconOnly: true).ConfigureAwait(true);
+            tile.Icon = await ShellImageLoader.LoadAsync(path, 128, iconOnly: true).ConfigureAwait(true);
             return;
         }
 
@@ -230,8 +222,10 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
     {
         try
         {
-            var frame = BitmapDecoder.Create(new Uri(path), BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad).Frames[0];
-            if (frame.PixelWidth <= 64)
+            // An .ico holds several sizes: take the biggest (sharp icon and a smooth blurred backdrop).
+            var frame = BitmapDecoder.Create(new Uri(path), BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad).Frames
+                .OrderByDescending(f => f.PixelWidth).First();
+            if (frame.PixelWidth <= 64 || path.EndsWith(".ico", StringComparison.OrdinalIgnoreCase))
             {
                 frame.Freeze();
                 return (frame, true);
@@ -273,7 +267,7 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
         foreach (var tile in Games)
         {
             var minutes = GameSessions.MinutesSince(history, weekStart, tile.Name);
-            tile.Subtitle = minutes >= 1 ? Loc.Format("Games.Game.Week", GameSessions.Duration(minutes)) : SourceName(tile.Game.Source);
+            tile.Subtitle = minutes >= 1 ? Loc.Format("Games.Game.Week", GameSessions.Duration(minutes)) : GameSources.DisplayName(tile.Game.Source);
         }
 
         Raise(nameof(WeekText));

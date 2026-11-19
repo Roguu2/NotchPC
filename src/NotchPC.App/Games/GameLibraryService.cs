@@ -48,12 +48,69 @@ internal sealed class GameLibraryService
     private static IReadOnlyList<InstalledGame> Scan()
     {
         var list = new List<InstalledGame>();
-        Try("Steam", () => Steam(list));
+        var installed = new List<UninstallEntry>();
+        Try("installed apps", () => installed.AddRange(UninstallEntries()));
+        Try("Steam", () => Steam(list, installed));
         Try("Epic", () => Epic(list));
-        Try("GOG", () => Gog(list));
-        AppLog.Info($"Game library: {list.Count} games");
+        Try("GOG", () => Gog(list, installed));
+        Try("other launchers", () =>
+        {
+            foreach (var e in installed)
+            {
+                if (GameLibrary.FromUninstall(e, p => File.Exists(p) || Directory.Exists(p)) is { } game)
+                {
+                    list.Add(game);
+                }
+            }
+        });
+        AppLog.Info($"Game library: {list.Count} games ({string.Join(", ", list.GroupBy(g => g.Source).Select(g => $"{g.Key} {g.Count()}"))})");
         return GameLibrary.Merge(list);
     }
+
+    /// <summary>The Windows installed-apps list (machine and user, 64- and 32-bit views).</summary>
+    private static List<UninstallEntry> UninstallEntries()
+    {
+        var result = new List<UninstallEntry>();
+        (RegistryKey Root, string Path)[] places =
+        [
+            (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+            (Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
+            (Registry.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+        ];
+        foreach (var (root, path) in places)
+        {
+            using var list = root.OpenSubKey(path);
+            if (list is null)
+            {
+                continue;
+            }
+
+            foreach (var name in list.GetSubKeyNames())
+            {
+                using var k = list.OpenSubKey(name);
+                if (k is null)
+                {
+                    continue;
+                }
+
+                result.Add(new UninstallEntry(
+                    name,
+                    k.GetValue("DisplayName") as string,
+                    k.GetValue("Publisher") as string,
+                    k.GetValue("InstallLocation") as string,
+                    k.GetValue("DisplayIcon") as string,
+                    k.GetValue("UninstallString") as string));
+            }
+        }
+
+        return result;
+    }
+
+    private static string? IconOf(List<UninstallEntry> installed, string key) =>
+        installed.FirstOrDefault(e => string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase)) is { } e
+        && GameLibrary.IconPath(e.DisplayIcon) is { } icon && File.Exists(icon)
+            ? icon
+            : null;
 
     private static void Try(string source, Action read)
     {
@@ -67,7 +124,7 @@ internal sealed class GameLibraryService
         }
     }
 
-    private static void Steam(List<InstalledGame> list)
+    private static void Steam(List<InstalledGame> list, List<UninstallEntry> installed)
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
         if (key?.GetValue("SteamPath") is not string { Length: > 0 } raw)
@@ -90,7 +147,12 @@ internal sealed class GameLibraryService
             {
                 if (GameLibrary.SteamGame(ReadOrEmpty(acf), library) is { } game)
                 {
-                    list.Add(game with { Image = GameLibrary.SteamImageCandidates(steam, game.Id).FirstOrDefault(File.Exists) ?? SteamIcon(steam, game.Id) });
+                    // Cover (also the localised copies in sub-folders), else Steam's .ico of the game, else its tiny .jpg.
+                    var image = GameLibrary.SteamImageCandidates(steam, game.Id).FirstOrDefault(File.Exists)
+                                ?? SteamCover(steam, game.Id)
+                                ?? IconOf(installed, "Steam App " + game.Id)
+                                ?? SteamIcon(steam, game.Id);
+                    list.Add(game with { Image = image });
                 }
             }
         }
@@ -113,7 +175,7 @@ internal sealed class GameLibraryService
         }
     }
 
-    private static void Gog(List<InstalledGame> list)
+    private static void Gog(List<InstalledGame> list, List<UninstallEntry> installed)
     {
         foreach (var path in new[] { @"SOFTWARE\WOW6432Node\GOG.com\Games", @"SOFTWARE\GOG.com\Games" })
         {
@@ -134,10 +196,17 @@ internal sealed class GameLibraryService
                 var game = GameLibrary.GogGame(id, g.GetValue("gameName") as string, g.GetValue("path") as string, g.GetValue("exe") as string, g.GetValue("workingDir") as string);
                 if (game is not null && File.Exists(game.Launch))
                 {
-                    list.Add(game);
+                    list.Add(game with { Image = IconOf(installed, id + "_is1") ?? game.Image });
                 }
             }
         }
+    }
+
+    /// <summary>Newer Steam keeps covers in hashed, per-language sub-folders of the app's cache folder.</summary>
+    private static string? SteamCover(string steam, string appId)
+    {
+        var dir = Path.Combine(steam, "appcache", "librarycache", appId);
+        return Directory.Exists(dir) ? GameLibrary.PickSteamImage(Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories)) : null;
     }
 
     /// <summary>Without a cover Steam's cache still has the game's small icon (a .jpg with a hashed name).</summary>
