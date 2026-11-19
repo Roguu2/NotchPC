@@ -136,6 +136,10 @@ public sealed class SettingsStore
             s.Widgets.WeatherLongitude = null;
         }
 
+        s.Widgets.GameFavorites ??= [];
+        s.Widgets.GameHidden ??= [];
+        s.Widgets.GameSort = NotchPC.Core.Games.GameSortModes.Normalize(s.Widgets.GameSort);
+
         // Tabs that became desktop widgets: a tab that was on becomes a widget that is on (once: the ids go away below).
         foreach (var tab in s.Tabs ?? [])
         {

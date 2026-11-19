@@ -30,16 +30,42 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Small round button on a game picture (favourite, hide) -->
+        <Style x:Key="TileAction" TargetType="Button" BasedOn="{StaticResource NotchSmallIconButton}">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Margin" Value="3,0,0,0" />
+            <Setter Property="Background" Value="#B3141416" />
+            <Setter Property="Foreground" Value="{StaticResource IslandForeground}" />
+        </Style>
     </UserControl.Resources>
 
     <DockPanel>
         <Grid DockPanel.Dock="Top" Margin="0,-4,0,6">
             <StackPanel>
                 <TextBlock Text="{loc:Tr Tab.games}" FontSize="13" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding WeekText}" FontSize="11" Foreground="{StaticResource IslandForegroundMuted}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding WeekText}" FontSize="11" Foreground="{StaticResource IslandForegroundMuted}" TextTrimming="CharacterEllipsis"
+                           Margin="0,0,84,0" />
             </StackPanel>
-            <Button Style="{StaticResource NotchSmallIconButton}" FontSize="12" Content="&#xE72C;" HorizontalAlignment="Right" VerticalAlignment="Top"
-                    Click="OnRefresh" ToolTip="{loc:Tr Games.Refresh}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button FontSize="12" Content="&#xE7B3;" Click="OnShowHidden" ToolTip="{loc:Tr Games.ShowHidden}"
+                        Visibility="{Binding HasHidden, Converter={StaticResource BoolToVis}}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource NotchSmallIconButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowHidden}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource NotchAccent}" />
+                                    <Setter Property="Background" Value="#26FFFFFF" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Style="{StaticResource NotchSmallIconButton}" FontSize="12" Content="&#xE8CB;" Click="OnSort" ToolTip="{Binding SortText}" />
+                <Button Style="{StaticResource NotchSmallIconButton}" FontSize="12" Content="&#xE72C;" Click="OnRefresh" ToolTip="{loc:Tr Games.Refresh}" />
+            </StackPanel>
         </Grid>
 
         <Border DockPanel.Dock="Top" CornerRadius="10" Background="#14FFFFFF" Padding="10,6" Margin="0,0,0,6"
@@ -60,6 +86,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
+                            <Grid x:Name="Root">
                             <Button Style="{StaticResource GameTile}" Tag="{Binding}" Click="OnLaunch" ToolTip="{Binding Name}">
                                 <StackPanel>
                                     <!-- Picture: the cover, or for games with only an icon a blurred, darkened copy of the
@@ -86,6 +113,37 @@
                                                Foreground="{StaticResource IslandForegroundDim}" />
                                 </StackPanel>
                             </Button>
+
+                            <!-- Favourite badge (always), and on hover: star + hide/restore -->
+                            <Border x:Name="Badge" Width="18" Height="18" CornerRadius="9" Background="#B3141416" Margin="6,6,0,0"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" Visibility="Collapsed">
+                                <TextBlock Text="&#xE735;" FontFamily="{StaticResource IconFont}" FontSize="9" Foreground="#FFFFD60A"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="0,6,6,0" Visibility="Hidden">
+                                <Button x:Name="Star" Style="{StaticResource TileAction}" Content="&#xE734;" Tag="{Binding}" Click="OnFavorite"
+                                        ToolTip="{loc:Tr Games.Favorite}" />
+                                <Button x:Name="Hide" Style="{StaticResource TileAction}" Content="&#xE711;" Tag="{Binding}" Click="OnHide"
+                                        ToolTip="{loc:Tr Games.Hide}" />
+                            </StackPanel>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <Trigger SourceName="Root" Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Actions" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                    <Setter TargetName="Badge" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Star" Property="Content" Value="&#xE735;" />
+                                    <Setter TargetName="Star" Property="Foreground" Value="#FFFFD60A" />
+                                    <Setter TargetName="Star" Property="ToolTip" Value="{loc:Tr Games.Unfavorite}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                                    <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+                                    <Setter TargetName="Hide" Property="Content" Value="&#xE7A7;" />
+                                    <Setter TargetName="Hide" Property="ToolTip" Value="{loc:Tr Games.Restore}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

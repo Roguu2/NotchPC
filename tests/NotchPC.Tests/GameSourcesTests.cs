@@ -37,6 +37,22 @@ public sealed class GameSourcesTests
             @"""C:\ProgramData\Battle.net\Agent\Blizzard Uninstaller.exe"" --lang=plPL --uid=prometheus --displayname=""Overwatch"""), Yes)!;
         Assert.Equal("battlenet://Pro", g.Launch);
         Assert.Equal(GameSources.Blizzard, g.Source);
+
+        var withLauncher = GameLibrary.FromUninstall(new UninstallEntry(
+            "Overwatch", "Overwatch", "Blizzard Entertainment", @"D:\wow\Overwatch", null, "x --uid=prometheus"), Yes, @"C:\BNet\Battle.net.exe")!;
+        Assert.Equal(@"C:\BNet\Battle.net.exe", withLauncher.Launch);
+        Assert.Equal("--exec=\"launch Pro\"", withLauncher.LaunchArgs);
+    }
+
+    [Fact]
+    public void Battle_net_path_comes_from_its_own_entry()
+    {
+        UninstallEntry[] entries =
+        [
+            new("Overwatch", "Overwatch", "Blizzard Entertainment", @"D:\wow\Overwatch", null, null),
+            new("Battle.net", "Battle.net", "Blizzard Entertainment", @"C:\Program Files (x86)\Battle.net", @"C:\Program Files (x86)\Battle.net\Battle.net.exe", null),
+        ];
+        Assert.Equal(@"C:\Program Files (x86)\Battle.net\Battle.net.exe", GameLibrary.BattleNetExe(entries));
     }
 
     [Fact]

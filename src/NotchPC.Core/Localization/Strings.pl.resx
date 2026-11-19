@@ -543,4 +543,12 @@
   <data name="Settings.Widgets.Apps" xml:space="preserve"><value>Skróty aplikacji</value></data>
   <data name="Settings.Widgets.Games" xml:space="preserve"><value>Gry i czas grania</value></data>
   <data name="Quick.Capture" xml:space="preserve"><value>Zrzuty ekranu</value></data>
+  <data name="Games.Sort.recent" xml:space="preserve"><value>Sortowanie: ostatnio grane (kliknij, aby zmienić)</value></data>
+  <data name="Games.Sort.name" xml:space="preserve"><value>Sortowanie: alfabetycznie (kliknij, aby zmienić)</value></data>
+  <data name="Games.Sort.playtime" xml:space="preserve"><value>Sortowanie: najwięcej grane (kliknij, aby zmienić)</value></data>
+  <data name="Games.Favorite" xml:space="preserve"><value>Dodaj do ulubionych (zawsze na górze)</value></data>
+  <data name="Games.Unfavorite" xml:space="preserve"><value>Usuń z ulubionych</value></data>
+  <data name="Games.Hide" xml:space="preserve"><value>Ukryj na liście</value></data>
+  <data name="Games.Restore" xml:space="preserve"><value>Przywróć na listę</value></data>
+  <data name="Games.ShowHidden" xml:space="preserve"><value>Pokaż ukryte gry (żeby je przywrócić)</value></data>
 </root>

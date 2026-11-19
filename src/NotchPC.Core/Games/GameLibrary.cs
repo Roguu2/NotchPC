@@ -314,7 +314,7 @@ public static class GameLibrary
     /// Connect, the EA app, Rockstar and Minecraft. Launchers themselves and Steam/Epic/GOG entries (read elsewhere)
     /// give null. <paramref name="exists"/> checks files (the installed list may point to deleted games).
     /// </summary>
-    public static InstalledGame? FromUninstall(UninstallEntry e, Func<string, bool> exists)
+    public static InstalledGame? FromUninstall(UninstallEntry e, Func<string, bool> exists, string? battleNetExe = null)
     {
         ArgumentNullException.ThrowIfNull(e);
         ArgumentNullException.ThrowIfNull(exists);
@@ -361,8 +361,16 @@ public static class GameLibrary
                 return null;
             }
 
-            var launch = uid is not null && BlizzardCodes.TryGetValue(uid, out var code) ? "battlenet://" + code : exe;
-            return launch is null ? null : new InstalledGame(GameSources.Blizzard, uid ?? name, name, dir, launch, Image: icon);
+            // Battle.net starts (and updates) its games itself: "Battle.net.exe --exec="launch Pro"" (a battlenet:// link
+            // only opens the launcher). Without the launcher's path, the link; without a known code, the game's exe.
+            if (uid is not null && BlizzardCodes.TryGetValue(uid, out var code))
+            {
+                return battleNetExe is not null && exists(battleNetExe)
+                    ? new InstalledGame(GameSources.Blizzard, uid, name, dir, battleNetExe, Image: icon, LaunchArgs: $"--exec=\"launch {code}\"")
+                    : new InstalledGame(GameSources.Blizzard, uid, name, dir, "battlenet://" + code, Image: icon);
+            }
+
+            return exe is null ? null : new InstalledGame(GameSources.Blizzard, uid ?? name, name, dir, exe, Path.GetDirectoryName(exe), icon);
         }
 
         if (publisher.Contains("Mojang", StringComparison.OrdinalIgnoreCase) && name.Contains("Minecraft", StringComparison.OrdinalIgnoreCase))
@@ -380,6 +388,25 @@ public static class GameLibrary
         }
 
         return null;
+    }
+
+    /// <summary>Battle.net.exe from the installed apps list (its own entry), or null.</summary>
+    public static string? BattleNetExe(IEnumerable<UninstallEntry> entries)
+    {
+        var bnet = entries.FirstOrDefault(e => string.Equals(e.Name?.Trim(), "Battle.net", StringComparison.OrdinalIgnoreCase)
+                                               && (e.Publisher ?? "").Contains("Blizzard", StringComparison.OrdinalIgnoreCase));
+        if (bnet is null)
+        {
+            return null;
+        }
+
+        if (IconPath(bnet.DisplayIcon) is { } icon && icon.EndsWith("Battle.net.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            return icon;
+        }
+
+        var dir = bnet.InstallLocation?.Trim().Trim('"');
+        return string.IsNullOrEmpty(dir) ? null : Path.Combine(dir, "Battle.net.exe");
     }
 
     private static string? Arg(string? command, string prefix)

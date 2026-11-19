@@ -119,6 +119,15 @@ public sealed class WidgetSettings
     /// <summary>App shortcuts card (was the notch's Apps tab).</summary>
     public bool AppsEnabled { get; set; }
 
+    /// <summary>Games pinned to the top of the games widget (GameOrder.Key, e.g. "steam:292030").</summary>
+    public List<string> GameFavorites { get; set; } = [];
+
+    /// <summary>Games left out of the games widget.</summary>
+    public List<string> GameHidden { get; set; } = [];
+
+    /// <summary>recent, name or playtime (GameSortModes).</summary>
+    public string GameSort { get; set; } = "recent";
+
     /// <summary>Installed games and play time card (was the notch's Games tab).</summary>
     public bool GamesEnabled { get; set; }
 

@@ -338,7 +338,7 @@ internal sealed class WidgetManager : IWidgetLayoutHost, IDisposable
             WidgetIds.Todo => (new TodoWidget(), new TodoViewModel()),
             WidgetIds.System => (new SystemWidget(), new SystemViewModel()),
             WidgetIds.Apps => (new AppsWidget(), new Apps.AppsViewModel(_settings)),
-            WidgetIds.Games => (new GamesWidget(), new Games.GamesViewModel(_games, _gameHistory)),
+            WidgetIds.Games => (new GamesWidget(), new Games.GamesViewModel(_games, _gameHistory, _settings)),
             _ => (new StatsWidget(), new StatsViewModel(_sensors)),
         };
 

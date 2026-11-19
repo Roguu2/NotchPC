@@ -16,6 +16,8 @@ internal sealed class GameTile : ObservableObject
     private ImageSource? _cover;
     private ImageSource? _icon;
     private string _subtitle = "";
+    private bool _favorite;
+    private bool _hidden;
 
     public GameTile(InstalledGame game) => Game = game;
 
@@ -55,28 +57,65 @@ internal sealed class GameTile : ObservableObject
 
     public bool ImageRequested { get; set; }
 
+    public bool IsFavorite
+    {
+        get => _favorite;
+        set => Set(ref _favorite, value);
+    }
+
+    /// <summary>Hidden from the list (shown dimmed only while "show hidden" is on).</summary>
+    public bool IsHidden
+    {
+        get => _hidden;
+        set => Set(ref _hidden, value);
+    }
+
     public void Replace(InstalledGame game) => Game = game;
 }
 
 /// <summary>
-/// The games desktop widget: installed games (Steam, Epic, GOG) to start with one click, most recently played first, play
-/// time this week and the last session (time, average and low FPS).
+/// The games desktop widget: installed games (Steam, Epic, GOG, Riot, Battle.net …) to start with one click, play time this
+/// week and the last session (time, average and low FPS). Favourites stay on top, games can be hidden, three sort orders.
 /// </summary>
 internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
 {
     private readonly GameLibraryService _library;
     private readonly GameHistoryStore _history;
+    private readonly SettingsService _settings;
     private readonly Dictionary<string, GameTile> _tiles = [];
+    private IReadOnlyList<InstalledGame> _all = [];
     private bool _loading;
+    private bool _showHidden;
 
-    public GamesViewModel(GameLibraryService library, GameHistoryStore history)
+    public GamesViewModel(GameLibraryService library, GameHistoryStore history, SettingsService settings)
     {
         _library = library;
         _history = history;
+        _settings = settings;
         _history.Changed += OnHistoryChanged;
+        _settings.Changed += OnSettingsChanged;
         RefreshTexts();
         _ = RefreshAsync();
     }
+
+    /// <summary>Hidden games appear (dimmed, with a restore button) while this is on.</summary>
+    public bool ShowHidden
+    {
+        get => _showHidden;
+        set
+        {
+            if (Set(ref _showHidden, value))
+            {
+                Arrange();
+            }
+        }
+    }
+
+    public bool HasHidden => W.GameHidden.Count > 0;
+
+    public string SortText => Loc.Get("Games.Sort." + GameSortModes.Normalize(W.GameSort));
+
+    private Core.Settings.WidgetSettings W => _settings.Current.Widgets;
 
     public ObservableCollection<GameTile> Games { get; } = [];
 
@@ -107,41 +146,22 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
         var games = await _library.GetAsync(fresh).ConfigureAwait(true);
         IsLoading = false;
 
-        var history = _history.Sessions;
-        var ordered = games
-            .Select(g => (Game: g, Last: Max(g.LastPlayed, GameSessions.LastPlayed(history, g.Name))))
-            .OrderByDescending(x => x.Last ?? DateTimeOffset.MinValue)
-            .ThenBy(x => x.Game.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(x => x.Game)
-            .ToList();
-
-        var keys = ordered.Select(Key).ToList();
-        if (!keys.SequenceEqual(Games.Select(t => Key(t.Game))))
-        {
-            Games.Clear();
-            foreach (var g in ordered)
-            {
-                if (!_tiles.TryGetValue(Key(g), out var tile))
-                {
-                    _tiles[Key(g)] = tile = new GameTile(g);
-                }
-                else
-                {
-                    tile.Replace(g);
-                }
-
-                Games.Add(tile);
-            }
-        }
-
-        Raise(nameof(IsEmpty));
-        RefreshTexts();
+        _all = games;
+        Arrange();
         foreach (var tile in Games.Where(t => !t.ImageRequested))
         {
             tile.ImageRequested = true;
             _ = LoadImageAsync(tile);
         }
     }
+
+    public void ToggleFavorite(GameTile tile) =>
+        _settings.Update(x => x.Widgets.GameFavorites = GameOrder.Toggle(x.Widgets.GameFavorites, GameOrder.Key(tile.Game)));
+
+    public void ToggleHidden(GameTile tile) =>
+        _settings.Update(x => x.Widgets.GameHidden = GameOrder.Toggle(x.Widgets.GameHidden, GameOrder.Key(tile.Game)));
+
+    public void CycleSort() => _settings.Update(x => x.Widgets.GameSort = GameSortModes.Next(x.Widgets.GameSort));
 
     public static void Launch(GameTile tile)
     {
@@ -164,6 +184,7 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
     public override void Dispose()
     {
         _history.Changed -= OnHistoryChanged;
+        _settings.Changed -= OnSettingsChanged;
         base.Dispose();
     }
 
@@ -177,12 +198,62 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
 
     protected override void OnCulture() => RefreshTexts();
 
-    private void OnHistoryChanged(object? sender, EventArgs e) => RefreshTexts();
+    private void OnHistoryChanged(object? sender, EventArgs e) => Arrange();
 
-    private static string Key(InstalledGame g) => g.Source + ":" + g.Id;
+    private void OnSettingsChanged(object? sender, EventArgs e)
+    {
+        if (W.GameHidden.Count == 0 && _showHidden)
+        {
+            _showHidden = false; // nothing left to restore
+            Raise(nameof(ShowHidden));
+        }
 
-    private static DateTimeOffset? Max(DateTimeOffset? a, DateTimeOffset? b) =>
-        a is null ? b : b is null ? a : a > b ? a : b;
+        Arrange();
+    }
+
+    /// <summary>Puts the tiles in order (favourites, sort mode, hidden) without reading the libraries again.</summary>
+    private void Arrange()
+    {
+        var w = W;
+        var ordered = GameOrder.Arrange(_all, _history.Sessions, w.GameSort, w.GameFavorites, w.GameHidden, _showHidden);
+        var favorites = new HashSet<string>(w.GameFavorites, StringComparer.OrdinalIgnoreCase);
+        var hidden = new HashSet<string>(w.GameHidden, StringComparer.OrdinalIgnoreCase);
+        var keys = ordered.Select(GameOrder.Key).ToList();
+        if (!keys.SequenceEqual(Games.Select(t => GameOrder.Key(t.Game))))
+        {
+            Games.Clear();
+            foreach (var g in ordered)
+            {
+                if (!_tiles.TryGetValue(GameOrder.Key(g), out var tile))
+                {
+                    _tiles[GameOrder.Key(g)] = tile = new GameTile(g);
+                }
+                else
+                {
+                    tile.Replace(g);
+                }
+
+                Games.Add(tile);
+            }
+        }
+
+        foreach (var tile in Games)
+        {
+            var key = GameOrder.Key(tile.Game);
+            tile.IsFavorite = favorites.Contains(key);
+            tile.IsHidden = hidden.Contains(key);
+        }
+
+        Raise(nameof(IsEmpty));
+        Raise(nameof(HasHidden));
+        Raise(nameof(SortText));
+        RefreshTexts();
+        foreach (var tile in Games.Where(t => !t.ImageRequested))
+        {
+            tile.ImageRequested = true;
+            _ = LoadImageAsync(tile);
+        }
+    }
 
     /// <summary>"avg 87 FPS · low 61", or null without readings.</summary>
     private static string? FpsText(GameSession s)

@@ -370,4 +370,30 @@ public partial class GamesWidget : UserControl
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => _ = ViewModel?.RefreshAsync(fresh: true);
+
+    private void OnSort(object sender, RoutedEventArgs e) => ViewModel?.CycleSort();
+
+    private void OnShowHidden(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.ShowHidden = !vm.ShowHidden;
+        }
+    }
+
+    private void OnFavorite(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is Games.GameTile tile)
+        {
+            ViewModel?.ToggleFavorite(tile);
+        }
+    }
+
+    private void OnHide(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is Games.GameTile tile)
+        {
+            ViewModel?.ToggleHidden(tile);
+        }
+    }
 }

@@ -55,9 +55,10 @@ internal sealed class GameLibraryService
         Try("GOG", () => Gog(list, installed));
         Try("other launchers", () =>
         {
+            var battleNet = GameLibrary.BattleNetExe(installed);
             foreach (var e in installed)
             {
-                if (GameLibrary.FromUninstall(e, p => File.Exists(p) || Directory.Exists(p)) is { } game)
+                if (GameLibrary.FromUninstall(e, p => File.Exists(p) || Directory.Exists(p), battleNet) is { } game)
                 {
                     list.Add(game);
                 }
