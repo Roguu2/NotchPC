@@ -125,8 +125,11 @@ public sealed class WidgetSettings
     /// <summary>Games left out of the games widget.</summary>
     public List<string> GameHidden { get; set; } = [];
 
-    /// <summary>recent, name or playtime (GameSortModes).</summary>
+    /// <summary>recent, name, playtime or custom (GameSortModes).</summary>
     public string GameSort { get; set; } = "recent";
+
+    /// <summary>The user's own order of the games (keys), used by the custom sort.</summary>
+    public List<string> GameOrder { get; set; } = [];
 
     /// <summary>Installed games and play time card (was the notch's Games tab).</summary>
     public bool GamesEnabled { get; set; }

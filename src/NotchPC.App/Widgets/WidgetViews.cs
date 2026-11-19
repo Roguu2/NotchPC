@@ -277,7 +277,11 @@ public partial class AppsWidget : UserControl
 {
     private const double CompactHeight = 176;
 
-    public AppsWidget() => InitializeComponent();
+    public AppsWidget()
+    {
+        InitializeComponent();
+        _ = new Controls.DragReorder<Apps.AppTile>(List, _ => true, (d, t, after) => ViewModel?.Move(d, t, after));
+    }
 
     private Apps.AppsViewModel? ViewModel => DataContext as Apps.AppsViewModel;
 
@@ -333,6 +337,7 @@ public partial class GamesWidget : UserControl
     {
         InitializeComponent();
         SizeChanged += (_, _) => Fit();
+        _ = new Controls.DragReorder<Games.GameTile>(List, _ => true, (d, t, after) => ViewModel?.Move(d, t, after));
     }
 
     private Games.GamesViewModel? ViewModel => DataContext as Games.GamesViewModel;

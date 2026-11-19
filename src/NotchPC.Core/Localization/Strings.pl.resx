@@ -55,7 +55,7 @@
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Chowaj przy aplikacjach pełnoekranowych</value></data>
   <data name="Settings.HideOnFullscreen.Hint" xml:space="preserve"><value>Gry, filmy i przeglądarka w trybie F11 na monitorze notcha nie będą zasłaniane.</value></data>
   <data name="Settings.Tabs" xml:space="preserve"><value>Zakładki</value></data>
-  <data name="Settings.Tabs.Hint" xml:space="preserve"><value>Wybierz, które zakładki są w notchu, i ich kolejność (strzałki). Pierwsze 9 jest na pasku, reszta pod „Więcej”.</value></data>
+  <data name="Settings.Tabs.Hint" xml:space="preserve"><value>Wybierz, które zakładki są w notchu. Kolejność zmienisz strzałkami albo przeciągając ikony w samym notchu. Pierwsze 9 jest na pasku, reszta pod „Więcej”.</value></data>
   <data name="Settings.MoveUp" xml:space="preserve"><value>Przesuń wyżej</value></data>
   <data name="Settings.MoveDown" xml:space="preserve"><value>Przesuń niżej</value></data>
   <data name="Settings.About" xml:space="preserve"><value>O aplikacji</value></data>
@@ -551,4 +551,5 @@
   <data name="Games.Hide" xml:space="preserve"><value>Ukryj na liście</value></data>
   <data name="Games.Restore" xml:space="preserve"><value>Przywróć na listę</value></data>
   <data name="Games.ShowHidden" xml:space="preserve"><value>Pokaż ukryte gry (żeby je przywrócić)</value></data>
+  <data name="Games.Sort.custom" xml:space="preserve"><value>Sortowanie: własna kolejność – przeciągaj kafelki (kliknij, aby zmienić)</value></data>
 </root>

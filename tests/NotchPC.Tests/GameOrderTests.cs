@@ -48,6 +48,13 @@ public sealed class GameOrderTests
     }
 
     [Fact]
+    public void Own_order_then_new_games_by_recent()
+    {
+        var list = GameOrder.Arrange(Games, History, GameSortModes.Custom, [], [], false, ["steam:1", "steam:3"]);
+        Assert.Equal(["Witcher", "Slay the Spire", "Apex"], Names(list));
+    }
+
+    [Fact]
     public void Toggle_adds_and_removes()
     {
         var once = GameOrder.Toggle(null, "steam:1");
@@ -59,7 +66,8 @@ public sealed class GameOrderTests
     public void Sort_modes_cycle()
     {
         Assert.Equal(GameSortModes.Name, GameSortModes.Next(GameSortModes.Recent));
-        Assert.Equal(GameSortModes.Recent, GameSortModes.Next(GameSortModes.Playtime));
+        Assert.Equal(GameSortModes.Custom, GameSortModes.Next(GameSortModes.Playtime));
+        Assert.Equal(GameSortModes.Recent, GameSortModes.Next(GameSortModes.Custom));
         Assert.Equal(GameSortModes.Name, GameSortModes.Next("bogus"));
     }
 }

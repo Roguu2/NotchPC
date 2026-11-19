@@ -55,7 +55,7 @@
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Hide over fullscreen apps</value></data>
   <data name="Settings.HideOnFullscreen.Hint" xml:space="preserve"><value>Games, videos and F11 browser windows on the notch's monitor stay uncovered.</value></data>
   <data name="Settings.Tabs" xml:space="preserve"><value>Tabs</value></data>
-  <data name="Settings.Tabs.Hint" xml:space="preserve"><value>Choose which tabs appear in the notch and their order (arrows). The first 9 sit in the bar, the rest behind “More”.</value></data>
+  <data name="Settings.Tabs.Hint" xml:space="preserve"><value>Choose which tabs appear in the notch. Change the order with the arrows or by dragging the icons in the notch. The first 9 sit in the bar, the rest behind “More”.</value></data>
   <data name="Settings.MoveUp" xml:space="preserve"><value>Move up</value></data>
   <data name="Settings.MoveDown" xml:space="preserve"><value>Move down</value></data>
   <data name="Settings.About" xml:space="preserve"><value>About</value></data>
@@ -551,4 +551,5 @@
   <data name="Games.Hide" xml:space="preserve"><value>Hide from the list</value></data>
   <data name="Games.Restore" xml:space="preserve"><value>Show on the list again</value></data>
   <data name="Games.ShowHidden" xml:space="preserve"><value>Show hidden games (to restore them)</value></data>
+  <data name="Games.Sort.custom" xml:space="preserve"><value>Sorted by: your own order – drag the tiles (click to change)</value></data>
 </root>

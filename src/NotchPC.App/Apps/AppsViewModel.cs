@@ -51,6 +51,14 @@ internal sealed class AppsViewModel : NotchPC.App.Widgets.WidgetViewModel
         Rebuild();
     }
 
+    /// <summary>A shortcut dragged onto another (also the order on the phone).</summary>
+    public void Move(AppTile dragged, AppTile target, bool after)
+    {
+        _settings.Update(s => s.Apps.Shortcuts = NotchPC.Core.Layout.ListOrder.Move(
+            s.Apps.Shortcuts ?? [], dragged.Shortcut, target.Shortcut, after, ReferenceEqualityComparer.Instance as IEqualityComparer<AppShortcut>));
+        Rebuild();
+    }
+
     public static bool Launch(AppTile tile)
     {
         try

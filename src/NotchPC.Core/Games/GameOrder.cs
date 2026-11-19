@@ -7,7 +7,10 @@ public static class GameSortModes
     public const string Name = "name";
     public const string Playtime = "playtime";
 
-    public static IReadOnlyList<string> All { get; } = [Recent, Name, Playtime];
+    /// <summary>The user's own order (set by dragging the tiles).</summary>
+    public const string Custom = "custom";
+
+    public static IReadOnlyList<string> All { get; } = [Recent, Name, Playtime, Custom];
 
     /// <summary>The next mode for the sort button (an unknown mode counts as recent).</summary>
     public static string Next(string? mode)
@@ -39,7 +42,8 @@ public static class GameOrder
         string? mode,
         IEnumerable<string> favourites,
         IEnumerable<string> hidden,
-        bool showHidden)
+        bool showHidden,
+        IReadOnlyList<string>? customOrder = null)
     {
         var fav = new HashSet<string>(favourites, StringComparer.OrdinalIgnoreCase);
         var hide = new HashSet<string>(hidden, StringComparer.OrdinalIgnoreCase);
@@ -51,6 +55,10 @@ public static class GameOrder
             GameSortModes.Name => withFavourites.ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase),
             GameSortModes.Playtime => withFavourites
                 .ThenByDescending(g => history.Where(s => Same(s.Game, g.Name)).Sum(s => s.Minutes))
+                .ThenByDescending(g => LastPlayed(g, history) ?? DateTimeOffset.MinValue),
+            // Own order: as dragged; games not placed yet (new installs) after them, most recent first.
+            GameSortModes.Custom => withFavourites
+                .ThenBy(g => Position(customOrder, Key(g)))
                 .ThenByDescending(g => LastPlayed(g, history) ?? DateTimeOffset.MinValue),
             _ => withFavourites.ThenByDescending(g => LastPlayed(g, history) ?? DateTimeOffset.MinValue),
         };
@@ -74,6 +82,24 @@ public static class GameOrder
     {
         var mine = GameSessions.LastPlayed(history, g.Name);
         return mine is null ? g.LastPlayed : g.LastPlayed is null ? mine : mine > g.LastPlayed ? mine : g.LastPlayed;
+    }
+
+    private static int Position(IReadOnlyList<string>? order, string key)
+    {
+        if (order is null)
+        {
+            return int.MaxValue;
+        }
+
+        for (var i = 0; i < order.Count; i++)
+        {
+            if (string.Equals(order[i], key, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return int.MaxValue;
     }
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);

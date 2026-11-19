@@ -79,7 +79,7 @@
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{loc:Tr Widget.Apps.Title}" FontSize="13" FontWeight="SemiBold" Margin="0,-4,0,4" />
         <ScrollViewer Style="{StaticResource NotchScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False" HorizontalAlignment="Center">
+            <ItemsControl x:Name="List" ItemsSource="{Binding Tiles}" Focusable="False" HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel ItemWidth="66" ItemHeight="72" />

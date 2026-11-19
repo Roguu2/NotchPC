@@ -161,6 +161,19 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
     public void ToggleHidden(GameTile tile) =>
         _settings.Update(x => x.Widgets.GameHidden = GameOrder.Toggle(x.Widgets.GameHidden, GameOrder.Key(tile.Game)));
 
+    /// <summary>A tile dragged onto another: the list switches to the user's own order.</summary>
+    public void Move(GameTile dragged, GameTile target, bool after)
+    {
+        var shown = Games.Select(t => GameOrder.Key(t.Game)).ToList();
+        var moved = NotchPC.Core.Layout.ListOrder.Move(shown, GameOrder.Key(dragged.Game), GameOrder.Key(target.Game), after, StringComparer.OrdinalIgnoreCase);
+        _settings.Update(x =>
+        {
+            // Games not on screen now (hidden) keep their place after the visible ones.
+            x.Widgets.GameOrder = moved.Concat(x.Widgets.GameOrder.Where(k => !moved.Contains(k, StringComparer.OrdinalIgnoreCase))).ToList();
+            x.Widgets.GameSort = GameSortModes.Custom;
+        });
+    }
+
     public void CycleSort() => _settings.Update(x => x.Widgets.GameSort = GameSortModes.Next(x.Widgets.GameSort));
 
     public static void Launch(GameTile tile)
@@ -215,7 +228,7 @@ internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
     private void Arrange()
     {
         var w = W;
-        var ordered = GameOrder.Arrange(_all, _history.Sessions, w.GameSort, w.GameFavorites, w.GameHidden, _showHidden);
+        var ordered = GameOrder.Arrange(_all, _history.Sessions, w.GameSort, w.GameFavorites, w.GameHidden, _showHidden, w.GameOrder);
         var favorites = new HashSet<string>(w.GameFavorites, StringComparer.OrdinalIgnoreCase);
         var hidden = new HashSet<string>(w.GameHidden, StringComparer.OrdinalIgnoreCase);
         var keys = ordered.Select(GameOrder.Key).ToList();

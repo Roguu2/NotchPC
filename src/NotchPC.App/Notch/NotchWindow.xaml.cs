@@ -86,6 +86,7 @@ public partial class NotchWindow : Window
     private readonly ObservableCollection<NotchTab> _barTabs = [];
     private readonly ObservableCollection<NotchTab> _moreTabs = [];
     private readonly NotchTab _moreTab = new(NotchTab.MoreId);
+    private bool _reorderingTabs;
     private readonly DispatcherTimer _expandTimer;
     private readonly DispatcherTimer _collapseTimer;
     private readonly DispatcherTimer _miniOffTimer;
@@ -120,6 +121,7 @@ public partial class NotchWindow : Window
         Height = CollapsedCanvasExtraHeight + _settings.Current.Notch.TopOffset;
         TabBar.ItemsSource = _barTabs;
         MorePanel.ItemsSource = _moreTabs;
+
         Island.CornerRadius = new CornerRadius(IslandRadius); // the DP callback only fires on changes
         ExpandedContent.Width = ExpandedWidth - 2;
         MusicPanel.DataContext = music;
@@ -168,6 +170,7 @@ public partial class NotchWindow : Window
         _bannerTimer = new DispatcherTimer();
         _bannerTimer.Tick += (_, _) => EndBanner();
 
+        HookTabDragging();
         MouseEnter += OnPointerEnter;
         MouseLeave += OnPointerLeave;
         PreviewMouseLeftButtonDown += OnPreviewMouseDown;
@@ -583,9 +586,9 @@ public partial class NotchWindow : Window
 
     private void OnPointerLeave(object sender, MouseEventArgs e)
     {
-        if (_moving || _moveStart is not null)
+        if (_moving || _moveStart is not null || _reorderingTabs)
         {
-            return; // the window moves under the pointer while it is dragged
+            return; // the window moves under the pointer while it is dragged / a tab is being dragged
         }
 
         _expandTimer.Stop();
@@ -1231,6 +1234,33 @@ public partial class NotchWindow : Window
                        ?? _tabs.FirstOrDefault(t => t.Id != TabIds.Settings);
         Select(selected);
     }
+
+    /// <summary>Drag a tab (in the bar or behind "more") onto another to change the order; the gear and "more" stay put.</summary>
+    private void HookTabDragging()
+    {
+        foreach (var list in new ItemsControl[] { TabBar, MorePanel })
+        {
+            var reorder = new Controls.DragReorder<NotchTab>(list, t => t.Id is not (TabIds.Settings or NotchTab.MoreId), MoveTab, t => _tabs.IndexOf(t));
+            reorder.Started += (_, _) =>
+            {
+                _reorderingTabs = true;
+                _collapseTimer.Stop();
+            };
+            reorder.Ended += (_, _) =>
+            {
+                _reorderingTabs = false;
+                if (_expanded && !IsMouseOver)
+                {
+                    _collapseTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, _settings.Current.Notch.CollapseDelayMs));
+                    _collapseTimer.Start();
+                }
+            };
+        }
+    }
+
+    /// <summary>A tab dropped onto another: the order is saved in the settings (the bar rebuilds from it).</summary>
+    private void MoveTab(NotchTab dragged, NotchTab target, bool after) =>
+        _settings.Update(s => s.Tabs = NotchPC.Core.Layout.ListOrder.MoveBy(s.Tabs, t => t.Id, dragged.Id, target.Id, after));
 
     private void Select(NotchTab? tab)
     {
