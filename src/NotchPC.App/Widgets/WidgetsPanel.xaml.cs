@@ -31,6 +31,8 @@ internal sealed class WidgetsTabViewModel : ObservableObject
             Raise(nameof(StickyEnabled));
             Raise(nameof(TodoEnabled));
             Raise(nameof(SystemEnabled));
+            Raise(nameof(AppsEnabled));
+            Raise(nameof(GamesEnabled));
             Raise(nameof(Locked));
             Raise(nameof(GridMode));
         };
@@ -82,6 +84,18 @@ internal sealed class WidgetsTabViewModel : ObservableObject
     {
         get => _settings.Current.Widgets.SystemEnabled;
         set => _settings.Update(s => s.Widgets.SystemEnabled = value);
+    }
+
+    public bool AppsEnabled
+    {
+        get => _settings.Current.Widgets.AppsEnabled;
+        set => _settings.Update(s => s.Widgets.AppsEnabled = value);
+    }
+
+    public bool GamesEnabled
+    {
+        get => _settings.Current.Widgets.GamesEnabled;
+        set => _settings.Update(s => s.Widgets.GamesEnabled = value);
     }
 
     public bool GridMode

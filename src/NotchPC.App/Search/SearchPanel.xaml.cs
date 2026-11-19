@@ -4,19 +4,12 @@ using System.Windows.Input;
 
 namespace NotchPC.App.Search;
 
-/// <summary>Search tab of the notch: ↑/↓ choose, Enter runs, Esc clears.</summary>
+/// <summary>Calculator tab of the notch: ↑/↓ choose, Enter copies, Esc clears.</summary>
 public partial class SearchPanel : UserControl
 {
     public SearchPanel()
     {
         InitializeComponent();
-        IsVisibleChanged += (_, _) =>
-        {
-            if (IsVisible && Vm is { } vm)
-            {
-                _ = vm.WarmUpAsync();
-            }
-        };
     }
 
     /// <summary>The text box to give the keyboard to.</summary>

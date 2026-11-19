@@ -44,7 +44,7 @@
         </Style>
     </UserControl.Resources>
 
-    <UniformGrid Columns="5" Margin="0,4,0,0" VerticalAlignment="Center">
+    <UniformGrid Columns="6" Margin="0,4,0,0" VerticalAlignment="Center">
         <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,3" IsChecked="{Binding TimerEnabled}">
             <StackPanel>
                 <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xE916;" />
@@ -91,6 +91,18 @@
             <StackPanel>
                 <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xEDA2;" />
                 <TextBlock Style="{StaticResource ChipLabel}" Text="{loc:Tr Widget.Chip.System}" />
+            </StackPanel>
+        </ToggleButton>
+        <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,3" IsChecked="{Binding AppsEnabled}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xE71D;" />
+                <TextBlock Style="{StaticResource ChipLabel}" Text="{loc:Tr Widget.Chip.Apps}" />
+            </StackPanel>
+        </ToggleButton>
+        <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,3" IsChecked="{Binding GamesEnabled}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource ChipGlyph}" Text="&#xE7FC;" />
+                <TextBlock Style="{StaticResource ChipLabel}" Text="{loc:Tr Tab.games}" />
             </StackPanel>
         </ToggleButton>
         <ToggleButton Style="{StaticResource WidgetChip}" Margin="3,3" IsChecked="{Binding GridMode}" ToolTip="{loc:Tr Settings.Widgets.Layout.Hint}">

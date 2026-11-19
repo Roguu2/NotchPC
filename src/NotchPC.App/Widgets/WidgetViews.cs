@@ -272,3 +272,102 @@ public partial class SystemWidget : UserControl
 {
     public SystemWidget() => InitializeComponent();
 }
+
+public partial class AppsWidget : UserControl
+{
+    private const double CompactHeight = 176;
+
+    public AppsWidget() => InitializeComponent();
+
+    private Apps.AppsViewModel? ViewModel => DataContext as Apps.AppsViewModel;
+
+    protected override Size MeasureOverride(Size constraint)
+    {
+        var size = base.MeasureOverride(CompactMeasure.Limit(constraint, CompactHeight));
+        return double.IsInfinity(constraint.Height) ? size with { Height = CompactHeight } : size;
+    }
+
+    private void OnLaunch(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is Apps.AppTile tile)
+        {
+            Apps.AppsViewModel.Launch(tile);
+        }
+    }
+
+    private void OnRemove(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is Apps.AppTile tile)
+        {
+            ViewModel?.Remove(tile);
+        }
+    }
+
+    private void OnAdd(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = NotchPC.Core.Localization.Loc.Get("Apps.Add.Title"),
+            Filter = $"{NotchPC.Core.Localization.Loc.Get("Apps.Add.Filter")}|*.exe;*.lnk;*.url;*.appref-ms|{NotchPC.Core.Localization.Loc.Get("Apps.Add.AllFiles")}|*.*",
+            DereferenceLinks = false,
+            InitialDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs"),
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            vm.Add(dialog.FileName);
+        }
+    }
+}
+
+public partial class GamesWidget : UserControl
+{
+    private const double CompactHeight = 250;
+    private const double TileWidth = 100;
+
+    public GamesWidget()
+    {
+        InitializeComponent();
+        SizeChanged += (_, _) => Fit();
+    }
+
+    private Games.GamesViewModel? ViewModel => DataContext as Games.GamesViewModel;
+
+    protected override Size MeasureOverride(Size constraint)
+    {
+        var size = base.MeasureOverride(CompactMeasure.Limit(constraint, CompactHeight));
+        return double.IsInfinity(constraint.Height) ? size with { Height = CompactHeight } : size;
+    }
+
+    public static readonly DependencyProperty ColumnsProperty =
+        DependencyProperty.Register(nameof(Columns), typeof(int), typeof(GamesWidget), new PropertyMetadata(2));
+
+    /// <summary>Columns of game tiles: wider cards get more.</summary>
+    public int Columns
+    {
+        get => (int)GetValue(ColumnsProperty);
+        set => SetValue(ColumnsProperty, value);
+    }
+
+    private void Fit()
+    {
+        if (ActualWidth > 0)
+        {
+            Columns = Math.Max(2, (int)(ActualWidth / TileWidth));
+        }
+    }
+
+    private void OnLaunch(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is Games.GameTile tile)
+        {
+            Games.GamesViewModel.Launch(tile);
+        }
+    }
+
+    private void OnRefresh(object sender, RoutedEventArgs e) => _ = ViewModel?.RefreshAsync(fresh: true);
+}

@@ -27,7 +27,6 @@
   <data name="Tab.clipboard" xml:space="preserve"><value>Schowek</value></data>
   <data name="Tab.widgets" xml:space="preserve"><value>Widgety</value></data>
   <data name="Tab.quick-settings" xml:space="preserve"><value>Szybkie ustawienia</value></data>
-  <data name="Tab.apps" xml:space="preserve"><value>Aplikacje i zrzuty</value></data>
   <data name="Tab.phone" xml:space="preserve"><value>Pilot w telefonie</value></data>
   <data name="Tab.audio" xml:space="preserve"><value>Urządzenia audio</value></data>
   <data name="Tab.settings" xml:space="preserve"><value>Ustawienia</value></data>
@@ -497,20 +496,13 @@
   <data name="Settings.Live.Timer" xml:space="preserve"><value>Odliczanie timera skupienia</value></data>
   <data name="Settings.Live.Meeting" xml:space="preserve"><value>Spotkanie z kalendarza w ciągu 15 minut</value></data>
   <data name="Settings.Live.Recording" xml:space="preserve"><value>Nagrywanie ekranu (uruchomione z notcha) z czasem trwania</value></data>
-  <data name="Tab.search" xml:space="preserve"><value>Wyszukiwarka i kalkulator</value></data>
-  <data name="Tab.notes" xml:space="preserve"><value>Szybka notatka</value></data>
-  <data name="Notes.Count" xml:space="preserve"><value>Znaków: {0}</value></data>
-  <data name="Notes.Copy" xml:space="preserve"><value>Skopiuj wszystko</value></data>
-  <data name="Notes.Clear" xml:space="preserve"><value>Wyczyść notatkę</value></data>
-  <data name="Notes.Placeholder" xml:space="preserve"><value>Pisz cokolwiek – zapisuje się samo.</value></data>
-  <data name="Search.Placeholder" xml:space="preserve"><value>Szukaj aplikacji, licz, przeliczaj waluty…</value></data>
+  <data name="Tab.search" xml:space="preserve"><value>Kalkulator</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Licz albo przeliczaj waluty…</value></data>
   <data name="Search.Copy" xml:space="preserve"><value>Enter kopiuje wynik</value></data>
   <data name="Search.Currency.Source" xml:space="preserve"><value>Kurs średni NBP · Enter kopiuje</value></data>
-  <data name="Search.App" xml:space="preserve"><value>Aplikacja</value></data>
-  <data name="Search.Web" xml:space="preserve"><value>Szukaj w internecie: „{0}”</value></data>
-  <data name="Search.Hint" xml:space="preserve"><value>Spróbuj: spotify · 2*19,99 · 15 usd w pln · 200*15%</value></data>
-  <data name="Settings.SearchHotkey" xml:space="preserve"><value>Ctrl+Alt+Spacja otwiera wyszukiwarkę</value></data>
-  <data name="Settings.SearchHotkey.Hint" xml:space="preserve"><value>Z dowolnego miejsca: notch otwiera się na wyszukiwarce, gotowy do pisania.</value></data>
+  <data name="Search.Hint" xml:space="preserve"><value>Spróbuj: 2*19,99 · 15 usd w pln · 200*15%</value></data>
+  <data name="Settings.SearchHotkey" xml:space="preserve"><value>Ctrl+Alt+Spacja otwiera kalkulator</value></data>
+  <data name="Settings.SearchHotkey.Hint" xml:space="preserve"><value>Z dowolnego miejsca: notch otwiera się na kalkulatorze, gotowy do pisania.</value></data>
   <data name="Widget.Chip.Sticky" xml:space="preserve"><value>Karteczki</value></data>
   <data name="Widget.Chip.Todo" xml:space="preserve"><value>Zadania</value></data>
   <data name="Widget.Chip.System" xml:space="preserve"><value>System</value></data>
@@ -546,4 +538,9 @@
   <data name="Settings.Remote.Files" xml:space="preserve"><value>Pliki i schowek</value></data>
   <data name="Settings.Remote.Files.Hint" xml:space="preserve"><value>Telefon może wysyłać pliki (do Pobrane\NotchPC i na półkę) i tekst do schowka, pobierać pliki z półki i widzieć ostatnie teksty ze schowka, gdy otworzysz w nim zakładkę Pliki.</value></data>
   <data name="Tab.more" xml:space="preserve"><value>Więcej</value></data>
+  <data name="Widget.Chip.Apps" xml:space="preserve"><value>Aplikacje</value></data>
+  <data name="Widget.Apps.Title" xml:space="preserve"><value>Aplikacje</value></data>
+  <data name="Settings.Widgets.Apps" xml:space="preserve"><value>Skróty aplikacji</value></data>
+  <data name="Settings.Widgets.Games" xml:space="preserve"><value>Gry i czas grania</value></data>
+  <data name="Quick.Capture" xml:space="preserve"><value>Zrzuty ekranu</value></data>
 </root>

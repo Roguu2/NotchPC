@@ -136,6 +136,19 @@ public sealed class SettingsStore
             s.Widgets.WeatherLongitude = null;
         }
 
+        // Tabs that became desktop widgets: a tab that was on becomes a widget that is on (once: the ids go away below).
+        foreach (var tab in s.Tabs ?? [])
+        {
+            if (tab is { Enabled: true, Id: TabIds.RetiredApps })
+            {
+                s.Widgets.AppsEnabled = true;
+            }
+            else if (tab is { Enabled: true, Id: TabIds.RetiredGames })
+            {
+                s.Widgets.GamesEnabled = true;
+            }
+        }
+
         s.Tabs = NormalizeTabs(s.Tabs);
         return s;
     }

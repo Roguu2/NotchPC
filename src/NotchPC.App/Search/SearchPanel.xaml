@@ -23,11 +23,8 @@
                                     <ColumnDefinition Width="28" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Grid Width="22" Height="22" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="15" HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" Visibility="{Binding HasIcon, Converter={StaticResource InverseBoolToVis}}" />
-                                    <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
-                                </Grid>
+                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="15" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Foreground="{StaticResource IslandForegroundMuted}"
@@ -48,7 +45,7 @@
             </ItemsControl>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="24" HorizontalAlignment="Center"
+                <TextBlock Text="&#xE8EF;" FontFamily="{StaticResource IconFont}" FontSize="24" HorizontalAlignment="Center"
                            Foreground="{StaticResource IslandForegroundDim}" />
                 <TextBlock Text="{loc:Tr Search.Hint}" FontSize="12" Margin="0,8,0,0" HorizontalAlignment="Center" TextAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="360" Foreground="{StaticResource IslandForegroundMuted}" />

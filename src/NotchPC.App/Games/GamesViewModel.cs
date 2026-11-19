@@ -59,25 +59,23 @@ internal sealed class GameTile : ObservableObject
 }
 
 /// <summary>
-/// The "Games" tab: installed games (Steam, Epic, GOG) to start with one click, most recently played first, play
+/// The games desktop widget: installed games (Steam, Epic, GOG) to start with one click, most recently played first, play
 /// time this week and the last session (time, average and low FPS).
 /// </summary>
-internal sealed class GamesViewModel : ObservableObject
+internal sealed class GamesViewModel : NotchPC.App.Widgets.WidgetViewModel
 {
     private readonly GameLibraryService _library;
     private readonly GameHistoryStore _history;
-    private readonly Action _done;
     private readonly Dictionary<string, GameTile> _tiles = [];
     private bool _loading;
 
-    public GamesViewModel(GameLibraryService library, GameHistoryStore history, Action done)
+    public GamesViewModel(GameLibraryService library, GameHistoryStore history)
     {
         _library = library;
         _history = history;
-        _done = done;
-        _history.Changed += (_, _) => RefreshTexts();
-        Loc.CultureChanged += (_, _) => RefreshTexts();
+        _history.Changed += OnHistoryChanged;
         RefreshTexts();
+        _ = RefreshAsync();
     }
 
     public ObservableCollection<GameTile> Games { get; } = [];
@@ -145,7 +143,7 @@ internal sealed class GamesViewModel : ObservableObject
         }
     }
 
-    public void Launch(GameTile tile)
+    public static void Launch(GameTile tile)
     {
         var g = tile.Game;
         try
@@ -161,9 +159,25 @@ internal sealed class GamesViewModel : ObservableObject
         {
             AppLog.Error($"Starting {g.Name} failed", ex);
         }
-
-        _done();
     }
+
+    public override void Dispose()
+    {
+        _history.Changed -= OnHistoryChanged;
+        base.Dispose();
+    }
+
+    protected override void OnScreenChanged(bool onScreen)
+    {
+        if (onScreen)
+        {
+            _ = RefreshAsync(); // new installs, play time
+        }
+    }
+
+    protected override void OnCulture() => RefreshTexts();
+
+    private void OnHistoryChanged(object? sender, EventArgs e) => RefreshTexts();
 
     private static string Key(InstalledGame g) => g.Source + ":" + g.Id;
 

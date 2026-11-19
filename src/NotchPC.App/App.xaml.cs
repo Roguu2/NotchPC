@@ -41,7 +41,6 @@ public partial class App : Application
     private RemoteServer? _remote;
     private NotchPC.App.Audio.AudioMixerViewModel? _mixer;
     private NotchPC.App.Web.WebViewModel? _web;
-    private NotchPC.App.Notes.NotesViewModel? _notes;
     private TaskbarPill? _taskbarPill;
     private NotchPC.App.Updates.UpdateService? _updates;
     private WidgetManager? _widgets;
@@ -90,7 +89,7 @@ public partial class App : Application
         _music = new MusicViewModel(_settings, media, new LrclibClient(_http, lyricsCache));
 
         _clipboard = new ClipboardService(_settings, System.IO.Path.Combine(SettingsStore.DefaultDirectory, "clipboard"));
-        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), _shelf = new ShelfViewModel(_settings), new AppsViewModel(_settings, _capture = new CaptureService(_settings)), _quick = new QuickSettingsViewModel());
+        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), _shelf = new ShelfViewModel(_settings), _capture = new CaptureService(_settings), _quick = new QuickSettingsViewModel());
         _notch.SettingsRequested += (_, _) => ShowSettings();
         _hub = new NotificationHub(_settings);
         _notch.AttachNotifications(_hub, new NotificationsViewModel(_hub));
@@ -109,23 +108,23 @@ public partial class App : Application
         Loc.CultureChanged += (_, _) => _tray.RefreshTexts();
 
         _sensors = new SensorsClient();
-        _widgets = new WidgetManager(_settings, _http, _sensors);
-        _widgets.Start();
-        _updates = new NotchPC.App.Updates.UpdateService(_settings, _hub);
-        _updates.Start();
+        AppsViewModel.EnsureDefaults(_settings); // the phone lists the shortcuts even without the widget
+        StickyNotesViewModel.ImportOldNote(_settings); // the removed quick-note tab: its text becomes a sticky note
         _games = new GameLibraryService();
         _ = _games.GetAsync(); // names for play sessions
         var gameHistory = new GameHistoryStore();
+        _widgets = new WidgetManager(_settings, _http, _sensors, _games, gameHistory);
+        _widgets.Start();
+        _updates = new NotchPC.App.Updates.UpdateService(_settings, _hub);
+        _updates.Start();
         _sessions = new GameSessionTracker(gameHistory, exe => _games.ForExe(exe));
         _sessions.Ended += (_, s) => _notch.ShowFlash("\uE7FC", GameSessionText.Flash(s));
         _overlay = new GameOverlayController(_settings, _sensors, _notch.Fullscreen, _sessions);
-        _notch.AttachGames(new GamesViewModel(_games, gameHistory, () => _notch.CollapseNow()));
         _remote = new RemoteServer(_settings, _music, _overlay, _hub, _shelf, _clipboard);
         _notch.AttachPhone(new PhoneViewModel(_settings, _remote));
         _notch.AttachAudio(_mixer = new NotchPC.App.Audio.AudioMixerViewModel());
         _notch.AttachWeb(_web = new NotchPC.App.Web.WebViewModel(_settings));
-        _notes = new NotchPC.App.Notes.NotesViewModel();
-        _notch.AttachSearchAndNotes(new NotchPC.App.Search.SearchViewModel(_http, text => _web.OpenText(text), () => _notch.CollapseNow()), _notes);
+        _notch.AttachSearch(new NotchPC.App.Search.SearchViewModel(_http, () => _notch.CollapseNow()));
         _taskbarPill = new TaskbarPill(_settings, _music, _notch.Fullscreen, () => _notch.OpenTabFromOutside(NotchPC.Core.Settings.TabIds.Music));
 
         _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));
@@ -149,7 +148,6 @@ public partial class App : Application
         _remote?.Dispose();
         _mixer?.Dispose();
         _web?.Dispose();
-        _notes?.Dispose();
         _taskbarPill?.Dispose();
         _updates?.Dispose();
         _overlay?.Dispose();

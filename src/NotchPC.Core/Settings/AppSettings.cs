@@ -116,6 +116,12 @@ public sealed class WidgetSettings
     /// <summary>Disks and system card (off by default).</summary>
     public bool SystemEnabled { get; set; }
 
+    /// <summary>App shortcuts card (was the notch's Apps tab).</summary>
+    public bool AppsEnabled { get; set; }
+
+    /// <summary>Installed games and play time card (was the notch's Games tab).</summary>
+    public bool GamesEnabled { get; set; }
+
     /// <summary>Channel whose chat the card shows (login name, e.g. "some_streamer").</summary>
     public string TwitchChannel { get; set; } = "";
 

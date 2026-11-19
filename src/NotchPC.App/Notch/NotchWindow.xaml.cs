@@ -73,7 +73,6 @@ public partial class NotchWindow : Window
     private readonly MusicViewModel _music;
     private readonly ClipboardViewModel _clipboard;
     private readonly ShelfViewModel _shelf;
-    private readonly AppsViewModel _apps;
     private readonly QuickSettingsViewModel _quick;
     private bool _captureHidden;
     private readonly FullscreenWatcher _fullscreen = new();
@@ -109,7 +108,7 @@ public partial class NotchWindow : Window
     private bool _flashActive;
     private int _animationGeneration;
 
-    internal NotchWindow(SettingsService settings, MusicViewModel music, ClipboardViewModel clipboard, ShelfViewModel shelf, AppsViewModel apps, QuickSettingsViewModel quick)
+    internal NotchWindow(SettingsService settings, MusicViewModel music, ClipboardViewModel clipboard, ShelfViewModel shelf, CaptureService capture, QuickSettingsViewModel quick)
     {
         _settings = settings;
         _music = music;
@@ -127,22 +126,14 @@ public partial class NotchWindow : Window
         WidgetsPanel.DataContext = new WidgetsTabViewModel(settings);
         ClipboardPanel.DataContext = clipboard;
         ShelfPanel.DataContext = shelf;
-        AppsPanel.DataContext = apps;
         QuickSettingsPanel.DataContext = quick;
+        QuickSettingsPanel.Capture = capture;
         _quick = quick;
         _quick.LayoutChanged += (_, _) =>
         {
             if (_expanded && SelectedTab?.Id == TabIds.QuickSettings)
             {
                 Select(SelectedTab);
-            }
-        };
-        _apps = apps;
-        _apps.RowsChanged += (_, _) =>
-        {
-            if (_expanded && SelectedTab?.Id == TabIds.Apps)
-            {
-                Select(SelectedTab); // re-animates to the new height
             }
         };
         _defaultBackground = Island.Background;
@@ -326,13 +317,10 @@ public partial class NotchWindow : Window
         TabIds.Files => 260,
         TabIds.Phone => 270,
         TabIds.Search => 330,
-        TabIds.Notes => 300,
         TabIds.Widgets => 262,
-        TabIds.Games => 360,
         NotchTab.MoreId => 80 + (76 * Math.Max(1, (_moreTabs.Count + 3) / 4)),
         TabIds.Web => 74 + (84 * _webRows),
-        TabIds.Apps => 106 + (74 * _apps.Rows),
-        TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
+        TabIds.QuickSettings => 186 + (76 * _quick.TileRows),
         _ => ExpandedHeight,
     };
 
@@ -822,14 +810,8 @@ public partial class NotchWindow : Window
     private int _webRows = 1;
 
     /// <summary>Connects the search and quick note tabs.</summary>
-    internal void AttachSearchAndNotes(Search.SearchViewModel search, Notes.NotesViewModel notes)
-    {
-        SearchPanel.DataContext = search;
-        NotesPanel.DataContext = notes;
-    }
-
-    /// <summary>Connects the games tab (installed games and play sessions).</summary>
-    internal void AttachGames(Games.GamesViewModel games) => GamesPanel.DataContext = games;
+    /// <summary>Connects the calculator tab.</summary>
+    internal void AttachSearch(Search.SearchViewModel search) => SearchPanel.DataContext = search;
 
     private const int SearchHotkeyId = 0x4E53; // "NS"
     private bool _searchHotkey;
@@ -1286,15 +1268,12 @@ public partial class NotchWindow : Window
         (TabIds.Widgets, WidgetsPanel),
         (TabIds.Clipboard, ClipboardPanel),
         (TabIds.Files, ShelfPanel),
-        (TabIds.Apps, AppsPanel),
         (TabIds.QuickSettings, QuickSettingsPanel),
         (TabIds.Notifications, NotificationsPanel),
         (TabIds.Phone, PhonePanel),
         (TabIds.Audio, AudioPanel),
         (TabIds.Web, WebPanel),
         (TabIds.Search, SearchPanel),
-        (TabIds.Notes, NotesPanel),
-        (TabIds.Games, GamesPanel),
         (NotchTab.MoreId, MorePanel),
     ];
 

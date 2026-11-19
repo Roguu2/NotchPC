@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Windows.Media;
 using System.Windows.Threading;
 using NotchPC.App.Infrastructure;
+using NotchPC.App.Settings;
 using NotchPC.Core.Localization;
 using NotchPC.Core.Settings;
 using NotchPC.Core.Widgets;
@@ -151,6 +152,53 @@ internal sealed class StickyNotesViewModel : WidgetViewModel
         var i = Array.IndexOf(Colors, Note.Color);
         Note.Color = Colors[(i + 1) % Colors.Length];
         Changed(nameof(Tint), nameof(Dot));
+    }
+
+    /// <summary>
+    /// The quick-note tab was removed: its text (note.dat) becomes a sticky note, the sticky notes widget is turned on
+    /// so the text is visible, and the old file goes away. Runs once at start.
+    /// </summary>
+    public static void ImportOldNote(SettingsService settings)
+    {
+        var old = Path.Combine(SettingsStore.DefaultDirectory, "note.dat");
+        try
+        {
+            if (!File.Exists(old))
+            {
+                return;
+            }
+
+            var text = Dpapi.TryUnprotect(File.ReadAllText(old)) ?? "";
+            if (text.Trim().Length > 0)
+            {
+                var store = new EncryptedStore<StickyData>("sticky.dat");
+                var data = store.Load();
+                if (data.Notes.Count == 1 && data.Notes[0].Text.Length == 0)
+                {
+                    data.Notes[0].Text = text;
+                }
+                else
+                {
+                    data.Notes.Add(new StickyNote { Text = text, Color = "#5AC8FA" });
+                    data.Current = data.Notes.Count - 1;
+                }
+
+                store.Save(data);
+                if (!File.Exists(Path.Combine(SettingsStore.DefaultDirectory, "sticky.dat")))
+                {
+                    return; // not saved: keep the old file
+                }
+
+                settings.Update(s => s.Widgets.StickyEnabled = true);
+                AppLog.Info("Quick note moved to a sticky note");
+            }
+
+            File.Delete(old);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Error("Moving the quick note failed", ex);
+        }
     }
 
     public override void Dispose()

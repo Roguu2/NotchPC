@@ -72,13 +72,10 @@ public static class TabCatalog
         TabIds.Clipboard => "",      // Paste (clipboard)
         TabIds.Widgets => "",        // Tiles
         TabIds.QuickSettings => "",  // Equalizer (sliders)
-        TabIds.Apps => "",           // ViewAll (app grid)
         TabIds.Phone => "",          // CellPhone
         TabIds.Audio => "",          // Headphone
         TabIds.Settings => "",       // Settings (gear)
-        TabIds.Search => "",        // Search
-        TabIds.Notes => "",         // QuickNote
-        TabIds.Games => "",         // Game (controller)
+        TabIds.Search => "",        // Calculator
         NotchTab.MoreId => "",      // More (three dots)
         _ => "",                     // Error
     };
@@ -87,7 +84,7 @@ public static class TabCatalog
     {
         TabIds.Music => 2,
         TabIds.Widgets => 3,
-        TabIds.Files or TabIds.Clipboard or TabIds.Apps => 4,
+        TabIds.Files or TabIds.Clipboard => 4,
         TabIds.QuickSettings => 5,
         TabIds.Notifications => 6,
         TabIds.Phone => 8,

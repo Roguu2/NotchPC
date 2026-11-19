@@ -6,15 +6,12 @@
         xmlns:widgets="clr-namespace:NotchPC.App.Widgets"
         xmlns:clip="clr-namespace:NotchPC.App.Clipboard"
         xmlns:shelf="clr-namespace:NotchPC.App.Shelf"
-        xmlns:apps="clr-namespace:NotchPC.App.Apps"
         xmlns:qs="clr-namespace:NotchPC.App.QuickSettings"
         xmlns:notif="clr-namespace:NotchPC.App.Notifications"
         xmlns:remote="clr-namespace:NotchPC.App.Remote"
         xmlns:audio="clr-namespace:NotchPC.App.Audio"
         xmlns:web="clr-namespace:NotchPC.App.Web"
         xmlns:search="clr-namespace:NotchPC.App.Search"
-        xmlns:notes="clr-namespace:NotchPC.App.Notes"
-        xmlns:games="clr-namespace:NotchPC.App.Games"
         xmlns:controls="clr-namespace:NotchPC.App.Controls"
         xmlns:loc="clr-namespace:NotchPC.App.Localization"
         Title="NotchPC"
@@ -240,15 +237,12 @@
                             <widgets:WidgetsPanel x:Name="WidgetsPanel" Visibility="Collapsed" />
                             <clip:ClipboardPanel x:Name="ClipboardPanel" Visibility="Collapsed" />
                             <shelf:ShelfPanel x:Name="ShelfPanel" Visibility="Collapsed" />
-                            <apps:AppsPanel x:Name="AppsPanel" Visibility="Collapsed" />
                             <qs:QuickSettingsPanel x:Name="QuickSettingsPanel" Visibility="Collapsed" />
                             <notif:NotificationsPanel x:Name="NotificationsPanel" Visibility="Collapsed" />
                             <remote:PhonePanel x:Name="PhonePanel" Visibility="Collapsed" />
                             <audio:AudioPanel x:Name="AudioPanel" Visibility="Collapsed" />
                             <web:WebPanel x:Name="WebPanel" Visibility="Collapsed" />
                             <search:SearchPanel x:Name="SearchPanel" Visibility="Collapsed" />
-                            <notes:NotesPanel x:Name="NotesPanel" Visibility="Collapsed" />
-                            <games:GamesPanel x:Name="GamesPanel" Visibility="Collapsed" />
                             <ItemsControl x:Name="MorePanel" Visibility="Collapsed" VerticalAlignment="Top" Focusable="False">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>

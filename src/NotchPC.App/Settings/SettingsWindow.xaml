@@ -443,6 +443,14 @@
                             <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding SystemEnabled}" />
                         </Grid>
                         <Grid Margin="0,2">
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Apps}" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding AppsEnabled}" />
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Games}" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding GamesEnabled}" />
+                        </Grid>
+                        <Grid Margin="0,2">
                             <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Widgets.Twitch}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding TwitchEnabled}" />
                         </Grid>

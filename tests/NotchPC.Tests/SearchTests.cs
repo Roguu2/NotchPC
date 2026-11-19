@@ -75,13 +75,4 @@ public sealed class SearchTests
         Assert.Null(Currency.Convert(new CurrencyQuery(1, "XYZ", "PLN"), rates));
     }
 
-    [Theory]
-    [InlineData("Spotify", "spotify", 100)]
-    [InlineData("Spotify", "spot", 80)]
-    [InlineData("Microsoft Edge", "edge", 60)]
-    [InlineData("Visual Studio Code", "vsc", 50)]
-    [InlineData("Kalkulator", "kulator", 30)]
-    [InlineData("Menedżer zadań", "menedzer", 80)]
-    [InlineData("Paint", "word", 0)]
-    public void App_ranking(string name, string query, int score) => Assert.Equal(score, AppSearch.Score(name, query));
 }
