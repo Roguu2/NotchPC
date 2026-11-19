@@ -170,6 +170,24 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool LiveTimer
+    {
+        get => _settings.Current.Notch.LiveTimer;
+        set => _settings.Update(s => s.Notch.LiveTimer = value);
+    }
+
+    public bool LiveMeeting
+    {
+        get => _settings.Current.Notch.LiveMeeting;
+        set => _settings.Update(s => s.Notch.LiveMeeting = value);
+    }
+
+    public bool LiveRecording
+    {
+        get => _settings.Current.Notch.LiveRecording;
+        set => _settings.Update(s => s.Notch.LiveRecording = value);
+    }
+
     public bool TaskbarPill
     {
         get => _settings.Current.Notch.TaskbarPill;

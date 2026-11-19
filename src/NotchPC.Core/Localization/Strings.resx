@@ -490,4 +490,11 @@
   <data name="Theme.Corners.round" xml:space="preserve"><value>Round (pill)</value></data>
   <data name="Theme.Corners.soft" xml:space="preserve"><value>Soft</value></data>
   <data name="Theme.Reset" xml:space="preserve"><value>Back to the default look</value></data>
+  <data name="Live.Now" xml:space="preserve"><value>now</value></data>
+  <data name="Live.Recording" xml:space="preserve"><value>Recording</value></data>
+  <data name="Settings.Group.Live" xml:space="preserve"><value>Live Activities</value></data>
+  <data name="Settings.Live.Hint" xml:space="preserve"><value>What is going on right now shows in the closed pill, like on an iPhone.</value></data>
+  <data name="Settings.Live.Timer" xml:space="preserve"><value>Focus timer countdown</value></data>
+  <data name="Settings.Live.Meeting" xml:space="preserve"><value>Meeting from the calendar within 15 minutes</value></data>
+  <data name="Settings.Live.Recording" xml:space="preserve"><value>Screen recording (started from the notch) with its length</value></data>
 </root>

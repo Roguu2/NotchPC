@@ -17,6 +17,7 @@ using NotchPC.App.QuickSettings;
 using NotchPC.App.Shelf;
 using NotchPC.App.Widgets;
 using NotchPC.Core.Layout;
+using NotchPC.Core.Notifications;
 using NotchPC.Core.Localization;
 using NotchPC.Core.Settings;
 using NotchPC.Platform.Monitors;
@@ -43,6 +44,7 @@ public partial class NotchWindow : Window
     private const double CollapsedWidth = 180;
     private const double MiniPlayerWidth = 330;
     private const double FlashWidth = 290;
+    private const double ActivityWidth = 250;
     private const double BannerWidth = 400;
     private const double BannerHeight = 74;
     private double BannerRadius => ThemeCorners.Radii(_settings.Current.Theme.Corners).Banner;
@@ -197,6 +199,7 @@ public partial class NotchWindow : Window
         _fullscreen.Trace = AppLog.Info;
         _settings.Changed += OnSettingsChanged;
         _music.PropertyChanged += OnMusicChanged;
+        LiveActivityHub.Current.Changed += (_, _) => OnActivitiesChanged();
         Loc.CultureChanged += OnCultureChanged;
 
         RebuildTabs();
@@ -228,7 +231,86 @@ public partial class NotchWindow : Window
         set => SetValue(SelectedTabProperty, value);
     }
 
-    private double CurrentCollapsedWidth => _flashActive ? FlashWidth : _miniActive ? MiniPlayerWidth : CollapsedWidth;
+    private double CurrentCollapsedWidth => _flashActive ? FlashWidth : _miniActive ? MiniPlayerWidth : _activity is not null ? ActivityWidth : CollapsedWidth;
+
+    // ---------------------------------------------------------------- live activities
+
+    private LiveActivity? _activity;
+    private DispatcherTimer? _activityTick;
+
+    /// <summary>The top running activity (that the settings allow) goes into the pill.</summary>
+    private void OnActivitiesChanged()
+    {
+        var n = _settings.Current.Notch;
+        var top = LiveActivities.Top(LiveActivityHub.Current.All.Where(a => a.Id switch
+        {
+            LiveActivity.Timer => n.LiveTimer,
+            LiveActivity.Meeting => n.LiveMeeting,
+            LiveActivity.Recording => n.LiveRecording,
+            _ => true,
+        }));
+        var widthChanged = (top is null) != (_activity is null);
+        _activity = top;
+        if (top is not null)
+        {
+            var brush = top.ColorHex is { } hex && ColorConverter.ConvertFromString(hex) is Color c
+                ? new SolidColorBrush(c)
+                : (Brush)FindResource("IslandForeground");
+            ActivityGlyph.Text = top.Glyph;
+            ActivityGlyph.Foreground = brush;
+            ChipGlyph.Text = top.Glyph;
+            ChipGlyph.Foreground = brush;
+            ActivityLabel.Text = top.Label;
+            _activityTick ??= CreateActivityTick();
+            _activityTick.Start();
+            UpdateActivityClock();
+        }
+        else
+        {
+            _activityTick?.Stop();
+        }
+
+        if (widthChanged && !_expanded && !_bannerActive && !_flashActive && IsVisible)
+        {
+            SetHotZone(expanded: false);
+            AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
+        }
+
+        UpdateActivityVisual();
+        UpdateEqualizer();
+    }
+
+    private DispatcherTimer CreateActivityTick()
+    {
+        var t = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+        t.Tick += (_, _) => UpdateActivityClock();
+        return t;
+    }
+
+    private void UpdateActivityClock()
+    {
+        if (_activity is not { } a)
+        {
+            return;
+        }
+
+        var now = DateTimeOffset.Now;
+        var text = a.Clock == LiveActivityClock.Countdown && a.Id == LiveActivity.Meeting && a.At <= now
+            ? Loc.Get("Live.Now")
+            : LiveActivities.Clock(a, now);
+        ActivityTime.Text = text;
+        ChipTime.Text = text;
+    }
+
+    /// <summary>Which of the pill's layers shows the activity (its own layer, or a chip next to the music).</summary>
+    private void UpdateActivityVisual()
+    {
+        var a = _activity;
+        ActivityLayer.Visibility = a is not null && !_miniActive && !_expanded && !_flashActive && !_bannerActive ? Visibility.Visible : Visibility.Collapsed;
+        var chip = a is not null && _miniActive;
+        ActivityChip.Visibility = chip ? Visibility.Visible : Visibility.Collapsed;
+        Equalizer.Visibility = chip ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     /// <summary>Height of the expanded panel for the selected tab (lists need more room than the player).</summary>
     private double CurrentExpandedHeight => SelectedTab?.Id switch
@@ -813,6 +895,7 @@ public partial class NotchWindow : Window
         MiniPlayer.Visibility = Visibility.Collapsed;
         UpdateEqualizer();
         BannerLayer.Visibility = Visibility.Visible;
+        UpdateActivityVisual();
         BannerLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) { BeginTime = TimeSpan.FromMilliseconds(140) });
         AnimateIsland(BannerWidth, BannerHeight, BannerRadius, new SpringEase { Damping = 0.78, Frequency = 11 }, ExpandDuration, null);
         StartGlow();
@@ -963,6 +1046,7 @@ public partial class NotchWindow : Window
 
         MiniPlayer.Visibility = Visibility.Collapsed;
         FlashLayer.Visibility = Visibility.Visible;
+        UpdateActivityVisual();
         FlashLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { BeginTime = TimeSpan.FromMilliseconds(120) });
         _flashTimer.Start();
     }
@@ -1260,6 +1344,7 @@ public partial class NotchWindow : Window
 
     private void FadeMiniPlayer(bool show, int delayMs = 0)
     {
+        UpdateActivityVisual();
         if (show)
         {
             MiniPlayer.Visibility = Visibility.Visible;
@@ -1272,6 +1357,7 @@ public partial class NotchWindow : Window
             MiniPlayer.BeginAnimation(OpacityProperty, null);
             MiniPlayer.Opacity = visible ? 1 : 0;
             MiniPlayer.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            UpdateActivityVisual();
         };
         MiniPlayer.BeginAnimation(OpacityProperty, a, HandoffBehavior.SnapshotAndReplace);
     }
@@ -1280,7 +1366,7 @@ public partial class NotchWindow : Window
     private void UpdateEqualizer(bool force = false)
     {
         UpdateMarquee();
-        var run = _miniActive && !_expanded && !_bannerActive && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
+        var run = _miniActive && _activity is null && !_expanded && !_bannerActive && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
         if (run == _equalizerRunning && !force)
         {
             return;
@@ -1424,6 +1510,7 @@ public partial class NotchWindow : Window
         }
 
         ApplyTopOffset();
+        OnActivitiesChanged(); // the settings may hide or show some kinds
         if (!_expanded && !_bannerActive && Math.Abs(IslandRadius - CollapsedRadius) > 0.1)
         {
             BeginAnimation(IslandRadiusProperty, null);

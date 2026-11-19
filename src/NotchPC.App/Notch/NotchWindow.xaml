@@ -116,6 +116,11 @@
                             </Border.Background>
                         </Border>
                     </Border>
+                    <!-- A Live Activity next to the music: icon + clock instead of the equalizer -->
+                    <StackPanel x:Name="ActivityChip" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Collapsed">
+                        <TextBlock x:Name="ChipGlyph" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,5,0" />
+                        <TextBlock x:Name="ChipTime" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                    </StackPanel>
                     <StackPanel x:Name="Equalizer" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
                         <Rectangle Width="3" Height="14" RadiusX="1.5" RadiusY="1.5" Margin="1.5,0" RenderTransformOrigin="0.5,0.5" Fill="White">
                             <Rectangle.RenderTransform><ScaleTransform ScaleY="0.55" /></Rectangle.RenderTransform>
@@ -130,6 +135,20 @@
                             <Rectangle.RenderTransform><ScaleTransform ScaleY="0.7" /></Rectangle.RenderTransform>
                         </Rectangle>
                     </StackPanel>
+                </Grid>
+
+                <!-- Live Activity in the closed pill (timer, meeting, recording) when no music shows -->
+                <Grid x:Name="ActivityLayer" Visibility="Collapsed" Margin="12,0,14,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ActivityGlyph" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ActivityLabel" Grid.Column="1" FontSize="12" Margin="8,0,8,0" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Foreground="{StaticResource IslandForegroundMuted}" />
+                    <TextBlock x:Name="ActivityTime" Grid.Column="2" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                               Typography.NumeralAlignment="Tabular" />
                 </Grid>
 
                 <!-- Short message in the collapsed pill ("Screenshot saved") -->

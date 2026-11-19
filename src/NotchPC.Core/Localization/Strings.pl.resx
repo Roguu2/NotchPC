@@ -490,4 +490,11 @@
   <data name="Theme.Corners.round" xml:space="preserve"><value>Okrągłe (pigułka)</value></data>
   <data name="Theme.Corners.soft" xml:space="preserve"><value>Łagodne</value></data>
   <data name="Theme.Reset" xml:space="preserve"><value>Przywróć domyślny wygląd</value></data>
+  <data name="Live.Now" xml:space="preserve"><value>teraz</value></data>
+  <data name="Live.Recording" xml:space="preserve"><value>Nagrywanie</value></data>
+  <data name="Settings.Group.Live" xml:space="preserve"><value>Aktywności na żywo</value></data>
+  <data name="Settings.Live.Hint" xml:space="preserve"><value>To, co trwa właśnie teraz, widać w zamkniętej pigułce, jak w iPhonie.</value></data>
+  <data name="Settings.Live.Timer" xml:space="preserve"><value>Odliczanie timera skupienia</value></data>
+  <data name="Settings.Live.Meeting" xml:space="preserve"><value>Spotkanie z kalendarza w ciągu 15 minut</value></data>
+  <data name="Settings.Live.Recording" xml:space="preserve"><value>Nagrywanie ekranu (uruchomione z notcha) z czasem trwania</value></data>
 </root>
