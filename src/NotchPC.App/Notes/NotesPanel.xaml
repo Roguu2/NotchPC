@@ -1,0 +1,48 @@
+<UserControl x:Class="NotchPC.App.Notes.NotesPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:NotchPC.App.Localization"
+             Foreground="{StaticResource IslandForeground}">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="2,0,0,6">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Tr Tab.notes}" FontSize="13" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding CountText}" FontSize="11.5" Margin="8,1,0,0" VerticalAlignment="Center"
+                           Foreground="{StaticResource IslandForegroundMuted}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource NotchIconButton}" Width="28" Height="28" FontSize="13" Content="&#xE8C8;"
+                        Click="OnCopy" ToolTip="{loc:Tr Notes.Copy}" />
+                <Button Style="{StaticResource NotchIconButton}" Width="28" Height="28" FontSize="13" Content="&#xE74D;"
+                        Click="OnClear" ToolTip="{loc:Tr Notes.Clear}" />
+            </StackPanel>
+        </Grid>
+        <Grid>
+            <TextBox x:Name="Editor" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="13" Padding="10,8"
+                     Background="#14FFFFFF" Foreground="{StaticResource IslandForeground}" CaretBrush="{StaticResource IslandForeground}"
+                     SelectionBrush="{StaticResource NotchAccent}" BorderThickness="0">
+                <TextBox.Template>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="12">
+                            <ScrollViewer x:Name="PART_ContentHost" Style="{StaticResource NotchScrollViewer}" Margin="{TemplateBinding Padding}" />
+                        </Border>
+                    </ControlTemplate>
+                </TextBox.Template>
+            </TextBox>
+            <TextBlock Text="{loc:Tr Notes.Placeholder}" Margin="14,10,0,0" FontSize="13" IsHitTestVisible="False"
+                       Foreground="{StaticResource IslandForegroundDim}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </DockPanel>
+</UserControl>

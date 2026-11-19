@@ -170,6 +170,12 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool SearchHotkey
+    {
+        get => _settings.Current.Notch.SearchHotkey;
+        set => _settings.Update(s => s.Notch.SearchHotkey = value);
+    }
+
     public bool LiveTimer
     {
         get => _settings.Current.Notch.LiveTimer;

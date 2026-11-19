@@ -158,7 +158,16 @@ public sealed class SettingsStore
         {
             if (seen.Add(id))
             {
-                result.Add(new TabSetting(id, true));
+                // A tab added in a newer version goes before the settings gear (which stays last), not after it.
+                var gear = result.FindIndex(t => t.Id == TabIds.Settings);
+                if (gear >= 0 && id != TabIds.Settings)
+                {
+                    result.Insert(gear, new TabSetting(id, true));
+                }
+                else
+                {
+                    result.Add(new TabSetting(id, true));
+                }
             }
         }
 

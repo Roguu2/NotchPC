@@ -318,6 +318,8 @@ public partial class NotchWindow : Window
         TabIds.Clipboard or TabIds.Notifications or TabIds.Audio => MaxExpandedHeight,
         TabIds.Files => 260,
         TabIds.Phone => 270,
+        TabIds.Search => 330,
+        TabIds.Notes => 300,
         TabIds.Web => 74 + (84 * _webRows),
         TabIds.Apps => 106 + (74 * _apps.Rows),
         TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
@@ -331,6 +333,7 @@ public partial class NotchWindow : Window
         WindowHelper.MakeOverlay(_hwnd, noActivate: true);
         HwndSource.FromHwnd(_hwnd)?.AddHook(WndProc);
         _fullscreen.Attach(_hwnd);
+        ApplySearchHotkey();
         Reposition();
     }
 
@@ -353,6 +356,11 @@ public partial class NotchWindow : Window
         else if (msg == WmDisplayChange)
         {
             Dispatcher.BeginInvoke(Reposition, DispatcherPriority.Background);
+        }
+        else if (msg == GlobalHotkey.WmHotkey && wParam.ToInt32() == SearchHotkeyId)
+        {
+            handled = true;
+            Dispatcher.BeginInvoke(OpenSearch);
         }
 
         return IntPtr.Zero;
@@ -803,6 +811,68 @@ public partial class NotchWindow : Window
 
     private int _webRows = 1;
 
+    /// <summary>Connects the search and quick note tabs.</summary>
+    internal void AttachSearchAndNotes(Search.SearchViewModel search, Notes.NotesViewModel notes)
+    {
+        SearchPanel.DataContext = search;
+        NotesPanel.DataContext = notes;
+    }
+
+    private const int SearchHotkeyId = 0x4E53; // "NS"
+    private bool _searchHotkey;
+
+    /// <summary>Ctrl+Alt+Space (when on in the settings): the notch opens on the search tab, ready to type.</summary>
+    private void ApplySearchHotkey()
+    {
+        var wanted = _settings.Current.Notch.SearchHotkey && _hwnd != IntPtr.Zero;
+        if (wanted == _searchHotkey)
+        {
+            return;
+        }
+
+        if (_searchHotkey)
+        {
+            GlobalHotkey.Unregister(_hwnd, SearchHotkeyId);
+            _searchHotkey = false;
+        }
+
+        if (wanted)
+        {
+            _searchHotkey = GlobalHotkey.Register(_hwnd, SearchHotkeyId, 0x0002 | 0x0001, 0x20); // Ctrl+Alt, Space
+            if (!_searchHotkey)
+            {
+                AppLog.Info("Search shortcut Ctrl+Alt+Space is taken by another app");
+            }
+        }
+    }
+
+    private void OpenSearch()
+    {
+        if (!IsVisible || _tabs.All(t => t.Id != TabIds.Search))
+        {
+            return;
+        }
+
+        OpenTab(TabIds.Search);
+        Dispatcher.BeginInvoke(() => TakeKeyboard(SearchPanel.Input), DispatcherPriority.Input);
+    }
+
+    /// <summary>The notch (a no-activate window) takes the keyboard for a text box until it collapses.</summary>
+    private void TakeKeyboard(Control box)
+    {
+        if (!_keyboard)
+        {
+            _previousForeground = WindowHelper.Foreground();
+            WindowHelper.MakeOverlay(_hwnd, noActivate: false);
+            _keyboard = true;
+        }
+
+        WindowHelper.SetForeground(_hwnd);
+        Activate();
+        box.Focus();
+        Keyboard.Focus(box);
+    }
+
     /// <summary>Connects the audio tab (output device and per-app mixer).</summary>
     internal void AttachAudio(Audio.AudioMixerViewModel mixer) => AudioPanel.DataContext = mixer;
 
@@ -1182,6 +1252,8 @@ public partial class NotchWindow : Window
         (TabIds.Phone, PhonePanel),
         (TabIds.Audio, AudioPanel),
         (TabIds.Web, WebPanel),
+        (TabIds.Search, SearchPanel),
+        (TabIds.Notes, NotesPanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)
@@ -1511,6 +1583,7 @@ public partial class NotchWindow : Window
 
         ApplyTopOffset();
         OnActivitiesChanged(); // the settings may hide or show some kinds
+        ApplySearchHotkey();
         if (!_expanded && !_bannerActive && Math.Abs(IslandRadius - CollapsedRadius) > 0.1)
         {
             BeginAnimation(IslandRadiusProperty, null);

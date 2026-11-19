@@ -497,4 +497,18 @@
   <data name="Settings.Live.Timer" xml:space="preserve"><value>Focus timer countdown</value></data>
   <data name="Settings.Live.Meeting" xml:space="preserve"><value>Meeting from the calendar within 15 minutes</value></data>
   <data name="Settings.Live.Recording" xml:space="preserve"><value>Screen recording (started from the notch) with its length</value></data>
+  <data name="Tab.search" xml:space="preserve"><value>Search and calculator</value></data>
+  <data name="Tab.notes" xml:space="preserve"><value>Quick note</value></data>
+  <data name="Notes.Count" xml:space="preserve"><value>{0} characters</value></data>
+  <data name="Notes.Copy" xml:space="preserve"><value>Copy everything</value></data>
+  <data name="Notes.Clear" xml:space="preserve"><value>Clear the note</value></data>
+  <data name="Notes.Placeholder" xml:space="preserve"><value>Write anything – it saves itself.</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Search apps, calculate, convert currency…</value></data>
+  <data name="Search.Copy" xml:space="preserve"><value>Enter copies the result</value></data>
+  <data name="Search.Currency.Source" xml:space="preserve"><value>NBP average rate · Enter copies</value></data>
+  <data name="Search.App" xml:space="preserve"><value>App</value></data>
+  <data name="Search.Web" xml:space="preserve"><value>Search the web for “{0}”</value></data>
+  <data name="Search.Hint" xml:space="preserve"><value>Try: spotify · 2*19,99 · 15 usd w pln · 200*15%</value></data>
+  <data name="Settings.SearchHotkey" xml:space="preserve"><value>Ctrl+Alt+Space opens search</value></data>
+  <data name="Settings.SearchHotkey.Hint" xml:space="preserve"><value>From anywhere: the notch opens on the search tab, ready to type.</value></data>
 </root>

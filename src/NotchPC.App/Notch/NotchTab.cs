@@ -73,6 +73,8 @@ public static class TabCatalog
         TabIds.Phone => "",          // CellPhone
         TabIds.Audio => "",          // Headphone
         TabIds.Settings => "",       // Settings (gear)
+        TabIds.Search => "",        // Search
+        TabIds.Notes => "",         // QuickNote
         _ => "",                     // Error
     };
 

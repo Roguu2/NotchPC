@@ -14,9 +14,11 @@ public static class TabIds
     public const string Phone = "phone";
     public const string Audio = "audio";
     public const string Settings = "settings";
+    public const string Search = "search";
+    public const string Notes = "notes";
 
     public static IReadOnlyList<string> DefaultOrder { get; } =
     [
-        Music, Web, Notifications, Files, Clipboard, Widgets, QuickSettings, Apps, Phone, Audio, Settings,
+        Music, Search, Web, Notifications, Files, Clipboard, Notes, Widgets, QuickSettings, Apps, Phone, Audio, Settings,
     ];
 }

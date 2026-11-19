@@ -12,6 +12,8 @@
         xmlns:remote="clr-namespace:NotchPC.App.Remote"
         xmlns:audio="clr-namespace:NotchPC.App.Audio"
         xmlns:web="clr-namespace:NotchPC.App.Web"
+        xmlns:search="clr-namespace:NotchPC.App.Search"
+        xmlns:notes="clr-namespace:NotchPC.App.Notes"
         xmlns:controls="clr-namespace:NotchPC.App.Controls"
         xmlns:loc="clr-namespace:NotchPC.App.Localization"
         Title="NotchPC"
@@ -217,6 +219,8 @@
                             <remote:PhonePanel x:Name="PhonePanel" Visibility="Collapsed" />
                             <audio:AudioPanel x:Name="AudioPanel" Visibility="Collapsed" />
                             <web:WebPanel x:Name="WebPanel" Visibility="Collapsed" />
+                            <search:SearchPanel x:Name="SearchPanel" Visibility="Collapsed" />
+                            <notes:NotesPanel x:Name="NotesPanel" Visibility="Collapsed" />
                             <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center"
                                         DataContext="{Binding SelectedTab, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="30"

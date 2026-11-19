@@ -62,6 +62,9 @@ public sealed class NotchSettings
     /// <summary>Where the notch sits along the top edge: DIPs from the monitor's centre (negative = left). 0 = centred.</summary>
     public double HorizontalOffset { get; set; }
 
+    /// <summary>Ctrl+Alt+Space opens the notch's search, ready to type.</summary>
+    public bool SearchHotkey { get; set; } = true;
+
     /// <summary>Live Activities in the closed pill: a running focus timer…</summary>
     public bool LiveTimer { get; set; } = true;
 

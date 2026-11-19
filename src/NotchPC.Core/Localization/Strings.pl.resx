@@ -497,4 +497,18 @@
   <data name="Settings.Live.Timer" xml:space="preserve"><value>Odliczanie timera skupienia</value></data>
   <data name="Settings.Live.Meeting" xml:space="preserve"><value>Spotkanie z kalendarza w ciągu 15 minut</value></data>
   <data name="Settings.Live.Recording" xml:space="preserve"><value>Nagrywanie ekranu (uruchomione z notcha) z czasem trwania</value></data>
+  <data name="Tab.search" xml:space="preserve"><value>Wyszukiwarka i kalkulator</value></data>
+  <data name="Tab.notes" xml:space="preserve"><value>Szybka notatka</value></data>
+  <data name="Notes.Count" xml:space="preserve"><value>Znaków: {0}</value></data>
+  <data name="Notes.Copy" xml:space="preserve"><value>Skopiuj wszystko</value></data>
+  <data name="Notes.Clear" xml:space="preserve"><value>Wyczyść notatkę</value></data>
+  <data name="Notes.Placeholder" xml:space="preserve"><value>Pisz cokolwiek – zapisuje się samo.</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Szukaj aplikacji, licz, przeliczaj waluty…</value></data>
+  <data name="Search.Copy" xml:space="preserve"><value>Enter kopiuje wynik</value></data>
+  <data name="Search.Currency.Source" xml:space="preserve"><value>Kurs średni NBP · Enter kopiuje</value></data>
+  <data name="Search.App" xml:space="preserve"><value>Aplikacja</value></data>
+  <data name="Search.Web" xml:space="preserve"><value>Szukaj w internecie: „{0}”</value></data>
+  <data name="Search.Hint" xml:space="preserve"><value>Spróbuj: spotify · 2*19,99 · 15 usd w pln · 200*15%</value></data>
+  <data name="Settings.SearchHotkey" xml:space="preserve"><value>Ctrl+Alt+Spacja otwiera wyszukiwarkę</value></data>
+  <data name="Settings.SearchHotkey.Hint" xml:space="preserve"><value>Z dowolnego miejsca: notch otwiera się na wyszukiwarce, gotowy do pisania.</value></data>
 </root>
