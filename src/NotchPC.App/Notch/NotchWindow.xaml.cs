@@ -81,6 +81,12 @@ public partial class NotchWindow : Window
     /// <summary>Foreground / fullscreen changes (also used by the game overlay).</summary>
     internal FullscreenWatcher Fullscreen => _fullscreen;
     private readonly ObservableCollection<NotchTab> _tabs = [];
+
+    /// <summary>At most this many tabs (besides the gear) sit in the bar; the rest go behind "more".</summary>
+    private const int MaxBarTabs = 9;
+    private readonly ObservableCollection<NotchTab> _barTabs = [];
+    private readonly ObservableCollection<NotchTab> _moreTabs = [];
+    private readonly NotchTab _moreTab = new(NotchTab.MoreId);
     private readonly DispatcherTimer _expandTimer;
     private readonly DispatcherTimer _collapseTimer;
     private readonly DispatcherTimer _miniOffTimer;
@@ -113,7 +119,8 @@ public partial class NotchWindow : Window
 
         Width = CollapsedCanvasWidth;
         Height = CollapsedCanvasExtraHeight + _settings.Current.Notch.TopOffset;
-        TabBar.ItemsSource = _tabs;
+        TabBar.ItemsSource = _barTabs;
+        MorePanel.ItemsSource = _moreTabs;
         Island.CornerRadius = new CornerRadius(IslandRadius); // the DP callback only fires on changes
         ExpandedContent.Width = ExpandedWidth - 2;
         MusicPanel.DataContext = music;
@@ -322,6 +329,7 @@ public partial class NotchWindow : Window
         TabIds.Notes => 300,
         TabIds.Widgets => 262,
         TabIds.Games => 360,
+        NotchTab.MoreId => 80 + (76 * Math.Max(1, (_moreTabs.Count + 3) / 4)),
         TabIds.Web => 74 + (84 * _webRows),
         TabIds.Apps => 106 + (74 * _apps.Rows),
         TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
@@ -1212,6 +1220,31 @@ public partial class NotchWindow : Window
             _tabs.Add(new NotchTab(t.Id));
         }
 
+        // A tidy bar: the first tabs (in the order from the settings), then "more" for the rest, then the gear.
+        _barTabs.Clear();
+        _moreTabs.Clear();
+        var regular = _tabs.Where(t => t.Id != TabIds.Settings).ToList();
+        var overflow = regular.Count > MaxBarTabs + 1; // one extra tab fits where "more" would be
+        foreach (var t in overflow ? regular.Take(MaxBarTabs) : regular)
+        {
+            _barTabs.Add(t);
+        }
+
+        if (overflow)
+        {
+            foreach (var t in regular.Skip(MaxBarTabs))
+            {
+                _moreTabs.Add(t);
+            }
+
+            _barTabs.Add(_moreTab);
+        }
+
+        if (_tabs.FirstOrDefault(t => t.Id == TabIds.Settings) is { } gear)
+        {
+            _barTabs.Add(gear);
+        }
+
         var selected = _tabs.FirstOrDefault(t => t.Id == previous && t.Id != TabIds.Settings)
                        ?? _tabs.FirstOrDefault(t => t.Id != TabIds.Settings);
         Select(selected);
@@ -1224,6 +1257,8 @@ public partial class NotchWindow : Window
             t.IsSelected = ReferenceEquals(t, tab);
         }
 
+        // A tab from behind "more" keeps the dot under "more", so it is clear where it lives.
+        _moreTab.IsSelected = ReferenceEquals(tab, _moreTab) || (tab is not null && _moreTabs.Contains(tab));
         SelectedTab = tab;
         if (_expanded)
         {
@@ -1260,6 +1295,7 @@ public partial class NotchWindow : Window
         (TabIds.Search, SearchPanel),
         (TabIds.Notes, NotesPanel),
         (TabIds.Games, GamesPanel),
+        (NotchTab.MoreId, MorePanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)
@@ -1610,5 +1646,7 @@ public partial class NotchWindow : Window
         {
             t.RefreshTexts();
         }
+
+        _moreTab.RefreshTexts();
     }
 }

@@ -56,7 +56,7 @@
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Chowaj przy aplikacjach pełnoekranowych</value></data>
   <data name="Settings.HideOnFullscreen.Hint" xml:space="preserve"><value>Gry, filmy i przeglądarka w trybie F11 na monitorze notcha nie będą zasłaniane.</value></data>
   <data name="Settings.Tabs" xml:space="preserve"><value>Zakładki</value></data>
-  <data name="Settings.Tabs.Hint" xml:space="preserve"><value>Wybierz, które zakładki są w notchu. Strzałkami zmienisz kolejność.</value></data>
+  <data name="Settings.Tabs.Hint" xml:space="preserve"><value>Wybierz, które zakładki są w notchu, i ich kolejność (strzałki). Pierwsze 9 jest na pasku, reszta pod „Więcej”.</value></data>
   <data name="Settings.MoveUp" xml:space="preserve"><value>Przesuń wyżej</value></data>
   <data name="Settings.MoveDown" xml:space="preserve"><value>Przesuń niżej</value></data>
   <data name="Settings.About" xml:space="preserve"><value>O aplikacji</value></data>
@@ -545,4 +545,5 @@
   <data name="Remote.File.Title" xml:space="preserve"><value>Plik z telefonu</value></data>
   <data name="Settings.Remote.Files" xml:space="preserve"><value>Pliki i schowek</value></data>
   <data name="Settings.Remote.Files.Hint" xml:space="preserve"><value>Telefon może wysyłać pliki (do Pobrane\NotchPC i na półkę) i tekst do schowka, pobierać pliki z półki i widzieć ostatnie teksty ze schowka, gdy otworzysz w nim zakładkę Pliki.</value></data>
+  <data name="Tab.more" xml:space="preserve"><value>Więcej</value></data>
 </root>

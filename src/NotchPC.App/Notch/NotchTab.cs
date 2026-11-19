@@ -8,6 +8,9 @@ namespace NotchPC.App.Notch;
 /// <summary>One icon in the notch tab bar.</summary>
 public sealed class NotchTab : INotifyPropertyChanged
 {
+    /// <summary>The "more" button: tabs that do not fit the bar are shown as tiles behind it.</summary>
+    public const string MoreId = "more";
+
     private bool _isSelected;
 
     public NotchTab(string id)
@@ -76,6 +79,7 @@ public static class TabCatalog
         TabIds.Search => "",        // Search
         TabIds.Notes => "",         // QuickNote
         TabIds.Games => "",         // Game (controller)
+        NotchTab.MoreId => "",      // More (three dots)
         _ => "",                     // Error
     };
 
