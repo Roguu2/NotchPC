@@ -542,4 +542,7 @@
   <data name="Games.Flash.Fps" xml:space="preserve"><value>{0} · {1} · {2} FPS</value></data>
   <data name="Settings.Overlay.Sessions" xml:space="preserve"><value>Statystyki sesji</value></data>
   <data name="Settings.Overlay.Sessions.Hint" xml:space="preserve"><value>Zapisuje czas gry i FPS (też przy wyłączonej nakładce). Podsumowanie pokazuje się w notchu po grze i w zakładce Gry.</value></data>
+  <data name="Remote.File.Title" xml:space="preserve"><value>Plik z telefonu</value></data>
+  <data name="Settings.Remote.Files" xml:space="preserve"><value>Pliki i schowek</value></data>
+  <data name="Settings.Remote.Files.Hint" xml:space="preserve"><value>Telefon może wysyłać pliki (do Pobrane\NotchPC i na półkę) i tekst do schowka, pobierać pliki z półki i widzieć ostatnie teksty ze schowka, gdy otworzysz w nim zakładkę Pliki.</value></data>
 </root>

@@ -849,6 +849,15 @@
                         </ui:CardControl.Header>
                         <ComboBox MinWidth="90" ItemsSource="{Binding DelayOptions}" SelectedItem="{Binding PowerDelay}" />
                     </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Remote.Files}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Remote.Files.Hint}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch IsChecked="{Binding FilesAndClipboard}" />
+                    </ui:CardControl>
                     <ui:Card Margin="0,0,0,4" Padding="16,12">
                         <StackPanel>
                             <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Remote.Devices}" />

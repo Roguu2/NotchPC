@@ -46,6 +46,7 @@ public partial class App : Application
     private NotchPC.App.Updates.UpdateService? _updates;
     private WidgetManager? _widgets;
     private ClipboardService? _clipboard;
+    private NotchPC.App.Shelf.ShelfViewModel? _shelf;
     private CaptureService? _capture;
     private QuickSettingsViewModel? _quick;
     private NotificationHub? _hub;
@@ -89,7 +90,7 @@ public partial class App : Application
         _music = new MusicViewModel(_settings, media, new LrclibClient(_http, lyricsCache));
 
         _clipboard = new ClipboardService(_settings, System.IO.Path.Combine(SettingsStore.DefaultDirectory, "clipboard"));
-        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), new ShelfViewModel(_settings), new AppsViewModel(_settings, _capture = new CaptureService(_settings)), _quick = new QuickSettingsViewModel());
+        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), _shelf = new ShelfViewModel(_settings), new AppsViewModel(_settings, _capture = new CaptureService(_settings)), _quick = new QuickSettingsViewModel());
         _notch.SettingsRequested += (_, _) => ShowSettings();
         _hub = new NotificationHub(_settings);
         _notch.AttachNotifications(_hub, new NotificationsViewModel(_hub));
@@ -119,7 +120,7 @@ public partial class App : Application
         _sessions.Ended += (_, s) => _notch.ShowFlash("\uE7FC", GameSessionText.Flash(s));
         _overlay = new GameOverlayController(_settings, _sensors, _notch.Fullscreen, _sessions);
         _notch.AttachGames(new GamesViewModel(_games, gameHistory, () => _notch.CollapseNow()));
-        _remote = new RemoteServer(_settings, _music, _overlay, _hub);
+        _remote = new RemoteServer(_settings, _music, _overlay, _hub, _shelf, _clipboard);
         _notch.AttachPhone(new PhoneViewModel(_settings, _remote));
         _notch.AttachAudio(_mixer = new NotchPC.App.Audio.AudioMixerViewModel());
         _notch.AttachWeb(_web = new NotchPC.App.Web.WebViewModel(_settings));

@@ -269,6 +269,9 @@ public sealed class RemoteSettings
     /// <summary>Shutdown / restart from the phone waits this long (and can be cancelled), seconds.</summary>
     public int PowerDelaySeconds { get; set; } = 30;
 
+    /// <summary>The phone can send files and clipboard text to the PC and take files from the shelf.</summary>
+    public bool FilesAndClipboard { get; set; } = true;
+
     public List<PairedDevice> Devices { get; set; } = [];
 }
 

@@ -542,4 +542,7 @@
   <data name="Games.Flash.Fps" xml:space="preserve"><value>{0} · {1} · {2} FPS</value></data>
   <data name="Settings.Overlay.Sessions" xml:space="preserve"><value>Session stats</value></data>
   <data name="Settings.Overlay.Sessions.Hint" xml:space="preserve"><value>Records how long you play and the FPS (also with the overlay off). A summary shows in the notch after the game and in the Games tab.</value></data>
+  <data name="Remote.File.Title" xml:space="preserve"><value>File from your phone</value></data>
+  <data name="Settings.Remote.Files" xml:space="preserve"><value>Files and clipboard</value></data>
+  <data name="Settings.Remote.Files.Hint" xml:space="preserve"><value>The phone can send files (to Downloads\NotchPC and the shelf) and clipboard text, take files from the shelf and see your recent clipboard texts when you open its Files tab.</value></data>
 </root>
