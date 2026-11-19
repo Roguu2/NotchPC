@@ -36,6 +36,8 @@ public partial class App : Application
     private HttpClient? _http;
     private SensorsClient? _sensors;
     private GameOverlayController? _overlay;
+    private GameLibraryService? _games;
+    private GameSessionTracker? _sessions;
     private RemoteServer? _remote;
     private NotchPC.App.Audio.AudioMixerViewModel? _mixer;
     private NotchPC.App.Web.WebViewModel? _web;
@@ -110,7 +112,13 @@ public partial class App : Application
         _widgets.Start();
         _updates = new NotchPC.App.Updates.UpdateService(_settings, _hub);
         _updates.Start();
-        _overlay = new GameOverlayController(_settings, _sensors, _notch.Fullscreen);
+        _games = new GameLibraryService();
+        _ = _games.GetAsync(); // names for play sessions
+        var gameHistory = new GameHistoryStore();
+        _sessions = new GameSessionTracker(gameHistory, exe => _games.ForExe(exe));
+        _sessions.Ended += (_, s) => _notch.ShowFlash("\uE7FC", GameSessionText.Flash(s));
+        _overlay = new GameOverlayController(_settings, _sensors, _notch.Fullscreen, _sessions);
+        _notch.AttachGames(new GamesViewModel(_games, gameHistory, () => _notch.CollapseNow()));
         _remote = new RemoteServer(_settings, _music, _overlay, _hub);
         _notch.AttachPhone(new PhoneViewModel(_settings, _remote));
         _notch.AttachAudio(_mixer = new NotchPC.App.Audio.AudioMixerViewModel());
@@ -144,6 +152,7 @@ public partial class App : Application
         _taskbarPill?.Dispose();
         _updates?.Dispose();
         _overlay?.Dispose();
+        _sessions?.Dispose();
         _sensors?.Dispose();
         _music?.Dispose();
         _http?.Dispose();

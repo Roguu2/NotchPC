@@ -14,6 +14,7 @@
         xmlns:web="clr-namespace:NotchPC.App.Web"
         xmlns:search="clr-namespace:NotchPC.App.Search"
         xmlns:notes="clr-namespace:NotchPC.App.Notes"
+        xmlns:games="clr-namespace:NotchPC.App.Games"
         xmlns:controls="clr-namespace:NotchPC.App.Controls"
         xmlns:loc="clr-namespace:NotchPC.App.Localization"
         Title="NotchPC"
@@ -221,6 +222,7 @@
                             <web:WebPanel x:Name="WebPanel" Visibility="Collapsed" />
                             <search:SearchPanel x:Name="SearchPanel" Visibility="Collapsed" />
                             <notes:NotesPanel x:Name="NotesPanel" Visibility="Collapsed" />
+                            <games:GamesPanel x:Name="GamesPanel" Visibility="Collapsed" />
                             <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center"
                                         DataContext="{Binding SelectedTab, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="30"

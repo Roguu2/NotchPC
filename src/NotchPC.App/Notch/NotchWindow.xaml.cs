@@ -321,6 +321,7 @@ public partial class NotchWindow : Window
         TabIds.Search => 330,
         TabIds.Notes => 300,
         TabIds.Widgets => 262,
+        TabIds.Games => 360,
         TabIds.Web => 74 + (84 * _webRows),
         TabIds.Apps => 106 + (74 * _apps.Rows),
         TabIds.QuickSettings => 142 + (76 * _quick.TileRows),
@@ -819,6 +820,9 @@ public partial class NotchWindow : Window
         NotesPanel.DataContext = notes;
     }
 
+    /// <summary>Connects the games tab (installed games and play sessions).</summary>
+    internal void AttachGames(Games.GamesViewModel games) => GamesPanel.DataContext = games;
+
     private const int SearchHotkeyId = 0x4E53; // "NS"
     private bool _searchHotkey;
 
@@ -1255,6 +1259,7 @@ public partial class NotchWindow : Window
         (TabIds.Web, WebPanel),
         (TabIds.Search, SearchPanel),
         (TabIds.Notes, NotesPanel),
+        (TabIds.Games, GamesPanel),
     ];
 
     private void OnTabClick(object sender, RoutedEventArgs e)

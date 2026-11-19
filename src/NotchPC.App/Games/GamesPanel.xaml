@@ -1,0 +1,101 @@
+<UserControl x:Class="NotchPC.App.Games.GamesPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:NotchPC.App.Localization"
+             Foreground="{StaticResource IslandForeground}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Game tile: cover (or icon) on top, name and play time below -->
+        <Style x:Key="GameTile" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource IslandForeground}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="12" Background="Transparent" Padding="4">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource IslandHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource IslandPressed}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="2,0,0,6">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Tr Tab.games}" FontSize="13" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding WeekText}" FontSize="11.5" Margin="8,1,0,0" VerticalAlignment="Center"
+                           Foreground="{StaticResource IslandForegroundMuted}" />
+            </StackPanel>
+            <Button Style="{StaticResource NotchIconButton}" Width="28" Height="28" FontSize="13" Content="&#xE72C;"
+                    HorizontalAlignment="Right" Click="OnRefresh" ToolTip="{loc:Tr Games.Refresh}" />
+        </Grid>
+
+        <Border DockPanel.Dock="Top" CornerRadius="12" Background="#14FFFFFF" Padding="12,8" Margin="0,0,0,6"
+                Visibility="{Binding HasLast, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="18" VerticalAlignment="Center" Margin="0,0,12,0"
+                           Foreground="{StaticResource IslandForegroundMuted}" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock FontSize="11" Foreground="{StaticResource IslandForegroundDim}" Text="{loc:Tr Games.Last}" />
+                    <TextBlock Text="{Binding LastTitle}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding LastDetail}" FontSize="11.5" Foreground="{StaticResource IslandForegroundMuted}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid>
+            <ScrollViewer Style="{StaticResource NotchScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Games}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" VerticalAlignment="Top" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource GameTile}" Tag="{Binding}" Click="OnLaunch" ToolTip="{Binding Name}">
+                                <StackPanel>
+                                    <Grid Height="62">
+                                        <Border CornerRadius="9" Background="#1AFFFFFF" />
+                                        <Border CornerRadius="9">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
+                                            </Border.Background>
+                                        </Border>
+                                        <Image Source="{Binding Icon}" Width="32" Height="32"
+                                               Visibility="{Binding ShowIcon, Converter={StaticResource BoolToVis}}" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Name}" FontSize="11.5" Margin="2,5,2,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Margin="2,1,2,0" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource IslandForegroundDim}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Text="{loc:Tr Games.Empty}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource IslandForegroundDim}"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
+            <TextBlock Text="{loc:Tr Games.Loading}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{StaticResource IslandForegroundDim}"
+                       Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
+        </Grid>
+    </DockPanel>
+</UserControl>

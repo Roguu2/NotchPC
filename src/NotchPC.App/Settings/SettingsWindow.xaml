@@ -757,6 +757,15 @@
                         <ComboBox MinWidth="150" ItemsSource="{Binding HotkeyOptions}" DisplayMemberPath="Display"
                                   SelectedValuePath="Value" SelectedValue="{Binding Hotkey}" />
                     </ui:CardControl>
+                    <ui:CardControl Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Overlay.Sessions}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="{loc:Tr Settings.Overlay.Sessions.Hint}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch IsChecked="{Binding SessionStats}" />
+                    </ui:CardControl>
                     <ui:CardControl Margin="0,0,0,4" IsEnabled="{Binding Enabled}">
                         <ui:CardControl.Header>
                             <TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Overlay.Position}" />

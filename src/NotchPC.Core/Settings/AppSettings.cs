@@ -302,6 +302,9 @@ public sealed class GameOverlaySettings
 
     public bool ShowClock { get; set; } = true;
 
+    /// <summary>Records play time and FPS per game (also with the overlay off): Games tab and a summary after playing.</summary>
+    public bool SessionStats { get; set; } = true;
+
     /// <summary>Process names (without .exe) that always get the overlay, also windowed.</summary>
     public List<string> Games { get; set; } = [];
 

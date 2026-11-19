@@ -529,4 +529,17 @@
   <data name="Widget.Todo.Empty" xml:space="preserve"><value>Nic do zrobienia. Dodaj zadanie poniżej.</value></data>
   <data name="Widget.System.Free" xml:space="preserve"><value>{0} wolne z {1}</value></data>
   <data name="Widget.System.Uptime" xml:space="preserve"><value>Włączony od {0}</value></data>
+  <data name="Tab.games" xml:space="preserve"><value>Gry</value></data>
+  <data name="Games.Week" xml:space="preserve"><value>W tym tygodniu: {0}</value></data>
+  <data name="Games.Week.None" xml:space="preserve"><value>W tym tygodniu bez grania</value></data>
+  <data name="Games.Game.Week" xml:space="preserve"><value>{0} w tym tygodniu</value></data>
+  <data name="Games.Last" xml:space="preserve"><value>Ostatnia sesja</value></data>
+  <data name="Games.Fps" xml:space="preserve"><value>śr. {0} FPS · min {1}</value></data>
+  <data name="Games.Empty" xml:space="preserve"><value>Nie znaleziono gier (Steam, Epic Games, GOG).</value></data>
+  <data name="Games.Loading" xml:space="preserve"><value>Szukam gier…</value></data>
+  <data name="Games.Refresh" xml:space="preserve"><value>Poszukaj gier jeszcze raz</value></data>
+  <data name="Games.Flash" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Games.Flash.Fps" xml:space="preserve"><value>{0} · {1} · {2} FPS</value></data>
+  <data name="Settings.Overlay.Sessions" xml:space="preserve"><value>Statystyki sesji</value></data>
+  <data name="Settings.Overlay.Sessions.Hint" xml:space="preserve"><value>Zapisuje czas gry i FPS (też przy wyłączonej nakładce). Podsumowanie pokazuje się w notchu po grze i w zakładce Gry.</value></data>
 </root>

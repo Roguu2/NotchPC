@@ -75,6 +75,7 @@ public static class TabCatalog
         TabIds.Settings => "",       // Settings (gear)
         TabIds.Search => "",        // Search
         TabIds.Notes => "",         // QuickNote
+        TabIds.Games => "",         // Game (controller)
         _ => "",                     // Error
     };
 
