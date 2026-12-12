@@ -11,6 +11,7 @@ using NotchPC.Core.Lyrics;
 using NotchPC.Core.Music;
 using NotchPC.Platform.Audio;
 using NotchPC.Platform.Media;
+using NotchPC.Platform.Shell;
 using MediaClock = NotchPC.Core.Music.MediaClock;
 
 namespace NotchPC.App.Music;
@@ -100,6 +101,12 @@ internal sealed class MusicViewModel : INotifyPropertyChanged, IDisposable
     private string _positionText = "0:00";
     private string _remainingText = "-0:00";
 
+    // Player switcher: every app with a media session; names and icons are looked up once per app.
+    private readonly Dictionary<string, (string Name, ImageSource? Icon)> _playerLooks = new(StringComparer.OrdinalIgnoreCase);
+    private bool _playersOpen;
+    private bool _playersLoading;
+    private bool _playersAgain;
+
     public MusicViewModel(SettingsService settings, MediaSessionService media, LrclibClient lyricsClient)
     {
         _settings = settings;
@@ -141,6 +148,35 @@ internal sealed class MusicViewModel : INotifyPropertyChanged, IDisposable
     public ObservableCollection<LyricLineViewModel> LyricLines { get; } = [];
 
     public bool HasMedia => _snapshot is not null;
+
+    /// <summary>Apps with a media session, for the player switcher.</summary>
+    public ObservableCollection<PlayerRow> Players { get; } = [];
+
+    /// <summary>More than the one shown: the switcher has somewhere to go.</summary>
+    public bool HasOtherPlayers => Players.Any(p => !p.IsShown);
+
+    /// <summary>Name of the app the notch shows ("SpotiTube", "Brave" …).</summary>
+    public string PlayerName => _snapshot is { SourceApp: var id } && id.Length > 0
+        ? _playerLooks.TryGetValue(id, out var look) ? look.Name : MediaSources.DisplayName(id)
+        : "";
+
+    public ImageSource? PlayerIcon => _snapshot is { SourceApp: var id } && _playerLooks.TryGetValue(id, out var look) ? look.Icon : null;
+
+    public bool HasPlayerIcon => PlayerIcon is not null;
+
+    /// <summary>The player list shows in place of the player.</summary>
+    public bool PlayersOpen
+    {
+        get => _playersOpen;
+        set
+        {
+            Set(ref _playersOpen, value);
+            if (value)
+            {
+                _ = RefreshPlayersAsync();
+            }
+        }
+    }
 
     public bool IsPlaying => _snapshot?.IsPlaying ?? false;
 
@@ -328,8 +364,14 @@ internal sealed class MusicViewModel : INotifyPropertyChanged, IDisposable
     {
         _panelVisible = visible;
         UpdateTicker();
+        if (!visible)
+        {
+            PlayersOpen = false;
+        }
+
         if (visible)
         {
+            _ = RefreshPlayersAsync();
             _ = ResolveAppAsync();
             _appPoll.Start();
         }
@@ -351,6 +393,20 @@ internal sealed class MusicViewModel : INotifyPropertyChanged, IDisposable
     }
 
     public Task PlayPauseAsync() => _media.PlayPauseAsync();
+
+    /// <summary>Shows this app's player in the notch and closes the list.</summary>
+    public async Task ShowPlayerAsync(PlayerRow row)
+    {
+        PlayersOpen = false;
+        await _media.ShowPlayerAsync(row.Id);
+    }
+
+    /// <summary>Plays or pauses this app right from the list (and shows it).</summary>
+    public async Task PlayPausePlayerAsync(PlayerRow row)
+    {
+        await _media.PlayPausePlayerAsync(row.Id);
+        await RefreshPlayersAsync();
+    }
 
     public Task NextAsync() => _media.NextAsync();
 
@@ -497,9 +553,13 @@ internal sealed class MusicViewModel : INotifyPropertyChanged, IDisposable
 
         Raise(nameof(HasMedia), nameof(IsPlaying), nameof(Title), nameof(ArtistText), nameof(CanPlayPause),
               nameof(CanGoNext), nameof(CanGoPrevious), nameof(CanSeek), nameof(HasTimeline), nameof(PlayPauseGlyph),
-              nameof(Duration));
+              nameof(Duration), nameof(PlayerName), nameof(PlayerIcon), nameof(HasPlayerIcon));
         UpdatePosition();
         UpdateTicker();
+        if (_panelVisible)
+        {
+            _ = RefreshPlayersAsync();
+        }
 
         if (trackChanged)
         {
@@ -513,6 +573,105 @@ internal sealed class MusicViewModel : INotifyPropertyChanged, IDisposable
         if (snapshot is null)
         {
             ShowLyrics(null, LyricsState.NoMedia);
+        }
+    }
+
+    private async Task RefreshPlayersAsync()
+    {
+        if (_playersLoading)
+        {
+            _playersAgain = true; // a change came in meanwhile: one more round when this one ends
+            return;
+        }
+
+        _playersLoading = true;
+        try
+        {
+            do
+            {
+                _playersAgain = false;
+                var players = await _media.GetPlayersAsync().ConfigureAwait(true);
+
+                // Rows keep their place; new apps go to the end, closed ones leave.
+                for (var i = Players.Count - 1; i >= 0; i--)
+                {
+                    if (!players.Any(p => string.Equals(p.Id, Players[i].Id, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        Players.RemoveAt(i);
+                    }
+                }
+
+                foreach (var p in players)
+                {
+                    if (Players.FirstOrDefault(r => string.Equals(r.Id, p.Id, StringComparison.OrdinalIgnoreCase)) is { } row)
+                    {
+                        row.Update(p);
+                        continue;
+                    }
+
+                    row = new PlayerRow(p, _playerLooks.TryGetValue(p.Id, out var look) ? look.Name : MediaSources.DisplayName(p.Id));
+                    row.SetIcon(look.Icon);
+                    Players.Add(row);
+                    if (!_playerLooks.ContainsKey(p.Id))
+                    {
+                        _ = LookUpPlayerAsync(row);
+                    }
+                }
+
+                Raise(nameof(HasOtherPlayers));
+            }
+            while (_playersAgain);
+        }
+        finally
+        {
+            _playersLoading = false;
+        }
+    }
+
+    /// <summary>The app's own name and icon (Start menu entry or its window's program).</summary>
+    private async Task LookUpPlayerAsync(PlayerRow row)
+    {
+        var id = row.Id;
+        _playerLooks[id] = (row.Name, null); // one lookup per app at a time
+        (string? Name, string? IconPath) look;
+        try
+        {
+            look = await Task.Run(() => AppActivator.Describe(id)).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidCastException or UnauthorizedAccessException)
+        {
+            AppLog.Error($"Player lookup failed for {id}", ex);
+            look = (null, null);
+        }
+
+        var (name, iconPath) = look;
+        var finalName = name ?? MediaSources.DisplayName(id);
+        row.SetName(finalName);
+        _playerLooks[id] = (finalName, null);
+        RaisePlayerLook(id);
+
+        if (iconPath is null)
+        {
+            _playerLooks.Remove(id); // its window may appear later: try again next time
+            return;
+        }
+
+        var icon = await ShellImageLoader.LoadAsync(iconPath, 32, iconOnly: true).ConfigureAwait(true);
+        if (icon is null)
+        {
+            return;
+        }
+
+        _playerLooks[id] = (finalName, icon);
+        row.SetIcon(icon);
+        RaisePlayerLook(id);
+    }
+
+    private void RaisePlayerLook(string id)
+    {
+        if (string.Equals(_snapshot?.SourceApp, id, StringComparison.OrdinalIgnoreCase))
+        {
+            Raise(nameof(PlayerName), nameof(PlayerIcon), nameof(HasPlayerIcon));
         }
     }
 
