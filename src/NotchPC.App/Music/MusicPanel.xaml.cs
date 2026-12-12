@@ -53,6 +53,31 @@ public partial class MusicPanel : UserControl
         }
     }
 
+    private void OnTogglePlayers(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.PlayersOpen = !vm.PlayersOpen;
+        }
+    }
+
+    private async void OnShowPlayer(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm && (sender as FrameworkElement)?.Tag is PlayerRow row)
+        {
+            await vm.ShowPlayerAsync(row);
+        }
+    }
+
+    private async void OnPlayPausePlayer(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true; // the row behind would also take the click
+        if (ViewModel is { } vm && (sender as FrameworkElement)?.Tag is PlayerRow row)
+        {
+            await vm.PlayPausePlayerAsync(row);
+        }
+    }
+
     private void OnMic(object sender, RoutedEventArgs e) => ViewModel?.ToggleMic();
 
     private void OnMuteOutput(object sender, RoutedEventArgs e) => ViewModel?.ToggleOutputMute();

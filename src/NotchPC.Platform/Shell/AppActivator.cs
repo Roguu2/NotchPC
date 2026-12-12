@@ -22,6 +22,7 @@ public static partial class AppActivator
     private const ushort VtLpwstr = 31;
 
     private static readonly Dictionary<string, string?> TargetCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, (string? Name, string? IconPath)> DescribeCache = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// True when a window came forward or the app was started. Senders that are not apps (Windows system
@@ -265,6 +266,94 @@ public static partial class AppActivator
         {
             _ = CloseHandle(process);
         }
+    }
+
+    /// <summary>
+    /// What to call an app by its AppUserModelID and where to take its icon from (a shell path for
+    /// <c>ShellImages</c>): its Start menu entry, else the program of its open window. Nulls when neither is found.
+    /// </summary>
+    public static (string? Name, string? IconPath) Describe(string aumid)
+    {
+        if (string.IsNullOrWhiteSpace(aumid))
+        {
+            return (null, null);
+        }
+
+        lock (DescribeCache)
+        {
+            if (DescribeCache.TryGetValue(aumid, out var cached))
+            {
+                return cached;
+            }
+        }
+
+        (string? Name, string? IconPath) result = (null, null);
+        if (IsStartable(aumid))
+        {
+            result = (StartMenuName(aumid), @"shell:AppsFolder\" + aumid);
+        }
+        else if (FindWindow(aumid) is var hwnd && hwnd != IntPtr.Zero
+                 && WindowHelper.ProcessIdOf(hwnd) is var pid && pid != 0 && ProcessPath(pid) is { } exe)
+        {
+            string? name = null;
+            try
+            {
+                name = System.Diagnostics.FileVersionInfo.GetVersionInfo(exe).FileDescription;
+            }
+            catch (FileNotFoundException)
+            {
+            }
+
+            result = (string.IsNullOrWhiteSpace(name) ? null : name.Trim(), exe);
+        }
+
+        // A window may only show up later: remember only what was found.
+        if (result.IconPath is not null)
+        {
+            lock (DescribeCache)
+            {
+                DescribeCache[aumid] = result;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>The name the Start menu shows for the entry (System.ItemNameDisplay).</summary>
+    private static string? StartMenuName(string aumid)
+    {
+        string? name = null;
+        var iid = typeof(IShellItem2).GUID;
+        if (SHCreateItemFromParsingName(@"shell:AppsFolder\" + aumid, IntPtr.Zero, ref iid, out var unknown) == 0 && unknown != IntPtr.Zero)
+        {
+            try
+            {
+                var item = (IShellItem2)Marshal.GetObjectForIUnknown(unknown);
+                var key = new PropertyKey { FormatId = new Guid("B725F130-47EF-101A-A5F1-02608C9EEBAC"), PropertyId = 10 };
+                if (item.GetString(ref key, out var text) == 0 && text != IntPtr.Zero)
+                {
+                    name = Marshal.PtrToStringUni(text);
+                    Marshal.FreeCoTaskMem(text);
+                }
+
+                Marshal.ReleaseComObject(item);
+            }
+            catch (COMException)
+            {
+            }
+            finally
+            {
+                Marshal.Release(unknown);
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        name = name.Trim();
+        return name.All(c => !char.IsUpper(c)) ? char.ToUpperInvariant(name[0]) + name[1..] : name; // "brave" → "Brave"
     }
 
     /// <summary>The program behind a Start menu entry (System.Link.TargetParsingPath), or null for packaged apps.</summary>

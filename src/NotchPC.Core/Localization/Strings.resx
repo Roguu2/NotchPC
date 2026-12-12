@@ -69,6 +69,9 @@
 
   <data name="Music.NothingPlaying" xml:space="preserve"><value>Nothing playing</value></data>
   <data name="Music.NothingPlaying.Hint" xml:space="preserve"><value>Start music in Spotify, a browser or any other player.</value></data>
+  <data name="Music.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Music.SwitchPlayer" xml:space="preserve"><value>Switch player</value></data>
+  <data name="Music.NothingLoaded" xml:space="preserve"><value>Nothing loaded</value></data>
   <data name="Music.UnknownArtist" xml:space="preserve"><value>Unknown artist</value></data>
   <data name="Music.Previous" xml:space="preserve"><value>Previous</value></data>
   <data name="Music.PlayPause" xml:space="preserve"><value>Play / pause</value></data>

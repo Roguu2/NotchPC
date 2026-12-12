@@ -13,6 +13,7 @@ public sealed class MediaSessionService : IDisposable
     private readonly SynchronizationContext? _context;
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
     private readonly Lock _bindLock = new();
+    private readonly PlayerPin _pin = new();
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
     private GlobalSystemMediaTransportControlsSession? _session;
     private bool _disposed;
@@ -46,6 +47,74 @@ public sealed class MediaSessionService : IDisposable
 
     /// <summary>Asks the player to jump to <paramref name="position"/> (absolute timeline time). True if the player accepted.</summary>
     public Task<bool> SeekAsync(TimeSpan position) => Run(s => s.TryChangePlaybackPositionAsync(position.Ticks).AsTask());
+
+    /// <summary>Every app Windows' media controls know about (playing or paused), the shown one marked.</summary>
+    public async Task<IReadOnlyList<MediaPlayerInfo>> GetPlayersAsync()
+    {
+        if (_manager is null || _disposed)
+        {
+            return [];
+        }
+
+        var list = new List<MediaPlayerInfo>();
+        try
+        {
+            var shown = _session;
+            foreach (var s in _manager.GetSessions())
+            {
+                var id = s.SourceAppUserModelId ?? "";
+                if (id.Length == 0 || list.Any(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                var props = await s.TryGetMediaPropertiesAsync();
+                list.Add(new MediaPlayerInfo
+                {
+                    Id = id,
+                    Title = (props?.Title ?? "").Trim(),
+                    Artist = (props?.Artist ?? props?.AlbumArtist ?? "").Trim(),
+                    IsPlaying = IsPlaying(s),
+                    IsShown = shown is not null && string.Equals(shown.SourceAppUserModelId, id, StringComparison.OrdinalIgnoreCase),
+                });
+            }
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
+        {
+            Trace?.Invoke("Media player list failed", ex);
+        }
+
+        return list;
+    }
+
+    /// <summary>Shows this player in the notch (it stays until another app starts playing).</summary>
+    public Task ShowPlayerAsync(string id)
+    {
+        Pin(id);
+        return RebindAsync();
+    }
+
+    /// <summary>Plays or pauses this player and shows it.</summary>
+    public async Task PlayPausePlayerAsync(string id)
+    {
+        var session = Find(id);
+        if (session is null)
+        {
+            return;
+        }
+
+        Pin(id);
+        try
+        {
+            await session.TryTogglePlayPauseAsync();
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
+        {
+            Trace?.Invoke("Media command failed", ex);
+        }
+
+        await RebindAsync().ConfigureAwait(false);
+    }
 
     /// <summary>Album art of the current track as encoded image bytes (PNG/JPEG), or null.</summary>
     public async Task<byte[]?> GetThumbnailAsync()
@@ -109,6 +178,41 @@ public sealed class MediaSessionService : IDisposable
         }
     }
 
+    private GlobalSystemMediaTransportControlsSession? Find(string id)
+    {
+        try
+        {
+            return _manager?.GetSessions().FirstOrDefault(s => string.Equals(s.SourceAppUserModelId, id, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
+        {
+            Trace?.Invoke("Media session enumeration failed", ex);
+            return null;
+        }
+    }
+
+    private void Pin(string id)
+    {
+        List<string> playing;
+        try
+        {
+            playing = _manager?.GetSessions().Where(IsPlaying).Select(s => s.SourceAppUserModelId ?? "").ToList() ?? [];
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
+        {
+            Trace?.Invoke("Media session enumeration failed", ex);
+            playing = [];
+        }
+
+        lock (_bindLock)
+        {
+            _pin.Set(id, playing);
+        }
+    }
+
+    private static bool IsPlaying(GlobalSystemMediaTransportControlsSession s) =>
+        s.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+
     private async Task RebindAsync()
     {
         if (_disposed || _manager is null)
@@ -147,13 +251,26 @@ public sealed class MediaSessionService : IDisposable
     }
 
     /// <summary>
-    /// Which session to show: among sessions that are playing, music beats video (Spotify over a muted
+    /// Which session to show: the player the user picked in the notch while it still wins (see <see cref="PlayerPin"/>);
+    /// otherwise, among sessions that are playing, music beats video (Spotify over a muted
     /// TikTok/YouTube tab), then Windows' "current" session wins. If nothing plays, Windows' current session.
     /// </summary>
-    private static async Task<GlobalSystemMediaTransportControlsSession?> PickSessionAsync(GlobalSystemMediaTransportControlsSessionManager manager)
+    private async Task<GlobalSystemMediaTransportControlsSession?> PickSessionAsync(GlobalSystemMediaTransportControlsSessionManager manager)
     {
+        var all = manager.GetSessions();
+        string? pinned;
+        lock (_bindLock)
+        {
+            pinned = _pin.Resolve([.. all.Select(s => (s.SourceAppUserModelId ?? "", IsPlaying(s)))]);
+        }
+
+        if (pinned is not null)
+        {
+            return all.First(s => string.Equals(s.SourceAppUserModelId, pinned, StringComparison.OrdinalIgnoreCase));
+        }
+
         var current = manager.GetCurrentSession();
-        var playing = manager.GetSessions().Where(IsPlaying).ToList();
+        var playing = all.Where(IsPlaying).ToList();
         if (playing.Count == 0)
         {
             return current;
@@ -176,9 +293,6 @@ public sealed class MediaSessionService : IDisposable
         }
 
         return playing.FirstOrDefault(s => s.SourceAppUserModelId == currentId) ?? playing[0];
-
-        static bool IsPlaying(GlobalSystemMediaTransportControlsSession s) =>
-            s.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
     }
 
     private void Unhook(GlobalSystemMediaTransportControlsSession? s)
