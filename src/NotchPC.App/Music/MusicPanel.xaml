@@ -3,12 +3,39 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:NotchPC.App.Localization"
              xmlns:controls="clr-namespace:NotchPC.App.Controls"
+             xmlns:local="clr-namespace:NotchPC.App.Music"
              Foreground="{StaticResource IslandForeground}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <controls:InverseBoolToVisibility x:Key="InverseBoolToVis" />
+
+        <!-- A flat clickable surface (player chip, player rows). -->
+        <Style x:Key="FlatButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource IslandForeground}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="10" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource IslandHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
+      <Grid Visibility="{Binding PlayersOpen, Converter={StaticResource InverseBoolToVis}}">
         <!-- Nothing playing -->
         <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel.Style>
@@ -26,6 +53,13 @@
             <TextBlock Text="{loc:Tr Music.NothingPlaying}" FontSize="15" FontWeight="SemiBold" Margin="0,10,0,0" HorizontalAlignment="Center" />
             <TextBlock Text="{loc:Tr Music.NothingPlaying.Hint}" FontSize="12" Margin="0,4,0,0" HorizontalAlignment="Center"
                        Foreground="{StaticResource IslandForegroundMuted}" />
+            <Button Style="{StaticResource FlatButton}" Background="#14FFFFFF" Padding="12,6" Margin="0,10,0,0" HorizontalAlignment="Center"
+                    Click="OnTogglePlayers" Visibility="{Binding HasOtherPlayers, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8B1;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Music.SwitchPlayer}" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
         </StackPanel>
 
         <!-- Player -->
@@ -67,6 +101,23 @@
                     <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
                     <TextBlock Text="{Binding ArtistText}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
                                Foreground="{StaticResource IslandForegroundMuted}" />
+                    <!-- Which app plays; with more players it opens the switcher. -->
+                    <Button Style="{StaticResource FlatButton}" Background="#14FFFFFF" Padding="6,2,8,2" Margin="-2,5,0,0"
+                            HorizontalAlignment="Left" Click="OnTogglePlayers" ToolTip="{loc:Tr Music.SwitchPlayer}">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="14" Height="14">
+                                <TextBlock Text="&#xEC4F;" FontFamily="{StaticResource IconFont}" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{StaticResource IslandForegroundMuted}"
+                                           Visibility="{Binding HasPlayerIcon, Converter={StaticResource InverseBoolToVis}}" />
+                                <Image Source="{Binding PlayerIcon}" RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Grid>
+                            <TextBlock Text="{Binding PlayerName}" FontSize="11" FontWeight="SemiBold" Margin="6,0,0,0" MaxWidth="150"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="8" Margin="6,1,0,0" VerticalAlignment="Center"
+                                       Foreground="{StaticResource IslandForegroundMuted}"
+                                       Visibility="{Binding HasOtherPlayers, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
@@ -133,5 +184,57 @@
                            VerticalAlignment="Center" Foreground="{StaticResource IslandForegroundMuted}" />
             </Grid>
         </Grid>
+      </Grid>
+
+        <!-- Player switcher: every app with media; click = show it, the button plays/pauses it right away. -->
+        <DockPanel Visibility="{Binding PlayersOpen, Converter={StaticResource BoolToVis}}" Margin="2,0,2,0">
+            <Button DockPanel.Dock="Top" Style="{StaticResource FlatButton}" Padding="6,4" Margin="0,0,0,4" HorizontalAlignment="Left"
+                    Click="OnTogglePlayers">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72B;" FontFamily="{StaticResource IconFont}" FontSize="11" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Music.Players}" FontSize="12.5" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <ScrollViewer Style="{StaticResource NotchScrollViewer}">
+                <ItemsControl ItemsSource="{Binding Players}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:PlayerRow}">
+                            <Button x:Name="Row" Style="{StaticResource FlatButton}" Tag="{Binding}" Click="OnShowPlayer" Padding="8,6" Margin="0,0,4,3"
+                                    Background="#0DFFFFFF">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="26" Height="26">
+                                        <TextBlock Text="&#xEC4F;" FontFamily="{StaticResource IconFont}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Visibility="{Binding HasIcon, Converter={StaticResource InverseBoolToVis}}" />
+                                        <Image Source="{Binding Icon}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:Name="ShownMark" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="10" Margin="6,1,0,0"
+                                                       VerticalAlignment="Center" Foreground="{StaticResource NotchAccent}" Visibility="Collapsed" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="Track" Text="{Binding Track}" FontSize="11" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{StaticResource IslandForegroundMuted}" ToolTip="{Binding Track}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Style="{StaticResource NotchIconButton}" Width="32" Height="32" FontSize="14"
+                                            Content="{Binding PlayPauseGlyph}" Tag="{Binding}" Click="OnPlayPausePlayer" ToolTip="{loc:Tr Music.PlayPause}" />
+                                </Grid>
+                            </Button>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsShown}" Value="True">
+                                    <Setter TargetName="ShownMark" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Row" Property="Background" Value="#1AFFFFFF" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
     </Grid>
 </UserControl>
