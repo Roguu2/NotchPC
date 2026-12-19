@@ -448,7 +448,7 @@
   <data name="Updates.Ready.Body" xml:space="preserve"><value>Kliknij, aby uruchomić ponownie i zaktualizować teraz, albo zainstaluje się przy zamknięciu NotchPC.</value></data>
   <data name="Updates.Available.Title" xml:space="preserve"><value>Jest NotchPC {0}</value></data>
   <data name="Updates.Available.Body" xml:space="preserve"><value>Kliknij, aby otworzyć stronę pobierania.</value></data>
-  <data name="Notch.MoveGrip" xml:space="preserve"><value>Przeciągnij, aby przesunąć notch (także na inny monitor)</value></data>
+  <data name="Notch.MoveGrip" xml:space="preserve"><value>Przeciągnij, aby przesunąć notch (także na inny monitor). Dwuklik wyśrodkuje.</value></data>
   <data name="Settings.Position.Left" xml:space="preserve"><value>Lewo</value></data>
   <data name="Settings.Position.Right" xml:space="preserve"><value>Prawo</value></data>
   <data name="Settings.Position.Exact" xml:space="preserve"><value>Dokładne położenie</value></data>

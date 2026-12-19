@@ -430,9 +430,46 @@ public partial class NotchWindow : Window
 
         e.Handled = true; // the press belongs to the grip
 
+        if (e.ClickCount >= 2)
+        {
+            CenterNotch();
+            return;
+        }
+
         var cursor = WindowHelper.CursorPosition();
         _moveStart = cursor;
         _moveGrab = (cursor.X - NotchLayout.CenterX(_monitor, NotchOffset)) / _monitor.Scale;
+    }
+
+    /// <summary>Resets the horizontal offset to the monitor's centre (double-click on the grip).</summary>
+    private void CenterNotch()
+    {
+        if (_moving)
+        {
+            Island.ReleaseMouseCapture();
+        }
+
+        _moving = false;
+        _moveStart = null;
+        Island.Cursor = null;
+
+        if (Math.Abs(_settings.Current.Notch.HorizontalOffset) < 0.5)
+        {
+            return;
+        }
+
+        _settings.Update(s => s.Notch.HorizontalOffset = 0);
+        AppLog.Info("Notch centred via grip double-click");
+
+        var cursor = WindowHelper.CursorPosition();
+        var cursorInside = WindowHelper.GetBounds(_hwnd) is { } bounds
+            && cursor.X >= bounds.Left && cursor.X < bounds.Right
+            && cursor.Y >= bounds.Top && cursor.Y < bounds.Bottom;
+        if (!IsMouseOver || !cursorInside)
+        {
+            _collapseTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, _settings.Current.Notch.CollapseDelayMs));
+            _collapseTimer.Start();
+        }
     }
 
     private void OnMoveDrag(object sender, MouseEventArgs e)
