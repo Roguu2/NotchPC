@@ -147,7 +147,12 @@ internal sealed class TaskbarPill : IDisposable
         _cover!.Source = _music.Cover;
         _title!.Text = string.IsNullOrWhiteSpace(_music.ArtistText) ? _music.Title : $"{_music.Title} · {_music.ArtistText}";
         _play!.Content = _music.PlayPauseGlyph;
-        if (!_window!.IsVisible)
+
+        var dpi = VisualTreeHelper.GetDpi(_window!);
+        _window!.Width = rect.Width / dpi.DpiScaleX;
+        _window.Height = rect.Height / dpi.DpiScaleY;
+
+        if (!_window.IsVisible)
         {
             _window.Show();
         }
@@ -297,6 +302,9 @@ internal sealed class TaskbarPill : IDisposable
             ShowInTaskbar = false,
             ShowActivated = false,
             ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Width = WidthDip,
+            Height = HeightDip,
             Title = "NotchPC taskbar",
             Content = pill,
             FontFamily = (FontFamily)Application.Current.FindResource("UiFont"),
