@@ -79,6 +79,9 @@ public sealed class NotchSettings
 
     /// <summary>Horizontal offset (in DIPs from the notch center; negative = left, positive = right) for each pinned orb.</summary>
     public Dictionary<string, double> PinnedOrbOffsets { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Last app version for which the interactive "What's New" changelog window was shown.</summary>
+    public string LastSeenChangelogVersion { get; set; } = "";
 }
 
 public sealed class MusicSettings

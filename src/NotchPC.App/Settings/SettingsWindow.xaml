@@ -905,6 +905,7 @@
                             </StackPanel>
                         </ui:CardControl.Header>
                         <StackPanel Orientation="Horizontal">
+                            <ui:Button Content="Co nowego" Margin="0,0,8,0" Click="OnShowChangelog" />
                             <ui:Button Content="{loc:Tr Updates.WhatsNew}" Margin="0,0,8,0" Click="OnOpenRelease"
                                        Visibility="{Binding HasRelease, Converter={StaticResource BoolToVis}}" />
                             <ui:Button Content="{loc:Tr Updates.CheckNow}" Margin="0,0,8,0" Click="OnCheckUpdates" IsEnabled="{Binding CanCheck}" />
