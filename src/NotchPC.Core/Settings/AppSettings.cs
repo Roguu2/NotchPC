@@ -73,6 +73,12 @@ public sealed class NotchSettings
 
     /// <summary>…and a screen recording started from the notch.</summary>
     public bool LiveRecording { get; set; } = true;
+
+    /// <summary>Action IDs dragged out from Quick Settings and pinned as glass satellite orbs beside the notch.</summary>
+    public List<string> PinnedOrbs { get; set; } = [];
+
+    /// <summary>Horizontal offset (in DIPs from the notch center; negative = left, positive = right) for each pinned orb.</summary>
+    public Dictionary<string, double> PinnedOrbOffsets { get; set; } = new(StringComparer.Ordinal);
 }
 
 public sealed class MusicSettings

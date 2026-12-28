@@ -37,8 +37,8 @@ internal readonly record struct WidgetPlacement(ScreenRect Rect, double WidthDip
 /// </summary>
 internal sealed class DesktopWidgetWindow : Window
 {
-    public const double NaturalWidth = 230;
-    private const double CardPadding = 14;
+    public const double NaturalWidth = 236;
+    private const double CardPadding = 16;
     private const double MoveThreshold = 4;
 
     private readonly DesktopPinner _pinner;
@@ -80,20 +80,30 @@ internal sealed class DesktopWidgetWindow : Window
         _scaler = new Grid
         {
             Margin = new Thickness(0),
-            Children = { new Border { Padding = new Thickness(CardPadding, 12, CardPadding, 12), Child = content } },
+            Children = { new Border { Padding = new Thickness(CardPadding, 14, CardPadding, 14), Child = content } },
         };
         NaturalHeight = MeasureNaturalHeight(content);
+
+        // Subtle top-edge glass reflection (active in Umbra Smoked Glass, transparent in standard styles)
+        var topSheen = new Border
+        {
+            Height = 1,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(18, 0, 18, 0),
+            IsHitTestVisible = false,
+        };
+        topSheen.SetResourceReference(Border.BackgroundProperty, "WidgetSpecularHighlight");
 
         _grip = BuildGrip();
         _card = new Border
         {
-            CornerRadius = new CornerRadius(16),
-            Background = (Brush)FindResource("WidgetBackground"),
-            BorderBrush = (Brush)FindResource("WidgetBorder"),
+            CornerRadius = new CornerRadius(20),
             BorderThickness = new Thickness(1),
             ClipToBounds = true,
-            Child = new Grid { Children = { _scaler, _grip } },
+            Child = new Grid { Children = { _scaler, topSheen, _grip } },
         };
+        _card.SetResourceReference(Border.BackgroundProperty, "WidgetBackground");
+        _card.SetResourceReference(Border.BorderBrushProperty, "WidgetBorder");
         Content = _card;
         ApplySize(NaturalWidth, NaturalHeight);
 
@@ -311,9 +321,9 @@ internal sealed class DesktopWidgetWindow : Window
 
     private static double MeasureNaturalHeight(FrameworkElement content)
     {
-        // Content height at the natural card width, plus vertical padding (12 + 12) and the 1 px border.
+        // Content height at the natural card width, plus vertical padding (14 + 14) and the 1 px border.
         content.Measure(new Size(NaturalWidth - (2 * CardPadding) - 2, double.PositiveInfinity));
-        return Math.Ceiling(content.DesiredSize.Height + 24 + 2);
+        return Math.Ceiling(content.DesiredSize.Height + 28 + 2);
     }
 
     /// <summary>

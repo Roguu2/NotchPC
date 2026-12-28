@@ -477,10 +477,13 @@
   <data name="Theme.Style.dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Theme.Style.oled" xml:space="preserve"><value>Pure black (OLED)</value></data>
   <data name="Theme.Style.glass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Theme.Style.umbra" xml:space="preserve"><value>Umbra Obsidian</value></data>
   <data name="Theme.Accent" xml:space="preserve"><value>Accent colour</value></data>
   <data name="Theme.Accent.Hint" xml:space="preserve"><value>Sliders, the selected tab and highlights.</value></data>
   <data name="Theme.Accent.white" xml:space="preserve"><value>White</value></data>
   <data name="Theme.Accent.accent" xml:space="preserve"><value>Windows accent colour</value></data>
+  <data name="Theme.Accent.B472FA" xml:space="preserve"><value>Amethyst (Umbra)</value></data>
+  <data name="Theme.Accent.E8B95C" xml:space="preserve"><value>Gold (Umbra)</value></data>
   <data name="Theme.Accent.5AC8FA" xml:space="preserve"><value>Blue</value></data>
   <data name="Theme.Accent.BF5AF2" xml:space="preserve"><value>Purple</value></data>
   <data name="Theme.Accent.FF375F" xml:space="preserve"><value>Pink</value></data>

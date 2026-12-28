@@ -142,25 +142,39 @@
                        Foreground="{StaticResource IslandForegroundMuted}" />
         </Grid>
 
-        <!-- Screenshot / snip / record (moved here from the old Apps tab) -->
-        <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="-3,0,-3,10"
+        <!-- Screenshot / snip / record / eyedropper (drag outside Notch to pin as a satellite orb!) -->
+        <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="-3,0,-3,10"
                      Visibility="{Binding ShowDevices, Converter={StaticResource InverseBoolToVis}}">
-            <Button Style="{StaticResource CaptureButton}" Click="OnScreenshot" ToolTip="{loc:Tr Apps.Screenshot.Hint}">
+            <Button Style="{StaticResource CaptureButton}" Tag="orb:screenshot" Click="OnScreenshot"
+                    PreviewMouseLeftButtonDown="OnOrbDragDown" PreviewMouseMove="OnOrbDragMove" PreviewMouseLeftButtonUp="OnOrbDragUp"
+                    ToolTip="Zrzut ekranu (przeciągnij poza Notch, aby przypiąć kulkę)">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE722;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" />
-                    <TextBlock Text="{loc:Tr Apps.Screenshot}" FontSize="12.5" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="&#xE722;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Apps.Screenshot}" FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <Button Style="{StaticResource CaptureButton}" Click="OnSnip" ToolTip="{loc:Tr Apps.Snip.Tip}">
+            <Button Style="{StaticResource CaptureButton}" Tag="orb:snip" Click="OnSnip"
+                    PreviewMouseLeftButtonDown="OnOrbDragDown" PreviewMouseMove="OnOrbDragMove" PreviewMouseLeftButtonUp="OnOrbDragUp"
+                    ToolTip="Wycinek ekranu (przeciągnij poza Notch, aby przypiąć kulkę)">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE8C6;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" />
-                    <TextBlock Text="{loc:Tr Apps.Snip}" FontSize="12.5" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="&#xE8C6;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Apps.Snip}" FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <Button Style="{StaticResource CaptureButton}" Click="OnRecord" ToolTip="{loc:Tr Apps.Record.Hint}">
+            <Button Style="{StaticResource CaptureButton}" Tag="orb:record" Click="OnRecord"
+                    PreviewMouseLeftButtonDown="OnOrbDragDown" PreviewMouseMove="OnOrbDragMove" PreviewMouseLeftButtonUp="OnOrbDragUp"
+                    ToolTip="Nagrywanie ekranu (przeciągnij poza Notch, aby przypiąć kulkę)">
                 <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="10" Height="10" Fill="#FFFF453A" VerticalAlignment="Center" />
-                    <TextBlock Text="{loc:Tr Apps.Record}" FontSize="12.5" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <Ellipse Width="9" Height="9" Fill="#FFFF453A" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Apps.Record}" FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource CaptureButton}" Tag="orb:eyedropper" Click="OnPickColor"
+                    PreviewMouseLeftButtonDown="OnOrbDragDown" PreviewMouseMove="OnOrbDragMove" PreviewMouseLeftButtonUp="OnOrbDragUp"
+                    ToolTip="Pipeta kolorów #HEX · Ctrl+Alt+C (przeciągnij poza Notch, aby przypiąć kulkę)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xEF3C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                    <TextBlock Text="Pipeta" FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
         </UniformGrid>
@@ -169,7 +183,9 @@
             <!-- Tiles -->
             <UniformGrid Columns="4" VerticalAlignment="Top" Margin="-3,0,-3,0"
                          Visibility="{Binding ShowDevices, Converter={StaticResource InverseBoolToVis}}">
-                <ToggleButton Style="{StaticResource Tile}" IsChecked="{Binding MicOn}" IsEnabled="{Binding HasMic}" ToolTip="{loc:Tr Quick.Mic.Hint}">
+                <ToggleButton Style="{StaticResource Tile}" Tag="orb:mic" IsChecked="{Binding MicOn}" IsEnabled="{Binding HasMic}"
+                              PreviewMouseLeftButtonDown="OnOrbDragDown" PreviewMouseMove="OnOrbDragMove" PreviewMouseLeftButtonUp="OnOrbDragUp"
+                              ToolTip="Mikrofon (przeciągnij poza Notch, aby przypiąć kulkę)">
                     <StackPanel>
                         <TextBlock Style="{StaticResource TileGlyph}" Text="&#xE720;" />
                         <TextBlock Style="{StaticResource TileLabel}" Text="{loc:Tr Quick.Mic}" />
@@ -209,7 +225,9 @@
                         <TextBlock Style="{StaticResource TileStatus}" Text="{loc:Tr Quick.Dark.Status}" />
                     </StackPanel>
                 </ToggleButton>
-                <ToggleButton Style="{StaticResource Tile}" IsChecked="{Binding KeepAwake}" ToolTip="{loc:Tr Quick.Awake.Hint}">
+                <ToggleButton Style="{StaticResource Tile}" Tag="orb:awake" IsChecked="{Binding KeepAwake}"
+                              PreviewMouseLeftButtonDown="OnOrbDragDown" PreviewMouseMove="OnOrbDragMove" PreviewMouseLeftButtonUp="OnOrbDragUp"
+                              ToolTip="Nie usypiaj (przeciągnij poza Notch, aby przypiąć kulkę)">
                     <StackPanel>
                         <TextBlock Style="{StaticResource TileGlyph}" Text="&#xEC32;" />
                         <TextBlock Style="{StaticResource TileLabel}" Text="{loc:Tr Quick.Awake}" />
