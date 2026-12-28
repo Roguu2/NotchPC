@@ -190,12 +190,6 @@ public partial class SettingsWindow : FluentWindow
 
     private void OnResetTheme(object sender, RoutedEventArgs e) => _viewModel.Appearance.Reset();
 
-    private void OnShowChangelog(object sender, RoutedEventArgs e)
-    {
-        var ver = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.4.0";
-        new NotchPC.App.Updates.WhatsNewWindow(ver).Show();
-    }
-
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {
         var folder = _viewModel.SettingsFolder;

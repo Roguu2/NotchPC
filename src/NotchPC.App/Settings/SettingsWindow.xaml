@@ -3,6 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:NotchPC.App.Localization"
+             xmlns:updates="clr-namespace:NotchPC.App.Updates"
                  xmlns:local="clr-namespace:NotchPC.App.Settings"
                  xmlns:controls="clr-namespace:NotchPC.App.Controls"
                  Title="{loc:Tr Settings.Title}"
@@ -905,7 +906,6 @@
                             </StackPanel>
                         </ui:CardControl.Header>
                         <StackPanel Orientation="Horizontal">
-                            <ui:Button Content="Co nowego" Margin="0,0,8,0" Click="OnShowChangelog" />
                             <ui:Button Content="{loc:Tr Updates.WhatsNew}" Margin="0,0,8,0" Click="OnOpenRelease"
                                        Visibility="{Binding HasRelease, Converter={StaticResource BoolToVis}}" />
                             <ui:Button Content="{loc:Tr Updates.CheckNow}" Margin="0,0,8,0" Click="OnCheckUpdates" IsEnabled="{Binding CanCheck}" />
@@ -923,6 +923,7 @@
                         <ui:ToggleSwitch IsChecked="{Binding Auto}" />
                     </ui:CardControl>
                 </StackPanel>
+                <updates:WhatsNewPanel Margin="0,14,0,8" />
                 <TextBlock Style="{StaticResource GroupHeader}" Text="{loc:Tr Settings.About}" />
                 <ui:CardControl>
                     <ui:CardControl.Header>
