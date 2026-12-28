@@ -295,6 +295,9 @@ internal sealed class TaskbarPill : IDisposable
 
         _window = new Window
         {
+            Style = null,
+            MinWidth = 0,
+            MinHeight = 0,
             WindowStyle = WindowStyle.None,
             AllowsTransparency = true,
             Background = Brushes.Transparent,
