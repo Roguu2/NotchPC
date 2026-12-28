@@ -55,7 +55,7 @@ internal sealed class AppearanceViewModel : ObservableObject
             var v = (int)Math.Round(value);
             if (v != T.Opacity)
             {
-                Update(t => t.Opacity = Math.Clamp(v, 60, 100));
+                Update(t => t.Opacity = Math.Clamp(v, 35, 100));
             }
         }
     }

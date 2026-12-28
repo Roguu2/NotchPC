@@ -19,8 +19,11 @@ public sealed class ThemeTests
         var oled = ThemePalette.For(new ThemeSettings { Style = ThemeStyles.Oled, Opacity = 100 }, 0xFFFFFF);
         Assert.Equal(0xFF000000u, oled["IslandBackground"]);
 
-        var glass = ThemePalette.For(new ThemeSettings { Style = ThemeStyles.Glass, Opacity = 100 }, 0xFFFFFF);
-        Assert.True(glass["IslandBackground"] >> 24 < 0xC0);
+        var glassSolid = ThemePalette.For(new ThemeSettings { Style = ThemeStyles.Glass, Opacity = 100 }, 0xFFFFFF);
+        Assert.Equal(0xFFu, glassSolid["IslandBackground"] >> 24);
+
+        var glassTranslucent = ThemePalette.For(new ThemeSettings { Style = ThemeStyles.Glass, Opacity = 60 }, 0xFFFFFF);
+        Assert.True(glassTranslucent["IslandBackground"] >> 24 < 0xB0);
     }
 
     [Fact]
@@ -28,7 +31,7 @@ public sealed class ThemeTests
     {
         var umbra = ThemePalette.For(new ThemeSettings { Style = ThemeStyles.Umbra, Opacity = 100 }, 0xFFFFFF);
         Assert.Equal(0x090710u, umbra["IslandBackground"] & 0xFFFFFFu);
-        Assert.True(umbra["IslandBackground"] >> 24 < 0xB0); // smoked glass translucency
+        Assert.Equal(0xFFu, umbra["IslandBackground"] >> 24); // 100% opacity = 0% transparency
         Assert.Equal(0x4DB472FAu, umbra["IslandBorder"]);
         Assert.Equal(0x3DE8B95Cu, umbra["WidgetBorder"]);
         Assert.Equal(0xFFE8B95Cu, umbra["NotchAccent"]);
@@ -40,7 +43,7 @@ public sealed class ThemeTests
     public void Opacity_is_clamped()
     {
         var p = ThemePalette.For(new ThemeSettings { Opacity = 5 }, 0xFFFFFF);
-        Assert.Equal((uint)Math.Round(0.60 * 255), p["IslandBackground"] >> 24);
+        Assert.Equal((uint)Math.Round(0.35 * 255), p["IslandBackground"] >> 24);
     }
 
     [Theory]

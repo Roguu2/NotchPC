@@ -56,6 +56,9 @@ public sealed class NotchSettings
     /// <summary>Experiment: a now-playing pill over the taskbar, left of the clock.</summary>
     public bool TaskbarPill { get; set; }
 
+    /// <summary>Optional user-dragged horizontal position (in DIPs from the taskbar's left edge) for the taskbar music pill.</summary>
+    public double? TaskbarPillX { get; set; }
+
     /// <summary>Gap between the top edge of the screen and the pill, in DIPs.</summary>
     public int TopOffset { get; set; } = 6;
 

@@ -37,6 +37,10 @@ internal sealed class TaskbarPill : IDisposable
     private Image? _cover;
     private TextBlock? _title;
     private Button? _play;
+    private bool _dragging;
+    private (int X, int Y) _dragStartCursor;
+    private int _dragStartLeftPx;
+    private ScreenRect _currentRect;
 
     public TaskbarPill(SettingsService settings, MusicViewModel music, FullscreenWatcher watcher, Action openMusic)
     {
@@ -148,10 +152,11 @@ internal sealed class TaskbarPill : IDisposable
             _window.Show();
         }
 
+        _currentRect = rect;
         WindowHelper.PlaceTopmost(_hwnd, rect); // also lifts it above the taskbar again
     }
 
-    /// <summary>Left of the notification area on the notch monitor's taskbar (physical pixels), or null.</summary>
+    /// <summary>Places the music pill cleanly on the taskbar (supports Windhawk floating taskbars + user drag position).</summary>
     private ScreenRect? Placement()
     {
         var monitors = MonitorService.GetMonitors();
@@ -163,9 +168,27 @@ internal sealed class TaskbarPill : IDisposable
 
         var height = (int)Math.Min(bar.Bounds.Height - (8 * m.Scale), HeightDip * m.Scale);
         var width = (int)(WidthDip * m.Scale);
-        var right = (bar.TrayLeft ?? (bar.Bounds.Right - (int)(170 * m.Scale))) - (int)(GapDip * m.Scale);
+        var pad = (int)(12 * m.Scale);
         var top = bar.Bounds.Top + ((bar.Bounds.Height - height) / 2);
-        return height <= 0 ? null : ScreenRect.FromSize(right - width, top, width, height);
+
+        int left;
+        if (_settings.Current.Notch.TaskbarPillX is { } savedDipX)
+        {
+            left = bar.Bounds.Left + (int)Math.Round(savedDipX * m.Scale);
+        }
+        else if (bar.TrayLeft is { } trayLeft && trayLeft > bar.Bounds.Left + (bar.Bounds.Width / 2))
+        {
+            // Standard right-side tray: sit cleanly just left of the tray
+            left = trayLeft - (int)(GapDip * m.Scale) - width;
+        }
+        else
+        {
+            // Windhawk / custom left-side tray: sit cleanly in the open right area of the taskbar!
+            left = bar.Bounds.Right - width - (int)(16 * m.Scale);
+        }
+
+        left = Math.Clamp(left, bar.Bounds.Left + pad, Math.Max(bar.Bounds.Left + pad, bar.Bounds.Right - width - pad));
+        return height <= 0 ? null : ScreenRect.FromSize(left, top, width, height);
     }
 
     private void EnsureWindow()
@@ -205,17 +228,60 @@ internal sealed class TaskbarPill : IDisposable
 
         var pill = new Border
         {
-            Background = (Brush)Application.Current.FindResource("IslandBackground"),
-            BorderBrush = (Brush)Application.Current.FindResource("IslandBorder"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(18),
             Padding = new Thickness(7, 0, 4, 0),
             Child = row,
             Cursor = Cursors.Hand,
-            ToolTip = Core.Localization.Loc.Get("Taskbar.Pill.Hint"),
+            ToolTip = Core.Localization.Loc.Get("Taskbar.Pill.Hint") + " • Przeciągnij poziomo, aby ustawić (2× klik resetuje)",
+        };
+        pill.SetResourceReference(Border.BackgroundProperty, "IslandBackground");
+        pill.SetResourceReference(Border.BorderBrushProperty, "IslandBorder");
+
+        pill.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.OriginalSource is DependencyObject d && FindButton(d) is not null) return;
+            if (e.ClickCount == 2)
+            {
+                _settings.Update(s => s.Notch.TaskbarPillX = null);
+                e.Handled = true;
+                return;
+            }
+            _dragging = false;
+            _dragStartCursor = WindowHelper.CursorPosition();
+            _dragStartLeftPx = _currentRect.Left;
+            pill.CaptureMouse();
+        };
+        pill.MouseMove += (_, e) =>
+        {
+            if (!pill.IsMouseCaptured || e.LeftButton != MouseButtonState.Pressed) return;
+            var (cx, cy) = WindowHelper.CursorPosition();
+            var dx = cx - _dragStartCursor.X;
+            if (!_dragging && Math.Abs(dx) > 6)
+            {
+                _dragging = true;
+            }
+            if (_dragging)
+            {
+                var moved = ScreenRect.FromSize(_dragStartLeftPx + dx, _currentRect.Top, _currentRect.Width, _currentRect.Height);
+                _currentRect = moved;
+                WindowHelper.PlaceTopmost(_hwnd, moved);
+            }
         };
         pill.MouseLeftButtonUp += (_, e) =>
         {
+            if (pill.IsMouseCaptured) pill.ReleaseMouseCapture();
+            if (_dragging)
+            {
+                _dragging = false;
+                var monitors = MonitorService.GetMonitors();
+                if (NotchLayout.SelectMonitor(monitors, _settings.Current.Notch.Monitor) is { } m && Taskbar.On(m.Bounds) is { } bar)
+                {
+                    var dipX = (_currentRect.Left - bar.Bounds.Left) / m.Scale;
+                    _settings.Update(s => s.Notch.TaskbarPillX = Math.Round(dipX, 1));
+                }
+                return;
+            }
             if (e.OriginalSource is DependencyObject d && FindButton(d) is null)
             {
                 _openMusic();

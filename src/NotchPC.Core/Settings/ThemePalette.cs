@@ -9,7 +9,7 @@ public sealed class ThemeSettings
     /// <summary>"accent" (Windows accent colour), "white" or #RRGGBB: sliders, the selected tab, highlights.</summary>
     public string Accent { get; set; } = "white";
 
-    /// <summary>How opaque the notch and the widgets are, 60–100 %.</summary>
+    /// <summary>How opaque the notch and the widgets are, 35–100 % (100 % = 0 % transparency).</summary>
     public int Opacity { get; set; } = 95;
 
     /// <summary>round (pill) or soft (smaller corners).</summary>
@@ -63,19 +63,19 @@ public static class ThemePalette
     public static IReadOnlyDictionary<string, uint> For(ThemeSettings theme, uint accentRgb)
     {
         ArgumentNullException.ThrowIfNull(theme);
-        var opacity = Math.Clamp(theme.Opacity, 60, 100) / 100.0;
+        var opacity = Math.Clamp(theme.Opacity, 35, 100) / 100.0;
         var style = ThemeStyles.Normalize(theme.Style);
         var isUmbra = style == ThemeStyles.Umbra;
-        var (islandRgb, widgetRgb, opacityScale, border) = style switch
+        var (islandRgb, widgetRgb, border) = style switch
         {
-            ThemeStyles.Oled => (0x000000u, 0x000000u, 1.0, 0x14u),
-            ThemeStyles.Glass => (0x1C1C22u, 0x1C1C22u, 0.72, 0x40u),
-            ThemeStyles.Umbra => (0x090710u, 0x0E0A18u, 0.62, 0x58u),
-            _ => (0x0B0B0Du, 0x141416u, 1.0, 0x1Fu),
+            ThemeStyles.Oled => (0x000000u, 0x000000u, 0x14u),
+            ThemeStyles.Glass => (0x1C1C22u, 0x1C1C22u, 0x40u),
+            ThemeStyles.Umbra => (0x090710u, 0x0E0A18u, 0x58u),
+            _ => (0x0B0B0Du, 0x141416u, 0x1Fu),
         };
 
-        var island = Alpha(opacity * opacityScale) | islandRgb;
-        var widget = Alpha(opacity * opacityScale * 0.95) | widgetRgb;
+        var island = Alpha(opacity) | islandRgb;
+        var widget = Alpha(opacity >= 0.995 ? 1.0 : opacity * 0.95) | widgetRgb;
         var resolvedAccent = isUmbra && accentRgb == 0xFFFFFFu ? 0xE8B95Cu : (accentRgb & 0xFFFFFFu);
         var calendarAccent = isUmbra && accentRgb == 0xFFFFFFu
             ? 0xB472FAu

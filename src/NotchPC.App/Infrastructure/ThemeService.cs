@@ -24,7 +24,7 @@ internal static class ThemeService
 
         _applied = signature;
         var isUmbra = ThemeStyles.Normalize(theme.Style) == ThemeStyles.Umbra;
-        var opacity = Math.Clamp(theme.Opacity, 60, 100) / 100.0;
+        var opacity = Math.Clamp(theme.Opacity, 35, 100) / 100.0;
 
         foreach (var (key, argb) in ThemePalette.For(theme, accent))
         {
@@ -62,16 +62,23 @@ internal static class ThemeService
         var acG = (byte)((accentRgb >> 8) & 0xFF);
         var acB = (byte)(accentRgb & 0xFF);
 
-        // Notch: translucent smoked obsidian crystal with subtle amethyst top sheen
+        // At 100% Opacity slider -> 100% solid (0% transparency); lower values smoothly reveal smoked glass
+        var isSolid = opacity >= 0.995;
+        var islandTopA = isSolid ? 1.0 : opacity;
+        var islandMidA = isSolid ? 1.0 : Math.Max(0.28, opacity - 0.08);
+        var widgetTopA = isSolid ? 1.0 : opacity;
+        var widgetMidA = isSolid ? 1.0 : Math.Max(0.24, opacity - 0.10);
+
+        // Notch: obsidian crystal gradient (solid at 100%, airy smoked glass below)
         var islandBg = new LinearGradientBrush
         {
             StartPoint = new Point(0, 0),
             EndPoint = new Point(0.25, 1),
             GradientStops =
             {
-                new GradientStop(Color.FromArgb(A(0.74 * opacity), 0x22, 0x16, 0x3A), 0.0),
-                new GradientStop(Color.FromArgb(A(0.64 * opacity), 0x0A, 0x08, 0x14), 0.45),
-                new GradientStop(Color.FromArgb(A(0.72 * opacity), 0x06, 0x05, 0x0D), 1.0),
+                new GradientStop(Color.FromArgb(A(islandTopA), 0x1B, 0x12, 0x30), 0.0),
+                new GradientStop(Color.FromArgb(A(islandMidA), 0x0A, 0x08, 0x14), 0.45),
+                new GradientStop(Color.FromArgb(A(islandTopA), 0x06, 0x05, 0x0D), 1.0),
             },
         };
         islandBg.Freeze();
@@ -92,16 +99,16 @@ internal static class ThemeService
         islandBorder.Freeze();
         app.Resources["IslandBorder"] = islandBorder;
 
-        // Desktop widgets: ultra-airy smoked obsidian glass so stars & black hole breathe through
+        // Desktop widgets: full solid obsidian at 100%, translucent smoked glass at lower opacity
         var widgetBg = new LinearGradientBrush
         {
             StartPoint = new Point(0, 0),
             EndPoint = new Point(1, 1),
             GradientStops =
             {
-                new GradientStop(Color.FromArgb(A(0.54 * opacity), 0x2A, 0x1B, 0x48), 0.0),
-                new GradientStop(Color.FromArgb(A(0.42 * opacity), 0x0D, 0x0A, 0x18), 0.48),
-                new GradientStop(Color.FromArgb(A(0.56 * opacity), 0x07, 0x05, 0x0F), 1.0),
+                new GradientStop(Color.FromArgb(A(widgetTopA), 0x1F, 0x15, 0x36), 0.0),
+                new GradientStop(Color.FromArgb(A(widgetMidA), 0x0D, 0x0A, 0x18), 0.48),
+                new GradientStop(Color.FromArgb(A(widgetTopA), 0x07, 0x05, 0x0F), 1.0),
             },
         };
         widgetBg.Freeze();
