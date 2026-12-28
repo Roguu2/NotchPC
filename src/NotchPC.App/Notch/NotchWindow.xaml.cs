@@ -60,7 +60,7 @@ public partial class NotchWindow : Window
     private const double CanvasWidth = ExpandedWidth + 90;   // room for spring overshoot
     private const double MaxExpandedHeight = 380; // tallest tab panel (clipboard)
     private const double CanvasHeight = 64 + MaxExpandedHeight + 24; // 64 = max top offset
-    private const double CollapsedCanvasWidth = MiniPlayerWidth + 64;
+    private const double CollapsedCanvasWidth = CanvasWidth; // keep width constant so collapse never flickers horizontally
     private const double CollapsedCanvasExtraHeight = CollapsedHeight + 14;
     private const double LyricsGap = 12;
     private const int WmDisplayChange = 0x007E;
@@ -79,6 +79,61 @@ public partial class NotchWindow : Window
 
     /// <summary>Foreground / fullscreen changes (also used by the game overlay).</summary>
     internal FullscreenWatcher Fullscreen => _fullscreen;
+
+    /// <summary>Wires the Eyedropper (#HEX) button and Drag-to-Pin satellite orbs in Quick Settings.</summary>
+    internal void AttachSatellites(Action pickColor, Action<string> pinOrb)
+    {
+        QuickSettingsPanel.PickColor = pickColor;
+        QuickSettingsPanel.PinOrbRequested = pinOrb;
+    }
+
+    internal void RunQuickOrbAction(string id) => QuickSettingsPanel.RunOrbAction(id);
+
+    /// <summary>Live left/right edges of the visible Island pill/panel in DIPs, so satellite orbs never overlap the notch.</summary>
+    internal double IslandCenterDip => Left + (Width / 2.0);
+
+    internal double IslandLeftDip => Left + (Width / 2.0) - (Math.Max(CollapsedWidth, Island.ActualWidth) / 2.0);
+
+    internal double IslandRightDip => Left + (Width / 2.0) + (Math.Max(CollapsedWidth, Island.ActualWidth) / 2.0);
+
+    internal event EventHandler? IslandLayoutChanged;
+
+    internal bool IsScreenPointOverIsland(Point physicalScreenPt)
+    {
+        try
+        {
+            var p = Island.PointFromScreen(physicalScreenPt);
+            return p.X >= -10 && p.X <= Island.ActualWidth + 10 && p.Y >= -10 && p.Y <= Island.ActualHeight + 10;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    internal void SetOrbTrashMode(bool active, bool hovered)
+    {
+        if (!active)
+        {
+            OrbTrashOverlay.Visibility = Visibility.Collapsed;
+            Island.SetResourceReference(Border.BorderBrushProperty, "IslandBorder");
+            return;
+        }
+
+        OrbTrashOverlay.Visibility = Visibility.Visible;
+        if (hovered)
+        {
+            OrbTrashOverlay.Background = new SolidColorBrush(Color.FromArgb(0x88, 0x4A, 0x0D, 0x18));
+            OrbTrashIcon.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x5A, 0x6E));
+            Island.BorderBrush = new SolidColorBrush(Color.FromArgb(0xCC, 0xFF, 0x45, 0x3A));
+        }
+        else
+        {
+            OrbTrashOverlay.Background = new SolidColorBrush(Color.FromArgb(0x55, 0x07, 0x06, 0x0B));
+            OrbTrashIcon.Foreground = new SolidColorBrush(Color.FromArgb(0xB8, 0xEB, 0xE6, 0xF5));
+            Island.SetResourceReference(Border.BorderBrushProperty, "IslandBorder");
+        }
+    }
     private readonly ObservableCollection<NotchTab> _tabs = [];
 
     /// <summary>At most this many tabs (besides the gear) sit in the bar; the rest go behind "more".</summary>
@@ -123,6 +178,9 @@ public partial class NotchWindow : Window
         MorePanel.ItemsSource = _moreTabs;
 
         Island.CornerRadius = new CornerRadius(IslandRadius); // the DP callback only fires on changes
+        Island.SizeChanged += (_, _) => IslandLayoutChanged?.Invoke(this, EventArgs.Empty);
+        LocationChanged += (_, _) => IslandLayoutChanged?.Invoke(this, EventArgs.Empty);
+        SizeChanged += (_, _) => IslandLayoutChanged?.Invoke(this, EventArgs.Empty);
         ExpandedContent.Width = ExpandedWidth - 2;
         MusicPanel.DataContext = music;
         WidgetsPanel.DataContext = new WidgetsTabViewModel(settings);
@@ -1098,7 +1156,7 @@ public partial class NotchWindow : Window
             return;
         }
 
-        Island.BorderBrush = _defaultBorder;
+        Island.SetResourceReference(Border.BorderBrushProperty, "IslandBorder");
         var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(260));
         fade.Completed += (_, _) =>
         {
@@ -1224,9 +1282,10 @@ public partial class NotchWindow : Window
         }
 
         _largeCanvas = large;
+        Reposition();
         Width = large ? CanvasWidth : CollapsedCanvasWidth;
         Height = large ? CanvasHeight : _settings.Current.Notch.TopOffset + CollapsedCanvasExtraHeight;
-        Reposition();
+        IslandLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void ApplyTopOffset() => Island.Margin = new Thickness(0, _settings.Current.Notch.TopOffset, 0, 0);
@@ -1567,7 +1626,7 @@ public partial class NotchWindow : Window
     {
         if (!_expanded || SelectedTab?.Id != TabIds.Music || _music.Accent is not { } c)
         {
-            Island.Background = _defaultBackground;
+            Island.SetResourceReference(Border.BackgroundProperty, "IslandBackground");
             return;
         }
 

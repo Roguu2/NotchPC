@@ -18,6 +18,10 @@ internal sealed class CaptureService(SettingsService settings)
 {
     private DispatcherTimer? _recordingWatch;
     private DateTimeOffset? _recordingSince;
+
+    public bool IsRecording => _recordingSince is not null;
+
+    public event EventHandler<bool>? RecordingChanged;
     private bool _recorderSeen;
 
     /// <summary>
@@ -28,6 +32,7 @@ internal sealed class CaptureService(SettingsService settings)
     private void StartRecordingActivity()
     {
         _recordingSince = DateTimeOffset.Now;
+        RecordingChanged?.Invoke(this, true);
         _recorderSeen = false;
         Notifications.LiveActivityHub.Current.Set(new LiveActivity(
             LiveActivity.Recording, "\uE7C8", Core.Localization.Loc.Get("Live.Recording"), LiveActivityClock.Elapsed, _recordingSince.Value, 3, "#FF453A"));
@@ -65,6 +70,7 @@ internal sealed class CaptureService(SettingsService settings)
         _recordingWatch?.Stop();
         _recordingSince = null;
         Notifications.LiveActivityHub.Current.Clear(LiveActivity.Recording);
+        RecordingChanged?.Invoke(this, false);
     }
 
     public static string DefaultFolder =>

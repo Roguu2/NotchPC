@@ -24,6 +24,19 @@ public sealed class ThemeTests
     }
 
     [Fact]
+    public void Umbra_uses_obsidian_amethyst_and_gold_palette()
+    {
+        var umbra = ThemePalette.For(new ThemeSettings { Style = ThemeStyles.Umbra, Opacity = 100 }, 0xFFFFFF);
+        Assert.Equal(0x090710u, umbra["IslandBackground"] & 0xFFFFFFu);
+        Assert.True(umbra["IslandBackground"] >> 24 < 0xB0); // smoked glass translucency
+        Assert.Equal(0x4DB472FAu, umbra["IslandBorder"]);
+        Assert.Equal(0x3DE8B95Cu, umbra["WidgetBorder"]);
+        Assert.Equal(0xFFE8B95Cu, umbra["NotchAccent"]);
+        Assert.Equal(0xFFB472FAu, umbra["CalendarAccentBrush"]);
+        Assert.Equal(0xFFEBE6F5u, umbra["IslandForeground"]);
+    }
+
+    [Fact]
     public void Opacity_is_clamped()
     {
         var p = ThemePalette.For(new ThemeSettings { Opacity = 5 }, 0xFFFFFF);

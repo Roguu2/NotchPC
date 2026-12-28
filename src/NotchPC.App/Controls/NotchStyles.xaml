@@ -20,6 +20,7 @@
     <!-- Desktop widget card (ref/Widgets.jpg) -->
     <SolidColorBrush x:Key="WidgetBackground" Color="#E6141416" />
     <SolidColorBrush x:Key="WidgetBorder" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="WidgetSpecularHighlight" Color="#00000000" />
     <SolidColorBrush x:Key="StatsCpuBrush" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="StatsGpuBrush" Color="#FFB07CFF" />
     <SolidColorBrush x:Key="StatsRamBrush" Color="#FFFFA94D" />

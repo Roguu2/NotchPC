@@ -10,6 +10,7 @@ using NotchPC.App.Notifications;
 using NotchPC.App.QuickSettings;
 using NotchPC.App.Remote;
 using NotchPC.App.Notch;
+using NotchPC.App.Satellites;
 using NotchPC.App.Settings;
 using NotchPC.App.Shelf;
 using NotchPC.App.Tray;
@@ -49,6 +50,8 @@ public partial class App : Application
     private CaptureService? _capture;
     private QuickSettingsViewModel? _quick;
     private NotificationHub? _hub;
+    private SatelliteOrbsWindow? _satellites;
+    private bool _pickingColor;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -127,7 +130,42 @@ public partial class App : Application
         _notch.AttachSearch(new NotchPC.App.Search.SearchViewModel(_http, () => _notch.CollapseNow()));
         _taskbarPill = new TaskbarPill(_settings, _music, _notch.Fullscreen, () => _notch.OpenTabFromOutside(NotchPC.Core.Settings.TabIds.Music));
 
+        _satellites = new SatelliteOrbsWindow(_settings, _notch, _quick, _capture);
+        _satellites.ColorPickerRequested += (_, _) => _ = RunColorPickerAsync();
+        _satellites.ActionRequested += (_, id) => _notch.RunQuickOrbAction(id);
+        _satellites.Show();
+        if ((_settings.Current.Notch.PinnedOrbs?.Count ?? 0) == 0)
+        {
+            _satellites.Hide();
+        }
+        _notch.AttachSatellites(() => _ = RunColorPickerAsync(), id => _satellites.PinOrb(id));
+
+        if (e.Args.Any(a => a.Equals("--demo-satellites", StringComparison.OrdinalIgnoreCase)))
+        {
+            Dispatcher.BeginInvoke(() => _satellites.ShowPreviewDemo(), DispatcherPriority.ApplicationIdle);
+        }
+
         _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowSettings));
+    }
+
+    private async Task RunColorPickerAsync()
+    {
+        if (_pickingColor || _satellites is null) return;
+        _pickingColor = true;
+        try
+        {
+            await Task.Delay(90); // let the notch finish collapsing
+            var picked = await ColorPickerWindow.PickAsync();
+            if (picked is { } result)
+            {
+                try { System.Windows.Clipboard.SetText(result.Hex); } catch { }
+                _satellites.ShowColorCopied(result.Color, result.Hex);
+            }
+        }
+        finally
+        {
+            _pickingColor = false;
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -149,6 +187,7 @@ public partial class App : Application
         _mixer?.Dispose();
         _web?.Dispose();
         _taskbarPill?.Dispose();
+        _satellites?.Dispose();
         _updates?.Dispose();
         _overlay?.Dispose();
         _sessions?.Dispose();

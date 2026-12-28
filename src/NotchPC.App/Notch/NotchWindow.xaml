@@ -121,8 +121,8 @@
 
         <Border x:Name="Island"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
-                Background="{StaticResource IslandBackground}"
-                BorderBrush="{StaticResource IslandBorder}" BorderThickness="1"
+                Background="{DynamicResource IslandBackground}"
+                BorderBrush="{DynamicResource IslandBorder}" BorderThickness="1"
                 ClipToBounds="True"
                 >
             <Grid>
@@ -274,6 +274,13 @@
                         </Grid>
                     </DockPanel>
                 </Grid>
+
+                <!-- Subtle in-notch trash indicator while dragging a pinned satellite orb -->
+                <Border x:Name="OrbTrashOverlay" Visibility="Collapsed" IsHitTestVisible="False" Background="#5507060B"
+                        CornerRadius="{Binding CornerRadius, ElementName=Island}">
+                    <TextBlock x:Name="OrbTrashIcon" Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#B3FFFFFF" />
+                </Border>
             </Grid>
         </Border>
     </Grid>
