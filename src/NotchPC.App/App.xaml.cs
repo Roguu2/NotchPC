@@ -145,9 +145,10 @@ public partial class App : Application
             Dispatcher.BeginInvoke(() => _satellites.ShowPreviewDemo(), DispatcherPriority.ApplicationIdle);
         }
 
-        // Show the animated "What's New" showcase once after upgrading to a new version
+        // Show the animated "What's New" showcase once after upgrading to a new version (or when --show-changelog is passed)
         var currentVer = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.4.0";
-        if (!string.Equals(_settings.Current.Notch.LastSeenChangelogVersion, currentVer, StringComparison.Ordinal))
+        var forceChangelog = e.Args.Any(a => a.Equals("--show-changelog", StringComparison.OrdinalIgnoreCase));
+        if (forceChangelog || !string.Equals(_settings.Current.Notch.LastSeenChangelogVersion, currentVer, StringComparison.Ordinal))
         {
             _settings.Update(s => s.Notch.LastSeenChangelogVersion = currentVer);
             Dispatcher.BeginInvoke(() => new NotchPC.App.Updates.WhatsNewWindow(currentVer).Show(), DispatcherPriority.ApplicationIdle);

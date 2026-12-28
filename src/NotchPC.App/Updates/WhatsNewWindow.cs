@@ -9,7 +9,7 @@ namespace NotchPC.App.Updates;
 
 /// <summary>
 /// Clean, modern "What's New" showcase modal with 4 live 60 FPS looping vector animations
-/// demonstrating the headline features of NotchPC v0.4.0 without bloated video files.
+/// demonstrating the headline features of NotchPC v0.4.0.
 /// </summary>
 internal sealed class WhatsNewWindow : Window
 {
@@ -20,13 +20,17 @@ internal sealed class WhatsNewWindow : Window
     private TranslateTransform? _glassSweepTransform;
     private Ellipse? _glassBhHalo;
 
-    // Stage 2: Drag-to-Pin Orbs + In-Notch Trash
+    // Stage 2: Drag-to-Pin Orbs + In-Notch Trash + Animated Pointer
     private Border? _demoNotch;
     private Border? _demoNotchTrash;
     private Border? _demoLeftOrb;
     private Border? _demoRightOrb;
+    private ScaleTransform? _demoRightScale;
+    private Path? _orbsCursor;
 
-    // Stage 3: Eyedropper (#HEX)
+    // Stage 3: Eyedropper (#HEX) + Crosshair Cursor + Click Ripple
+    private Grid? _demoCrosshair;
+    private Ellipse? _demoCrossRipple;
     private Border? _demoLoupe;
     private Ellipse? _demoLoupeDot;
     private TextBlock? _demoLoupeHex;
@@ -34,11 +38,15 @@ internal sealed class WhatsNewWindow : Window
     private Ellipse? _demoCopiedDot;
     private TextBlock? _demoCopiedHex;
 
-    // Stage 4: Download MB/s & Wellness
+    // Stage 4: Download MB/s & Interactive Wellness Click Demo
     private TextBlock? _demoDlIcon;
     private TextBlock? _demoDlText;
     private Border? _demoDlPill;
     private Border? _demoWellPill;
+    private TextBlock? _demoWellIcon;
+    private TextBlock? _demoWellText;
+    private Path? _wellCursor;
+    private Ellipse? _wellClickRipple;
 
     public WhatsNewWindow(string version)
     {
@@ -95,10 +103,10 @@ internal sealed class WhatsNewWindow : Window
         var titleStack = new StackPanel();
         var badge = new Border
         {
-            CornerRadius = new CornerRadius(999),
-            Padding = new Thickness(10, 3, 10, 3),
+            CornerRadius = new CornerRadius(10), // Clean pill radius (never 999 in WPF!)
+            Padding = new Thickness(12, 4, 12, 4),
             HorizontalAlignment = HorizontalAlignment.Left,
-            Margin = new Thickness(0, 0, 0, 8),
+            Margin = new Thickness(0, 0, 0, 10),
             Background = new SolidColorBrush(Color.FromArgb(0x28, 0xB4, 0x72, 0xFA)),
             BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, 0xE8, 0xB9, 0x5C)),
             BorderThickness = new Thickness(1),
@@ -193,8 +201,8 @@ internal sealed class WhatsNewWindow : Window
 
         var c1 = BuildCard("Motyw Umbra Smoked Glass", "Przydymione szkło OLED, gradientowa krawędź światłocienia (złoto → ametyst → błękit) i żywa reakcja na Kolor akcentu.", BuildUmbraStage());
         var c2 = BuildCard("Niezależne kulki Drag-to-Pin", "Wyciągaj akcje z Szybkich Ustawień na lewo lub prawo od Notcha. Odsuwają się przy rozwijaniu, a wrzutka na Notcha je usuwa.", BuildOrbsStage());
-        var c3 = BuildCard("Pipeta kolorów #HEX (Ctrl+Alt+C)", "Złap kolor dowolnego piksela z lupą pod kursorem — kod #HEX od razu trafia do schowka z krótką kulką potwierdzenia.", BuildEyedropperStage());
-        var c4 = BuildCard("Pobieranie MB/s i „Woda · Oczy”", "Pigułka pobierania włącza się tylko przy realnym ruchu (> 5 MB/s) i znika po ukończeniu. Przypominajka co 50 min poza grami.", BuildSatellitesStage());
+        var c3 = BuildCard("Pipeta kolorów #HEX (Ctrl+Alt+C)", "Złap kolor dowolnego piksela krzyżykiem z lupą pod kursorem — kod #HEX od razu trafia do schowka z kulką potwierdzenia.", BuildEyedropperStage());
+        var c4 = BuildCard("Pobieranie MB/s i „Woda · Oczy”", "Pigułka pobierania włącza się przy > 5 MB/s i mruga Gotowe. Przypominajkę „Woda · Oczy” (co 50 min) odklikujesz jednym klikiem.", BuildSatellitesStage());
 
         Grid.SetRow(c1, 0); Grid.SetColumn(c1, 0);
         Grid.SetRow(c2, 0); Grid.SetColumn(c2, 2);
@@ -220,6 +228,15 @@ internal sealed class WhatsNewWindow : Window
         Closed += (_, _) => _animTimer.Stop();
     }
 
+    private static Path CreatePointerCursor() => new()
+    {
+        Data = Geometry.Parse("M 0,0 L 0,14 L 3.8,10.8 L 6.6,16 L 8.6,15 L 5.8,9.8 L 10.5,9.8 Z"),
+        Fill = Brushes.White,
+        Stroke = new SolidColorBrush(Color.FromRgb(0x0B, 0x07, 0x14)),
+        StrokeThickness = 1.1,
+        IsHitTestVisible = false,
+    };
+
     private static Border BuildCard(string title, string desc, UIElement stage)
     {
         var card = new Border
@@ -234,7 +251,7 @@ internal sealed class WhatsNewWindow : Window
         var stack = new DockPanel();
         var stageFrame = new Border
         {
-            Height = 114,
+            Height = 116,
             CornerRadius = new CornerRadius(12),
             ClipToBounds = true,
             Margin = new Thickness(0, 0, 0, 10),
@@ -270,13 +287,12 @@ internal sealed class WhatsNewWindow : Window
 
     private Canvas BuildUmbraStage()
     {
-        var c = new Canvas { Width = 350, Height = 114 };
+        var c = new Canvas { Width = 350, Height = 116 };
 
-        // Subtle black hole glow behind glass
         _glassBhHalo = new Ellipse
         {
-            Width = 110,
-            Height = 110,
+            Width = 112,
+            Height = 112,
             Fill = new RadialGradientBrush
             {
                 GradientStops =
@@ -287,8 +303,8 @@ internal sealed class WhatsNewWindow : Window
                 },
             },
         };
-        Canvas.SetLeft(_glassBhHalo, 120);
-        Canvas.SetTop(_glassBhHalo, 6);
+        Canvas.SetLeft(_glassBhHalo, 119);
+        Canvas.SetTop(_glassBhHalo, 5);
         c.Children.Add(_glassBhHalo);
 
         var bhCore = new Ellipse { Width = 44, Height = 44, Fill = Brushes.Black, Stroke = new SolidColorBrush(Color.FromRgb(0xF0, 0xC9, 0x75)), StrokeThickness = 1.4 };
@@ -296,7 +312,6 @@ internal sealed class WhatsNewWindow : Window
         Canvas.SetTop(bhCore, 39);
         c.Children.Add(bhCore);
 
-        // Floating smoked-glass widget preview
         var glassCard = new Border
         {
             Width = 210,
@@ -334,7 +349,7 @@ internal sealed class WhatsNewWindow : Window
         });
         glassCard.Child = inner;
         Canvas.SetLeft(glassCard, 70);
-        Canvas.SetTop(glassCard, 26);
+        Canvas.SetTop(glassCard, 27);
         c.Children.Add(glassCard);
 
         return c;
@@ -342,7 +357,7 @@ internal sealed class WhatsNewWindow : Window
 
     private Canvas BuildOrbsStage()
     {
-        var c = new Canvas { Width = 350, Height = 114 };
+        var c = new Canvas { Width = 350, Height = 116 };
 
         _demoNotch = new Border
         {
@@ -356,7 +371,7 @@ internal sealed class WhatsNewWindow : Window
         _demoNotchTrash = new Border
         {
             CornerRadius = new CornerRadius(14),
-            Background = new SolidColorBrush(Color.FromArgb(0x90, 0x4A, 0x0D, 0x18)),
+            Background = new SolidColorBrush(Color.FromArgb(0x98, 0x52, 0x0D, 0x1A)),
             Opacity = 0,
             Child = new TextBlock
             {
@@ -387,14 +402,17 @@ internal sealed class WhatsNewWindow : Window
         Canvas.SetTop(_demoLeftOrb, 42);
         c.Children.Add(_demoLeftOrb);
 
+        _demoRightScale = new ScaleTransform(1, 1);
         _demoRightOrb = new Border
         {
             Width = 28,
             Height = 28,
             CornerRadius = new CornerRadius(14),
+            RenderTransformOrigin = new Point(0.5, 0.5),
+            RenderTransform = _demoRightScale,
             Background = new SolidColorBrush(Color.FromArgb(0xD8, 0x10, 0x0C, 0x1A)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x88, 0xF0, 0xC9, 0x75)),
-            BorderThickness = new Thickness(1.1),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(0x99, 0xF0, 0xC9, 0x75)),
+            BorderThickness = new Thickness(1.2),
             Child = new TextBlock
             {
                 Text = "\uEF3C",
@@ -409,56 +427,84 @@ internal sealed class WhatsNewWindow : Window
         Canvas.SetTop(_demoRightOrb, 42);
         c.Children.Add(_demoRightOrb);
 
+        // Live pointer cursor grabbing & dropping the orb into the Notch trash!
+        _orbsCursor = CreatePointerCursor();
+        _orbsCursor.Opacity = 0;
+        Canvas.SetLeft(_orbsCursor, 260);
+        Canvas.SetTop(_orbsCursor, 80);
+        c.Children.Add(_orbsCursor);
+
         return c;
     }
 
     private Canvas BuildEyedropperStage()
     {
-        var c = new Canvas { Width = 350, Height = 114 };
+        var c = new Canvas { Width = 350, Height = 116 };
 
-        // 3 vibrant palette tiles to sample
         (double X, Color Col)[] swatches =
         [
-            (62, Color.FromRgb(0xB4, 0x72, 0xFA)),
-            (148, Color.FromRgb(0xE8, 0xB9, 0x5C)),
-            (234, Color.FromRgb(0x38, 0xBD, 0xF8)),
+            (54, Color.FromRgb(0xB4, 0x72, 0xFA)),
+            (142, Color.FromRgb(0xE8, 0xB9, 0x5C)),
+            (230, Color.FromRgb(0x38, 0xBD, 0xF8)),
         ];
         foreach (var (x, col) in swatches)
         {
             var tile = new Border
             {
-                Width = 54,
-                Height = 32,
+                Width = 60,
+                Height = 36,
                 CornerRadius = new CornerRadius(9),
                 Background = new SolidColorBrush(col),
-                Opacity = 0.85,
+                Opacity = 0.88,
             };
             Canvas.SetLeft(tile, x);
             Canvas.SetTop(tile, 66);
             c.Children.Add(tile);
         }
 
-        // Floating loupe pill
-        _demoLoupeDot = new Ellipse { Width = 14, Height = 14, Fill = new SolidColorBrush(Color.FromRgb(0xB4, 0x72, 0xFA)), Margin = new Thickness(0, 0, 7, 0) };
+        // Crosshair click ripple
+        _demoCrossRipple = new Ellipse
+        {
+            Width = 22,
+            Height = 22,
+            Stroke = Brushes.White,
+            StrokeThickness = 1.5,
+            Opacity = 0,
+            IsHitTestVisible = false,
+        };
+        Canvas.SetLeft(_demoCrossRipple, 73);
+        Canvas.SetTop(_demoCrossRipple, 73);
+        c.Children.Add(_demoCrossRipple);
+
+        // Crisp Crosshair (+) cursor hovering right over the swatches
+        _demoCrosshair = new Grid { Width = 18, Height = 18, IsHitTestVisible = false };
+        _demoCrosshair.Children.Add(new Rectangle { Width = 16, Height = 1.6, Fill = Brushes.White, Stroke = Brushes.Black, StrokeThickness = 0.35 });
+        _demoCrosshair.Children.Add(new Rectangle { Width = 1.6, Height = 16, Fill = Brushes.White, Stroke = Brushes.Black, StrokeThickness = 0.35 });
+        Canvas.SetLeft(_demoCrosshair, 75);
+        Canvas.SetTop(_demoCrosshair, 75);
+        c.Children.Add(_demoCrosshair);
+
+        // Floating loupe pill tracking the crosshair
+        _demoLoupeDot = new Ellipse { Width = 13, Height = 13, Fill = new SolidColorBrush(Color.FromRgb(0xB4, 0x72, 0xFA)), Margin = new Thickness(0, 0, 7, 0) };
         _demoLoupeHex = new TextBlock
         {
             Text = "#B472FA",
             FontFamily = new FontFamily("Cascadia Mono, Consolas"),
-            FontSize = 11.5,
+            FontSize = 11,
             FontWeight = FontWeights.SemiBold,
             Foreground = new SolidColorBrush(Color.FromRgb(0xEB, 0xE6, 0xF5)),
             VerticalAlignment = VerticalAlignment.Center,
         };
         _demoLoupe = new Border
         {
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = new CornerRadius(11),
             Padding = new Thickness(8, 5, 10, 5),
-            Background = new SolidColorBrush(Color.FromArgb(0xE8, 0x0C, 0x09, 0x16)),
+            Background = new SolidColorBrush(Color.FromArgb(0xEC, 0x0C, 0x09, 0x16)),
             BorderBrush = new SolidColorBrush(Color.FromRgb(0xF0, 0xC9, 0x75)),
             BorderThickness = new Thickness(1.2),
             Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _demoLoupeDot, _demoLoupeHex } },
         };
-        Canvas.SetLeft(_demoLoupe, 50);
+        Canvas.SetLeft(_demoLoupe, 44);
         Canvas.SetTop(_demoLoupe, 16);
         c.Children.Add(_demoLoupe);
 
@@ -474,7 +520,7 @@ internal sealed class WhatsNewWindow : Window
         };
         _demoCopiedPill = new Border
         {
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = new CornerRadius(11),
             Padding = new Thickness(8, 4, 9, 4),
             Background = new SolidColorBrush(Color.FromArgb(0xD8, 0x10, 0x0C, 0x1A)),
             BorderBrush = new SolidColorBrush(Color.FromArgb(0x77, 0x5C, 0xD6, 0xA0)),
@@ -491,7 +537,7 @@ internal sealed class WhatsNewWindow : Window
 
     private Canvas BuildSatellitesStage()
     {
-        var c = new Canvas { Width = 350, Height = 114 };
+        var c = new Canvas { Width = 350, Height = 116 };
 
         _demoDlIcon = new TextBlock
         {
@@ -521,10 +567,27 @@ internal sealed class WhatsNewWindow : Window
             BorderThickness = new Thickness(1.1),
             Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _demoDlIcon, _demoDlText } },
         };
-        Canvas.SetLeft(_demoDlPill, 42);
+        Canvas.SetLeft(_demoDlPill, 34);
         Canvas.SetTop(_demoDlPill, 42);
         c.Children.Add(_demoDlPill);
 
+        _demoWellIcon = new TextBlock
+        {
+            Text = "\uE706",
+            FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+            FontSize = 12,
+            Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xC9, 0x75)),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 6, 0),
+        };
+        _demoWellText = new TextBlock
+        {
+            Text = "Woda · Oczy",
+            FontSize = 11.5,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = new SolidColorBrush(Color.FromRgb(0xEB, 0xE6, 0xF5)),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         _demoWellPill = new Border
         {
             Height = 30,
@@ -533,34 +596,30 @@ internal sealed class WhatsNewWindow : Window
             Background = new SolidColorBrush(Color.FromArgb(0xD8, 0x10, 0x0C, 0x1A)),
             BorderBrush = new SolidColorBrush(Color.FromArgb(0x77, 0xF0, 0xC9, 0x75)),
             BorderThickness = new Thickness(1.1),
-            Child = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Children =
-                {
-                    new TextBlock
-                    {
-                        Text = "\uE706",
-                        FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
-                        FontSize = 12,
-                        Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xC9, 0x75)),
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Margin = new Thickness(0, 0, 6, 0),
-                    },
-                    new TextBlock
-                    {
-                        Text = "Woda · Oczy",
-                        FontSize = 11.5,
-                        FontWeight = FontWeights.SemiBold,
-                        Foreground = new SolidColorBrush(Color.FromRgb(0xEB, 0xE6, 0xF5)),
-                        VerticalAlignment = VerticalAlignment.Center,
-                    },
-                },
-            },
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _demoWellIcon, _demoWellText } },
         };
-        Canvas.SetLeft(_demoWellPill, 186);
+        Canvas.SetLeft(_demoWellPill, 184);
         Canvas.SetTop(_demoWellPill, 42);
         c.Children.Add(_demoWellPill);
+
+        _wellClickRipple = new Ellipse
+        {
+            Width = 22,
+            Height = 22,
+            Stroke = new SolidColorBrush(Color.FromRgb(0x5C, 0xD6, 0xA0)),
+            StrokeThickness = 1.5,
+            Opacity = 0,
+            IsHitTestVisible = false,
+        };
+        Canvas.SetLeft(_wellClickRipple, 224);
+        Canvas.SetTop(_wellClickRipple, 46);
+        c.Children.Add(_wellClickRipple);
+
+        _wellCursor = CreatePointerCursor();
+        _wellCursor.Opacity = 0;
+        Canvas.SetLeft(_wellCursor, 265);
+        Canvas.SetTop(_wellCursor, 85);
+        c.Children.Add(_wellCursor);
 
         return c;
     }
@@ -577,76 +636,134 @@ internal sealed class WhatsNewWindow : Window
             _glassBhHalo.Opacity = 0.72 + 0.28 * Math.Sin(t * 2.1);
         }
 
-        // 2. Orbs expand with Notch + single orb drag into Notch trash (5.2s loop)
-        if (_demoNotch is not null && _demoNotchTrash is not null && _demoLeftOrb is not null && _demoRightOrb is not null)
+        // 2. Orbs expand with Notch + pointer cursor grabs right orb and drops it into Notch trash (5.6s loop)
+        if (_demoNotch is not null && _demoNotchTrash is not null && _demoLeftOrb is not null &&
+            _demoRightOrb is not null && _demoRightScale is not null && _orbsCursor is not null)
         {
-            var phase = t % 5.2;
+            var phase = t % 5.6;
+            // Subtle floating life on left orb
+            Canvas.SetTop(_demoLeftOrb, 42 + Math.Sin(t * 2.4) * 1.6);
+
             if (phase < 1.6)
             {
-                // Notch expands -> both orbs glide outward cleanly
                 var k = Math.Sin((phase / 1.6) * Math.PI);
-                var w = 116 + k * 76;
+                var w = 116 + k * 74;
                 _demoNotch.Width = w;
                 Canvas.SetLeft(_demoNotch, 175 - w / 2.0);
                 Canvas.SetLeft(_demoLeftOrb, 175 - w / 2.0 - 38);
                 Canvas.SetLeft(_demoRightOrb, 175 + w / 2.0 + 10);
+                Canvas.SetTop(_demoRightOrb, 42 + Math.Cos(t * 2.4) * 1.6);
                 _demoRightOrb.Opacity = 1;
+                _demoRightScale.ScaleX = _demoRightScale.ScaleY = 1.0;
                 _demoNotchTrash.Opacity = 0;
+                _orbsCursor.Opacity = 0;
             }
-            else if (phase < 3.6)
+            else if (phase < 2.2)
             {
-                // Right orb drags into Notch center -> trash lights up crimson!
-                var k = Math.Clamp((phase - 1.6) / 1.2, 0, 1);
+                // Cursor glides in onto right orb
+                var k = (phase - 1.6) / 0.6;
                 var ease = 1 - Math.Pow(1 - k, 3);
                 _demoNotch.Width = 116;
                 Canvas.SetLeft(_demoNotch, 117);
                 Canvas.SetLeft(_demoLeftOrb, 78);
-                Canvas.SetLeft(_demoRightOrb, 244 - ease * 83);
-                _demoNotchTrash.Opacity = Math.Clamp((phase - 1.8) / 0.5, 0, 1);
-                _demoRightOrb.Opacity = phase > 2.85 ? Math.Max(0, 1 - (phase - 2.85) * 2.4) : 1;
+                Canvas.SetLeft(_demoRightOrb, 244);
+                Canvas.SetTop(_demoRightOrb, 42);
+                _orbsCursor.Opacity = Math.Min(1, k * 2.2);
+                Canvas.SetLeft(_orbsCursor, 290 - ease * 32);
+                Canvas.SetTop(_orbsCursor, 88 - ease * 32);
+                _demoRightScale.ScaleX = _demoRightScale.ScaleY = 1.0 + (k > 0.8 ? 0.1 : 0);
+                _demoNotchTrash.Opacity = 0;
+            }
+            else if (phase < 3.6)
+            {
+                // Cursor drags right orb smoothly into the Notch center -> red trash lights up!
+                var k = Math.Clamp((phase - 2.2) / 1.1, 0, 1);
+                var ease = 1 - Math.Pow(1 - k, 3);
+                var orbX = 244 - ease * 83;
+                var orbY = 42 - Math.Sin(k * Math.PI) * 8;
+                Canvas.SetLeft(_demoRightOrb, orbX);
+                Canvas.SetTop(_demoRightOrb, orbY);
+                Canvas.SetLeft(_orbsCursor, orbX + 14);
+                Canvas.SetTop(_orbsCursor, orbY + 14);
+                _orbsCursor.Opacity = 1;
+                _demoRightScale.ScaleX = _demoRightScale.ScaleY = 1.1;
+                _demoNotchTrash.Opacity = Math.Clamp((phase - 2.35) / 0.45, 0, 1);
+                _demoRightOrb.Opacity = phase > 3.25 ? Math.Max(0, 1 - (phase - 3.25) * 3.0) : 0.85;
             }
             else
             {
-                // Reset smoothly
+                // Released: orb vanished, cursor fades away, then respawns cleanly
                 _demoNotch.Width = 116;
                 Canvas.SetLeft(_demoNotch, 117);
                 Canvas.SetLeft(_demoLeftOrb, 78);
                 Canvas.SetLeft(_demoRightOrb, 244);
-                _demoNotchTrash.Opacity = 0;
-                _demoRightOrb.Opacity = Math.Clamp((phase - 4.3) / 0.5, 0, 1);
+                Canvas.SetTop(_demoRightOrb, 42);
+                _demoRightScale.ScaleX = _demoRightScale.ScaleY = 1.0;
+                _demoNotchTrash.Opacity = Math.Max(0, 1 - (phase - 3.6) * 2.8);
+                _orbsCursor.Opacity = Math.Max(0, 1 - (phase - 3.6) * 2.4);
+                _demoRightOrb.Opacity = Math.Clamp((phase - 4.7) / 0.5, 0, 1);
             }
         }
 
-        // 3. Eyedropper loupe gliding across swatches (4.5s loop)
-        if (_demoLoupe is not null && _demoLoupeDot is not null && _demoLoupeHex is not null && _demoCopiedPill is not null && _demoCopiedDot is not null && _demoCopiedHex is not null)
+        // 3. Eyedropper crosshair (+) hovering over each swatch + click ripple + loupe (4.8s loop)
+        if (_demoCrosshair is not null && _demoCrossRipple is not null && _demoLoupe is not null &&
+            _demoLoupeDot is not null && _demoLoupeHex is not null &&
+            _demoCopiedPill is not null && _demoCopiedDot is not null && _demoCopiedHex is not null)
         {
-            var phase = t % 4.5;
-            int idx = phase < 1.5 ? 0 : (phase < 3.0 ? 1 : 2);
-            (double X, Color Col, string Hex)[] items =
+            var phase = t % 4.8;
+            int idx = phase < 1.6 ? 0 : (phase < 3.2 ? 1 : 2);
+            (double SwatchCenterX, Color Col, string Hex)[] items =
             [
-                (44, Color.FromRgb(0xB4, 0x72, 0xFA), "#B472FA"),
-                (130, Color.FromRgb(0xE8, 0xB9, 0x5C), "#E8B95C"),
-                (216, Color.FromRgb(0x38, 0xBD, 0xF8), "#38BDF8"),
+                (84, Color.FromRgb(0xB4, 0x72, 0xFA), "#B472FA"),
+                (172, Color.FromRgb(0xE8, 0xB9, 0x5C), "#E8B95C"),
+                (260, Color.FromRgb(0x38, 0xBD, 0xF8), "#38BDF8"),
             ];
-            var targetX = items[idx].X;
-            var curX = Canvas.GetLeft(_demoLoupe);
-            Canvas.SetLeft(_demoLoupe, curX + (targetX - curX) * 0.14);
+
+            var targetCx = items[idx].SwatchCenterX;
+            var curCx = Canvas.GetLeft(_demoCrosshair) + 9;
+            var nextCx = curCx + (targetCx - curCx) * 0.16;
+            Canvas.SetLeft(_demoCrosshair, nextCx - 9);
+            Canvas.SetTop(_demoCrosshair, 75);
+
+            // Loupe tracks slightly above-left/right of the crosshair
+            var loupeX = Math.Clamp(nextCx - 42, 16, 128);
+            Canvas.SetLeft(_demoLoupe, loupeX);
             _demoLoupeDot.Fill = new SolidColorBrush(items[idx].Col);
             _demoLoupeHex.Text = items[idx].Hex;
 
-            var localT = phase % 1.5;
-            _demoCopiedPill.Opacity = localT > 0.55 && localT < 1.35 ? 1 : 0;
+            var localT = phase % 1.6;
+            // Click ripple at localT = 0.55..0.95
+            if (localT >= 0.52 && localT <= 0.95)
+            {
+                var rp = (localT - 0.52) / 0.43;
+                var size = 14 + rp * 20;
+                _demoCrossRipple.Width = size;
+                _demoCrossRipple.Height = size;
+                Canvas.SetLeft(_demoCrossRipple, nextCx - size / 2.0);
+                Canvas.SetTop(_demoCrossRipple, 84 - size / 2.0);
+                _demoCrossRipple.Opacity = (1 - rp) * 0.9;
+            }
+            else
+            {
+                _demoCrossRipple.Opacity = 0;
+            }
+
+            _demoCopiedPill.Opacity = localT > 0.58 && localT < 1.42 ? 1 : 0;
             _demoCopiedDot.Fill = new SolidColorBrush(items[idx].Col);
             _demoCopiedHex.Text = $"{items[idx].Hex} ✓";
         }
 
-        // 4. Download MB/s -> Gotowe & Wellness pulse (4.6s loop)
-        if (_demoDlIcon is not null && _demoDlText is not null && _demoDlPill is not null && _demoWellPill is not null)
+        // 4. Download MB/s -> Gotowe + Cursor clicking "Woda · Oczy" -> "✓ Super!" (5.0s loop)
+        if (_demoDlIcon is not null && _demoDlText is not null && _demoDlPill is not null &&
+            _demoWellPill is not null && _demoWellIcon is not null && _demoWellText is not null &&
+            _wellCursor is not null && _wellClickRipple is not null)
         {
-            var phase = t % 4.6;
-            if (phase < 3.0)
+            var phase = t % 5.0;
+
+            // Download pill animation
+            if (phase < 3.1)
             {
-                var speed = 28.4 + 74.2 * Math.Sin((phase / 3.0) * Math.PI * 0.85);
+                var speed = 28.4 + 76.2 * Math.Sin((phase / 3.1) * Math.PI * 0.85);
                 _demoDlIcon.Text = "\uE896";
                 _demoDlIcon.Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
                 _demoDlText.Text = $"{speed:0.0} MB/s";
@@ -659,7 +776,64 @@ internal sealed class WhatsNewWindow : Window
                 _demoDlText.Text = "Gotowe";
                 _demoDlPill.BorderBrush = new SolidColorBrush(Color.FromArgb(0x99, 0x5C, 0xD6, 0xA0));
             }
-            _demoWellPill.Opacity = 0.72 + 0.28 * Math.Sin(t * 2.4);
+
+            // Wellness orb: cursor glides in, clicks it -> turns emerald "✓ Super!" -> fades & resets
+            if (phase < 1.6)
+            {
+                _demoWellIcon.Text = "\uE706";
+                _demoWellIcon.Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xC9, 0x75));
+                _demoWellText.Text = "Woda · Oczy";
+                _demoWellPill.BorderBrush = new SolidColorBrush(Color.FromArgb(0x88, 0xF0, 0xC9, 0x75));
+                _demoWellPill.Opacity = 0.85 + 0.15 * Math.Sin(t * 3.0);
+                _wellCursor.Opacity = 0;
+                _wellClickRipple.Opacity = 0;
+            }
+            else if (phase < 2.35)
+            {
+                var k = (phase - 1.6) / 0.75;
+                var ease = 1 - Math.Pow(1 - k, 3);
+                _wellCursor.Opacity = Math.Min(1, k * 2.2);
+                Canvas.SetLeft(_wellCursor, 280 - ease * 44);
+                Canvas.SetTop(_wellCursor, 92 - ease * 34);
+                _wellClickRipple.Opacity = 0;
+            }
+            else if (phase < 3.9)
+            {
+                // Clicked! Turns emerald "✓ Super!" with click ripple
+                _demoWellIcon.Text = "\uE73E";
+                _demoWellIcon.Foreground = new SolidColorBrush(Color.FromRgb(0x5C, 0xD6, 0xA0));
+                _demoWellText.Text = "Super!";
+                _demoWellPill.BorderBrush = new SolidColorBrush(Color.FromArgb(0xAA, 0x5C, 0xD6, 0xA0));
+                _wellCursor.Opacity = Math.Max(0, 1 - (phase - 2.6) * 2.2);
+
+                if (phase < 2.8)
+                {
+                    var rp = (phase - 2.35) / 0.45;
+                    var sz = 14 + rp * 22;
+                    _wellClickRipple.Width = sz;
+                    _wellClickRipple.Height = sz;
+                    Canvas.SetLeft(_wellClickRipple, 236 - sz / 2.0);
+                    Canvas.SetTop(_wellClickRipple, 57 - sz / 2.0);
+                    _wellClickRipple.Opacity = (1 - rp) * 0.9;
+                }
+                else
+                {
+                    _wellClickRipple.Opacity = 0;
+                }
+
+                _demoWellPill.Opacity = phase > 3.4 ? Math.Max(0, 1 - (phase - 3.4) * 2.0) : 1.0;
+            }
+            else
+            {
+                // Smooth fade back in as fresh reminder
+                _demoWellIcon.Text = "\uE706";
+                _demoWellIcon.Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xC9, 0x75));
+                _demoWellText.Text = "Woda · Oczy";
+                _demoWellPill.BorderBrush = new SolidColorBrush(Color.FromArgb(0x88, 0xF0, 0xC9, 0x75));
+                _demoWellPill.Opacity = Math.Clamp((phase - 4.2) / 0.6, 0, 1);
+                _wellCursor.Opacity = 0;
+                _wellClickRipple.Opacity = 0;
+            }
         }
     }
 }
