@@ -16,6 +16,7 @@ namespace NotchPC.App.QuickSettings;
 /// </summary>
 internal sealed class QuickSettingsViewModel : ObservableObject, IDisposable
 {
+    private readonly SettingsService _settings;
     private readonly NetworkStatus _network = new();
     private DefaultAudioEndpoint? _output;
     private DefaultAudioEndpoint? _mic;
@@ -32,10 +33,18 @@ internal sealed class QuickSettingsViewModel : ObservableObject, IDisposable
     private bool _darkMode;
     private bool _keepAwake;
 
-    public QuickSettingsViewModel()
+    public QuickSettingsViewModel(SettingsService settings)
     {
+        _settings = settings;
         _network.Changed += (_, _) => System.Windows.Application.Current?.Dispatcher.BeginInvoke(RefreshNetwork);
+        _settings.Changed += OnSettingsChanged;
         Loc.CultureChanged += (_, _) => RaiseAll();
+    }
+
+    private void OnSettingsChanged(object? sender, EventArgs e)
+    {
+        Raise(nameof(ManualPeekMode));
+        Raise(nameof(ManualPeekModeStatus));
     }
 
     /// <summary>Raised when the number of tiles changes (the panel height follows).</summary>
@@ -226,10 +235,28 @@ internal sealed class QuickSettingsViewModel : ObservableObject, IDisposable
 
     public string KeepAwakeStatus => Loc.Get(_keepAwake ? "Quick.On" : "Quick.Off");
 
+    public bool ManualPeekMode
+    {
+        get => _settings.Current.Notch.ManualPeekMode;
+        set
+        {
+            if (value == _settings.Current.Notch.ManualPeekMode)
+            {
+                return;
+            }
+
+            _settings.Update(s => s.Notch.ManualPeekMode = value);
+            Raise();
+            Raise(nameof(ManualPeekModeStatus));
+        }
+    }
+
+    public string ManualPeekModeStatus => Loc.Get(ManualPeekMode ? "Quick.On" : "Quick.Off");
+
     /// <summary>Rows of tiles (4 per row).</summary>
     public int TileRows => (int)Math.Ceiling(TileCount / 4.0);
 
-    private int TileCount => 7 + (HasWifi ? 1 : 0) + (HasBluetooth ? 1 : 0);
+    private int TileCount => 8 + (HasWifi ? 1 : 0) + (HasBluetooth ? 1 : 0);
 
     public static void Lock() => SystemToggles.Lock();
 
@@ -273,6 +300,7 @@ internal sealed class QuickSettingsViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _settings.Changed -= OnSettingsChanged;
         _network.Dispose();
         _output?.Dispose();
         _mic?.Dispose();

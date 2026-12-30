@@ -227,9 +227,11 @@ internal sealed class SatelliteOrbsWindow : Window, IDisposable
 
         _fullscreen.Changed += OnFullscreenChanged;
         _notch.IslandLayoutChanged += (_, _) => LayoutAllOrbs();
+        _notch.TuckedChanged += OnNotchTuckedChanged;
         _settings.Changed += (_, _) => Dispatcher.BeginInvoke(() =>
         {
             RebuildPinnedOrbs();
+            SyncWindowVisibility();
             LayoutAllOrbs();
         });
         _quick.PropertyChanged += OnQuickPropertyChanged;
@@ -555,7 +557,11 @@ internal sealed class SatelliteOrbsWindow : Window, IDisposable
     }
 
     private void OnRecordingChanged(object? sender, bool isRecording) =>
-        Dispatcher.BeginInvoke(UpdateLiveToggleVisuals);
+        Dispatcher.BeginInvoke(() =>
+        {
+            UpdateLiveToggleVisuals();
+            SyncWindowVisibility();
+        });
 
     private void OnQuickPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -772,14 +778,27 @@ internal sealed class SatelliteOrbsWindow : Window, IDisposable
     }
 
     private bool HasAnyVisibleOrb =>
-        _pinnedVisuals.Count > 0 ||
+        _pinnedVisuals.Values.Any(v => v.Orb.Visibility == Visibility.Visible) ||
         _dlOrb.Visibility == Visibility.Visible ||
         _wellOrb.Visibility == Visibility.Visible ||
         _colorOrb.Visibility == Visibility.Visible;
 
+    private void OnNotchTuckedChanged(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(SyncWindowVisibility);
+    }
+
     private void SyncWindowVisibility()
     {
         if (_disposed) return;
+
+        var tucked = _notch.IsTucked;
+        foreach (var (id, (orb, _)) in _pinnedVisuals)
+        {
+            var showOrb = !tucked || (id == "record" && _capture.IsRecording);
+            orb.Visibility = showOrb ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         if (!_fullscreenHidden && HasAnyVisibleOrb)
         {
             if (!IsVisible) Show();
@@ -916,6 +935,7 @@ internal sealed class SatelliteOrbsWindow : Window, IDisposable
         _dlHideTimer.Stop();
         _colorHideTimer.Stop();
         _fullscreen.Changed -= OnFullscreenChanged;
+        _notch.TuckedChanged -= OnNotchTuckedChanged;
         _quick.PropertyChanged -= OnQuickPropertyChanged;
         _capture.RecordingChanged -= OnRecordingChanged;
         Close();

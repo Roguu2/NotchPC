@@ -10,16 +10,21 @@ internal sealed class TrayIcon : IDisposable
 {
     private readonly WinForms.NotifyIcon _icon;
     private readonly WinForms.ToolStripMenuItem _settingsItem;
+    private readonly WinForms.ToolStripMenuItem _peekItem;
     private readonly WinForms.ToolStripMenuItem _toggleItem;
     private readonly WinForms.ToolStripMenuItem _exitItem;
     private readonly Func<bool> _isNotchHidden;
+    private readonly Func<bool> _isPeekMode;
 
-    public TrayIcon(Func<bool> isNotchHidden)
+    public TrayIcon(Func<bool> isNotchHidden, Func<bool> isPeekMode)
     {
         _isNotchHidden = isNotchHidden;
+        _isPeekMode = isPeekMode;
 
         _settingsItem = new WinForms.ToolStripMenuItem();
         _settingsItem.Click += (_, _) => SettingsRequested?.Invoke(this, EventArgs.Empty);
+        _peekItem = new WinForms.ToolStripMenuItem();
+        _peekItem.Click += (_, _) => TogglePeekModeRequested?.Invoke(this, EventArgs.Empty);
         _toggleItem = new WinForms.ToolStripMenuItem();
         _toggleItem.Click += (_, _) => ToggleNotchRequested?.Invoke(this, EventArgs.Empty);
         _exitItem = new WinForms.ToolStripMenuItem();
@@ -33,6 +38,7 @@ internal sealed class TrayIcon : IDisposable
             ForeColor = Drawing.Color.White,
         };
         menu.Items.Add(_settingsItem);
+        menu.Items.Add(_peekItem);
         menu.Items.Add(_toggleItem);
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add(_exitItem);
@@ -61,6 +67,8 @@ internal sealed class TrayIcon : IDisposable
 
     public event EventHandler? SettingsRequested;
 
+    public event EventHandler? TogglePeekModeRequested;
+
     public event EventHandler? ToggleNotchRequested;
 
     public event EventHandler? ExitRequested;
@@ -69,6 +77,7 @@ internal sealed class TrayIcon : IDisposable
     {
         _icon.Text = Loc.Get("App.Name");
         _settingsItem.Text = Loc.Get("Tray.Settings");
+        _peekItem.Text = _isPeekMode() ? "Wyłącz dyskretny pasek" : "Dyskretny pasek (u góry)";
         _toggleItem.Text = Loc.Get(_isNotchHidden() ? "Tray.ShowNotch" : "Tray.HideNotch");
         _exitItem.Text = Loc.Get("Tray.Exit");
     }

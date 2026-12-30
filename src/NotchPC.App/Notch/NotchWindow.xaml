@@ -281,6 +281,12 @@
                     <TextBlock x:Name="OrbTrashIcon" Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="14"
                                HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#B3FFFFFF" />
                 </Border>
+
+                <!-- Slim top-edge handle when tucked (uses active theme accent, fixed 56x4 so it never flashes full-panel) -->
+                <Border x:Name="PeekHandle" Visibility="Collapsed" IsHitTestVisible="False"
+                        Width="56" Height="4" HorizontalAlignment="Center" VerticalAlignment="Top"
+                        Background="{DynamicResource NotchAccent}" Opacity="0"
+                        CornerRadius="0,0,3,3" />
             </Grid>
         </Border>
     </Grid>

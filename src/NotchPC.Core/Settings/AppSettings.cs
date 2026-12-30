@@ -85,6 +85,68 @@ public sealed class NotchSettings
 
     /// <summary>Last app version for which the interactive "What's New" changelog window was shown.</summary>
     public string LastSeenChangelogVersion { get; set; } = "";
+
+    /// <summary>Automatically tuck the notch into a slim top-edge handle when a listed app (e.g. browser) is in front.</summary>
+    public bool AutoHideForApps { get; set; } = true;
+
+    /// <summary>Manually keep the notch tucked into the slim top-edge handle regardless of the foreground app.</summary>
+    public bool ManualPeekMode { get; set; }
+
+    /// <summary>Process names (without .exe, case-insensitive) that trigger the slim top-edge peek mode.</summary>
+    public List<string> AutoHideApps { get; set; } = [.. DefaultAutoHideApps];
+
+    public static readonly string[] DefaultAutoHideApps = ["brave", "chrome", "msedge", "firefox", "opera", "vivaldi"];
+
+    /// <summary>Parses a comma/semicolon/newline-separated list of app names into normalized process names (without .exe).</summary>
+    public static List<string> ParseAutoHideApps(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return [];
+        }
+
+        var result = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var raw in text.Split([',', ';', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var name = raw.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? raw[..^4].Trim() : raw;
+            if (!string.IsNullOrEmpty(name) && seen.Add(name))
+            {
+                result.Add(name);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Returns true when <paramref name="processName"/> matches any entry in <see cref="AutoHideApps"/>.</summary>
+    public bool MatchesAutoHideApp(string? processName)
+    {
+        if (string.IsNullOrWhiteSpace(processName) || AutoHideApps is null || AutoHideApps.Count == 0)
+        {
+            return false;
+        }
+
+        var normalized = processName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            ? processName[..^4]
+            : processName;
+
+        foreach (var entry in AutoHideApps)
+        {
+            if (string.IsNullOrWhiteSpace(entry))
+            {
+                continue;
+            }
+
+            var target = entry.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? entry[..^4] : entry;
+            if (string.Equals(normalized, target, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
 
 public sealed class MusicSettings

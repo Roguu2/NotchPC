@@ -20,6 +20,7 @@ using NotchPC.Core.Layout;
 using NotchPC.Core.Notifications;
 using NotchPC.Core.Localization;
 using NotchPC.Core.Settings;
+using NotchPC.Platform.Games;
 using NotchPC.Platform.Monitors;
 using NotchPC.Platform.Shell;
 
@@ -50,6 +51,10 @@ public partial class NotchWindow : Window
     private double BannerRadius => ThemeCorners.Radii(_settings.Current.Theme.Corners).Banner;
     private const double CollapsedHeight = 32;
     private const double DefaultCollapsedRadius = 16;
+    private const double PeekWidth = 56;
+    private const double PeekHeight = 4;
+    private const double PeekRadius = 2;
+    private const int PeekHoverDelayMs = 180;
 
     private double CollapsedRadius => ThemeCorners.Radii(_settings.Current.Theme.Corners).Collapsed;
     private const double ExpandedWidth = 470;
@@ -163,6 +168,16 @@ public partial class NotchWindow : Window
     private IntPtr _previousForeground;
     private bool _flashActive;
     private int _animationGeneration;
+    private bool _appAutoHideActive;
+    private bool _peekPulseRunning;
+    private bool _lastReportedTucked;
+
+    private bool ShouldBeTucked => _settings.Current.Notch.ManualPeekMode || _appAutoHideActive;
+
+    /// <summary>True while the notch is tucked into the slim top-edge handle (not expanded, banner, or flash).</summary>
+    internal bool IsTucked => ShouldBeTucked && !_expanded && !_bannerActive && !_flashActive;
+
+    internal event EventHandler? TuckedChanged;
 
     internal NotchWindow(SettingsService settings, MusicViewModel music, ClipboardViewModel clipboard, ShelfViewModel shelf, CaptureService capture, QuickSettingsViewModel quick)
     {
@@ -255,6 +270,7 @@ public partial class NotchWindow : Window
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Reposition, DispatcherPriority.Background);
         IsVisibleChanged += (_, _) => OnOverlayVisibilityChanged();
         _fullscreen.Changed += (_, _) => UpdateVisibility();
+        _fullscreen.Evaluated += (_, _) => EvaluateAutoHide();
         _fullscreen.Trace = AppLog.Info;
         _settings.Changed += OnSettingsChanged;
         _music.PropertyChanged += OnMusicChanged;
@@ -290,7 +306,181 @@ public partial class NotchWindow : Window
         set => SetValue(SelectedTabProperty, value);
     }
 
-    private double CurrentCollapsedWidth => _flashActive ? FlashWidth : _miniActive ? MiniPlayerWidth : _activity is not null ? ActivityWidth : CollapsedWidth;
+    private double CurrentCollapsedWidth => _flashActive ? FlashWidth : ShouldBeTucked ? PeekWidth : _miniActive ? MiniPlayerWidth : _activity is not null ? ActivityWidth : CollapsedWidth;
+
+    private double CurrentCollapsedHeight => _flashActive ? CollapsedHeight : ShouldBeTucked ? PeekHeight : CollapsedHeight;
+
+    private double CurrentCollapsedRadius => _flashActive ? CollapsedRadius : ShouldBeTucked ? PeekRadius : CollapsedRadius;
+
+    private void NotifyTuckedChanged()
+    {
+        var now = IsTucked;
+        if (now != _lastReportedTucked)
+        {
+            _lastReportedTucked = now;
+            TuckedChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void EvaluateAutoHide()
+    {
+        var next = false;
+        if (_settings.Current.Notch.AutoHideForApps)
+        {
+            if (IsActive)
+            {
+                next = _appAutoHideActive;
+            }
+            else if (ForegroundApp.Current() is { } app)
+            {
+                var sameMonitor = _monitor is null || string.Equals(app.Monitor.DeviceName, _monitor.DeviceName, StringComparison.OrdinalIgnoreCase);
+                next = sameMonitor && _settings.Current.Notch.MatchesAutoHideApp(app.ProcessName);
+            }
+        }
+
+        if (next == _appAutoHideActive)
+        {
+            return;
+        }
+
+        _appAutoHideActive = next;
+        ApplyTuckedState(animate: true);
+    }
+
+    private void ApplyTuckedState(bool animate)
+    {
+        NotifyTuckedChanged();
+        if (_expanded || _bannerActive || _flashActive)
+        {
+            return;
+        }
+
+        SetHotZone(expanded: false);
+        UpdateActivityVisual();
+        UpdateEqualizer();
+
+        if (!animate || !IsVisible)
+        {
+            ApplyCollapsedImmediately();
+            return;
+        }
+
+        if (IsTucked)
+        {
+            MiniPlayer.BeginAnimation(OpacityProperty, null);
+            MiniPlayer.Opacity = 0;
+            MiniPlayer.Visibility = Visibility.Collapsed;
+        }
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        var dur = TimeSpan.FromMilliseconds(260);
+        AnimateTopOffset(IsTucked ? 0 : _settings.Current.Notch.TopOffset, ease, dur);
+        UpdatePeekVisual(animate: true);
+        AnimateIsland(CurrentCollapsedWidth, CurrentCollapsedHeight, CurrentCollapsedRadius, ease, dur, null);
+        if (!IsTucked)
+        {
+            FadeMiniPlayer(show: _miniActive, delayMs: 110);
+        }
+    }
+
+    private void UpdatePeekVisual(bool animate = false)
+    {
+        var tucked = IsTucked;
+
+        if (!tucked)
+        {
+            _peekPulseRunning = false;
+            if (animate && PeekHandle.Visibility == Visibility.Visible)
+            {
+                var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(80));
+                fadeOut.Completed += (_, _) =>
+                {
+                    if (!IsTucked)
+                    {
+                        PeekHandle.BeginAnimation(OpacityProperty, null);
+                        PeekHandle.Opacity = 0;
+                        PeekHandle.Visibility = Visibility.Collapsed;
+                    }
+                };
+                PeekHandle.BeginAnimation(OpacityProperty, fadeOut, HandoffBehavior.SnapshotAndReplace);
+            }
+            else
+            {
+                PeekHandle.BeginAnimation(OpacityProperty, null);
+                PeekHandle.Opacity = 0;
+                PeekHandle.Visibility = Visibility.Collapsed;
+            }
+
+            return;
+        }
+
+        PeekHandle.Visibility = Visibility.Visible;
+        var targetOpacity = _miniActive ? 0.92 : 0.78;
+        var pulse = _miniActive && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
+
+        if (animate)
+        {
+            _peekPulseRunning = false;
+            var fadeIn = new DoubleAnimation(0, targetOpacity, TimeSpan.FromMilliseconds(140))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(130),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+            };
+            fadeIn.Completed += (_, _) =>
+            {
+                if (IsTucked)
+                {
+                    PeekHandle.BeginAnimation(OpacityProperty, null);
+                    PeekHandle.Opacity = targetOpacity;
+                    if (_miniActive && IsVisible && _settings.Current.Music.AnimateMiniPlayer)
+                    {
+                        StartPeekPulse();
+                    }
+                }
+            };
+            PeekHandle.BeginAnimation(OpacityProperty, fadeIn, HandoffBehavior.SnapshotAndReplace);
+            return;
+        }
+
+        if (pulse)
+        {
+            if (!_peekPulseRunning)
+            {
+                StartPeekPulse();
+            }
+        }
+        else
+        {
+            _peekPulseRunning = false;
+            PeekHandle.BeginAnimation(OpacityProperty, null);
+            PeekHandle.Opacity = targetOpacity;
+        }
+    }
+
+    private void StartPeekPulse()
+    {
+        _peekPulseRunning = true;
+        var anim = new DoubleAnimation(0.45, 1.0, TimeSpan.FromSeconds(1.1))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        Timeline.SetDesiredFrameRate(anim, 15);
+        PeekHandle.BeginAnimation(OpacityProperty, anim);
+    }
+
+    private void AnimateTopOffset(double top, IEasingFunction ease, Duration duration)
+    {
+        var target = new Thickness(0, top, 0, 0);
+        var anim = new ThicknessAnimation(target, duration) { EasingFunction = ease };
+        anim.Completed += (_, _) =>
+        {
+            Island.Margin = target;
+            Island.BeginAnimation(MarginProperty, null);
+        };
+        Island.BeginAnimation(MarginProperty, anim, HandoffBehavior.SnapshotAndReplace);
+    }
 
     // ---------------------------------------------------------------- live activities
 
@@ -329,10 +519,10 @@ public partial class NotchWindow : Window
             _activityTick?.Stop();
         }
 
-        if (widthChanged && !_expanded && !_bannerActive && !_flashActive && IsVisible)
+        if (widthChanged && !_expanded && !_bannerActive && !_flashActive && !IsTucked && IsVisible)
         {
             SetHotZone(expanded: false);
-            AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
+            AnimateIsland(CurrentCollapsedWidth, CurrentCollapsedHeight, CurrentCollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
         }
 
         UpdateActivityVisual();
@@ -365,7 +555,7 @@ public partial class NotchWindow : Window
     private void UpdateActivityVisual()
     {
         var a = _activity;
-        ActivityLayer.Visibility = a is not null && !_miniActive && !_expanded && !_flashActive && !_bannerActive ? Visibility.Visible : Visibility.Collapsed;
+        ActivityLayer.Visibility = a is not null && !_miniActive && !_expanded && !_flashActive && !_bannerActive && !IsTucked ? Visibility.Visible : Visibility.Collapsed;
         var chip = a is not null && _miniActive;
         ActivityChip.Visibility = chip ? Visibility.Visible : Visibility.Collapsed;
         Equalizer.Visibility = chip ? Visibility.Collapsed : Visibility.Visible;
@@ -655,6 +845,7 @@ public partial class NotchWindow : Window
     {
         UpdateLyricsWindow();
         UpdateEqualizer();
+        UpdatePeekVisual();
         UpdatePanelVisibility();
     }
 
@@ -668,7 +859,9 @@ public partial class NotchWindow : Window
             return;
         }
 
-        var delay = _settings.Current.Notch.HoverDelayMs;
+        var delay = IsTucked
+            ? Math.Max(PeekHoverDelayMs, _settings.Current.Notch.HoverDelayMs)
+            : _settings.Current.Notch.HoverDelayMs;
         if (delay <= 0)
         {
             Expand();
@@ -710,7 +903,10 @@ public partial class NotchWindow : Window
             return;
         }
 
+        var wasTucked = IsTucked;
         _expanded = true;
+        UpdatePeekVisual(animate: true);
+        NotifyTuckedChanged();
         SetCanvas(large: true);
         WindowHelper.BringToTopmost(_hwnd);
 
@@ -736,6 +932,15 @@ public partial class NotchWindow : Window
         UpdatePanelVisibility();
 
         ExpandedContent.Height = CurrentExpandedHeight - 2;
+        if (wasTucked)
+        {
+            AnimateTopOffset(_settings.Current.Notch.TopOffset, new CubicEase { EasingMode = EasingMode.EaseOut }, TimeSpan.FromMilliseconds(260));
+        }
+        else
+        {
+            ApplyTopOffset();
+        }
+
         AnimateIsland(ExpandedWidth, CurrentExpandedHeight, ExpandedRadius, new SpringEase { Damping = 0.74, Frequency = 12 }, ExpandDuration, null);
         AnimateContentOpacity(1, TimeSpan.FromMilliseconds(110), TimeSpan.FromMilliseconds(220));
     }
@@ -750,9 +955,27 @@ public partial class NotchWindow : Window
         _expanded = false;
         ReleaseKeyboard();
         SetHotZone(expanded: false);
+        UpdateActivityVisual();
+        NotifyTuckedChanged();
         UpdatePanelVisibility();
-        AnimateContentOpacity(0, TimeSpan.Zero, TimeSpan.FromMilliseconds(90));
-        AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 1, Frequency = 9 }, CollapseDuration, () =>
+        AnimateContentOpacity(0, TimeSpan.Zero, TimeSpan.FromMilliseconds(85));
+
+        IEasingFunction ease = IsTucked
+            ? new CubicEase { EasingMode = EasingMode.EaseInOut }
+            : new SpringEase { Damping = 1, Frequency = 9 };
+        var dur = IsTucked ? TimeSpan.FromMilliseconds(280) : CollapseDuration;
+
+        if (IsTucked)
+        {
+            AnimateTopOffset(0, ease, dur);
+        }
+        else
+        {
+            ApplyTopOffset();
+        }
+
+        UpdatePeekVisual(animate: true);
+        AnimateIsland(CurrentCollapsedWidth, CurrentCollapsedHeight, CurrentCollapsedRadius, ease, dur, () =>
         {
             if (!_expanded)
             {
@@ -764,7 +987,7 @@ public partial class NotchWindow : Window
                 }
             }
         });
-        FadeMiniPlayer(show: _miniActive, delayMs: 160);
+        FadeMiniPlayer(show: _miniActive && !IsTucked, delayMs: 160);
         UpdateEqualizer();
     }
 
@@ -779,20 +1002,25 @@ public partial class NotchWindow : Window
 
         Island.BeginAnimation(WidthProperty, null);
         Island.BeginAnimation(HeightProperty, null);
+        Island.BeginAnimation(MarginProperty, null);
         BeginAnimation(IslandRadiusProperty, null);
         ExpandedContent.BeginAnimation(OpacityProperty, null);
         MiniPlayer.BeginAnimation(OpacityProperty, null);
 
         Island.Width = CurrentCollapsedWidth;
-        Island.Height = CollapsedHeight;
-        IslandRadius = CollapsedRadius;
+        Island.Height = CurrentCollapsedHeight;
+        IslandRadius = CurrentCollapsedRadius;
         ExpandedContent.Opacity = 0;
         ExpandedContent.Visibility = Visibility.Collapsed;
-        MiniPlayer.Opacity = _miniActive ? 1 : 0;
-        MiniPlayer.Visibility = _miniActive ? Visibility.Visible : Visibility.Collapsed;
+        var showMini = _miniActive && !IsTucked;
+        MiniPlayer.Opacity = showMini ? 1 : 0;
+        MiniPlayer.Visibility = showMini ? Visibility.Visible : Visibility.Collapsed;
         ApplyTopOffset();
         SetHotZone(expanded: false);
         SetCanvas(large: false);
+        UpdatePeekVisual();
+        UpdateActivityVisual();
+        NotifyTuckedChanged();
         UpdateIslandBackground();
         UpdatePanelVisibility();
         UpdateEqualizer();
@@ -856,6 +1084,11 @@ public partial class NotchWindow : Window
         {
             HotZone.Width = ExpandedWidth;
             HotZone.Height = top + 4;
+        }
+        else if (IsTucked)
+        {
+            HotZone.Width = PeekWidth + 16;
+            HotZone.Height = PeekHeight + 2;
         }
         else
         {
@@ -1052,6 +1285,9 @@ public partial class NotchWindow : Window
 
         BannerLayer.DataContext = item;
         _bannerActive = true;
+        AnimateTopOffset(_settings.Current.Notch.TopOffset, new CubicEase { EasingMode = EasingMode.EaseOut }, TimeSpan.FromMilliseconds(220));
+        UpdatePeekVisual(animate: true);
+        NotifyTuckedChanged();
         SetCanvas(large: true);
         WindowHelper.BringToTopmost(_hwnd);
         MiniPlayer.BeginAnimation(OpacityProperty, null);
@@ -1094,14 +1330,30 @@ public partial class NotchWindow : Window
         }
 
         SetHotZone(expanded: false);
-        AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 1, Frequency = 9 }, CollapseDuration, () =>
+        UpdateActivityVisual();
+        NotifyTuckedChanged();
+        IEasingFunction ease = IsTucked
+            ? new CubicEase { EasingMode = EasingMode.EaseInOut }
+            : new SpringEase { Damping = 1, Frequency = 9 };
+        var dur = IsTucked ? TimeSpan.FromMilliseconds(260) : CollapseDuration;
+        if (IsTucked)
+        {
+            AnimateTopOffset(0, ease, dur);
+        }
+        else
+        {
+            ApplyTopOffset();
+        }
+
+        UpdatePeekVisual(animate: true);
+        AnimateIsland(CurrentCollapsedWidth, CurrentCollapsedHeight, CurrentCollapsedRadius, ease, dur, () =>
         {
             if (!_expanded && !_bannerActive)
             {
                 SetCanvas(large: false);
             }
         });
-        FadeMiniPlayer(show: _miniActive, delayMs: 160);
+        FadeMiniPlayer(show: _miniActive && !IsTucked, delayMs: 160);
         UpdateEqualizer();
     }
 
@@ -1201,10 +1453,13 @@ public partial class NotchWindow : Window
         FlashText.Text = text;
         _flashTimer.Stop();
         _flashActive = true;
+        AnimateTopOffset(_settings.Current.Notch.TopOffset, new CubicEase { EasingMode = EasingMode.EaseOut }, TimeSpan.FromMilliseconds(200));
+        UpdatePeekVisual(animate: true);
+        NotifyTuckedChanged();
         if (!_expanded && IsVisible)
         {
             SetHotZone(expanded: false);
-            AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
+            AnimateIsland(CurrentCollapsedWidth, CurrentCollapsedHeight, CurrentCollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
         }
 
         MiniPlayer.Visibility = Visibility.Collapsed;
@@ -1220,11 +1475,32 @@ public partial class NotchWindow : Window
         _flashActive = false;
         FlashLayer.BeginAnimation(OpacityProperty, null);
         FlashLayer.Visibility = Visibility.Collapsed;
+        UpdateActivityVisual();
+        NotifyTuckedChanged();
         if (!_expanded && IsVisible)
         {
             SetHotZone(expanded: false);
-            AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 1, Frequency = 9 }, CollapseDuration, null);
-            FadeMiniPlayer(show: _miniActive, delayMs: 120);
+            IEasingFunction ease = IsTucked
+                ? new CubicEase { EasingMode = EasingMode.EaseInOut }
+                : new SpringEase { Damping = 1, Frequency = 9 };
+            var dur = IsTucked ? TimeSpan.FromMilliseconds(260) : CollapseDuration;
+            if (IsTucked)
+            {
+                AnimateTopOffset(0, ease, dur);
+            }
+            else
+            {
+                ApplyTopOffset();
+            }
+
+            UpdatePeekVisual(animate: true);
+            AnimateIsland(CurrentCollapsedWidth, CurrentCollapsedHeight, CurrentCollapsedRadius, ease, dur, null);
+            FadeMiniPlayer(show: _miniActive && !IsTucked, delayMs: 120);
+        }
+        else
+        {
+            ApplyTopOffset();
+            UpdatePeekVisual();
         }
     }
 
@@ -1288,7 +1564,11 @@ public partial class NotchWindow : Window
         IslandLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void ApplyTopOffset() => Island.Margin = new Thickness(0, _settings.Current.Notch.TopOffset, 0, 0);
+    private void ApplyTopOffset()
+    {
+        Island.BeginAnimation(MarginProperty, null);
+        Island.Margin = new Thickness(0, IsTucked ? 0 : _settings.Current.Notch.TopOffset, 0, 0);
+    }
 
     // ---------------------------------------------------------------- tabs
 
@@ -1546,15 +1826,22 @@ public partial class NotchWindow : Window
         _miniActive = active;
         if (!_expanded && !_bannerActive)
         {
-            SetHotZone(expanded: false);
-            if (IsVisible)
+            if (IsTucked)
             {
-                AnimateIsland(CurrentCollapsedWidth, CollapsedHeight, CollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
-                FadeMiniPlayer(show: active, delayMs: active ? 120 : 0);
+                UpdatePeekVisual();
             }
             else
             {
-                ApplyCollapsedImmediately();
+                SetHotZone(expanded: false);
+                if (IsVisible)
+                {
+                    AnimateIsland(CurrentCollapsedWidth, CurrentCollapsedHeight, CurrentCollapsedRadius, new SpringEase { Damping = 0.8, Frequency = 11 }, ExpandDuration, null);
+                    FadeMiniPlayer(show: active, delayMs: active ? 120 : 0);
+                }
+                else
+                {
+                    ApplyCollapsedImmediately();
+                }
             }
         }
 
@@ -1585,7 +1872,7 @@ public partial class NotchWindow : Window
     private void UpdateEqualizer(bool force = false)
     {
         UpdateMarquee();
-        var run = _miniActive && _activity is null && !_expanded && !_bannerActive && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
+        var run = _miniActive && _activity is null && !_expanded && !_bannerActive && !IsTucked && IsVisible && _settings.Current.Music.AnimateMiniPlayer;
         if (run == _equalizerRunning && !force)
         {
             return;
@@ -1619,7 +1906,7 @@ public partial class NotchWindow : Window
 
     /// <summary>The pill title scrolls only while the mini-player is actually on screen.</summary>
     private void UpdateMarquee() =>
-        MiniTitle.IsActive = _miniActive && !_expanded && !_bannerActive && IsVisible && _settings.Current.Music.ScrollLongTitles;
+        MiniTitle.IsActive = _miniActive && !_expanded && !_bannerActive && !IsTucked && IsVisible && _settings.Current.Music.ScrollLongTitles;
 
     /// <summary>On the music tab the island picks up a glow from the album cover (as in ref/Notch.jpg).</summary>
     private void UpdateIslandBackground()
@@ -1731,7 +2018,9 @@ public partial class NotchWindow : Window
         ApplyTopOffset();
         OnActivitiesChanged(); // the settings may hide or show some kinds
         ApplySearchHotkey();
-        if (!_expanded && !_bannerActive && Math.Abs(IslandRadius - CollapsedRadius) > 0.1)
+        EvaluateAutoHide();
+        ApplyTuckedState(animate: true);
+        if (!_expanded && !_bannerActive && !IsTucked && Math.Abs(IslandRadius - CollapsedRadius) > 0.1)
         {
             BeginAnimation(IslandRadiusProperty, null);
             IslandRadius = CollapsedRadius; // corners changed in the theme

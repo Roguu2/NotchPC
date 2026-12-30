@@ -254,6 +254,14 @@
                         </StackPanel>
                     </Grid>
                 </Button>
+                <ToggleButton Style="{StaticResource Tile}" IsChecked="{Binding ManualPeekMode}"
+                              ToolTip="Zwiń Notch do cienkiego paska przy górnej krawędzi ekranu">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource TileGlyph}" Text="&#xE70E;" />
+                        <TextBlock Style="{StaticResource TileLabel}" Text="Dyskretny" />
+                        <TextBlock Style="{StaticResource TileStatus}" Text="{Binding ManualPeekModeStatus}" />
+                    </StackPanel>
+                </ToggleButton>
                 <Button Style="{StaticResource Tile}" Click="OnLock" ToolTip="{loc:Tr Quick.Lock.Hint}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource TileGlyph}" Text="&#xE72E;" />

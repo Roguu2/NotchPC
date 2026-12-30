@@ -92,7 +92,7 @@ public partial class App : Application
         _music = new MusicViewModel(_settings, media, new LrclibClient(_http, lyricsCache));
 
         _clipboard = new ClipboardService(_settings, System.IO.Path.Combine(SettingsStore.DefaultDirectory, "clipboard"));
-        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), _shelf = new ShelfViewModel(_settings), _capture = new CaptureService(_settings), _quick = new QuickSettingsViewModel());
+        _notch = new NotchWindow(_settings, _music, new ClipboardViewModel(_clipboard), _shelf = new ShelfViewModel(_settings), _capture = new CaptureService(_settings), _quick = new QuickSettingsViewModel(_settings));
         _notch.SettingsRequested += (_, _) => ShowSettings();
         _hub = new NotificationHub(_settings);
         _notch.AttachNotifications(_hub, new NotificationsViewModel(_hub));
@@ -100,8 +100,9 @@ public partial class App : Application
         _ = _music.StartAsync();
 
         System.Windows.Forms.Application.EnableVisualStyles();
-        _tray = new TrayIcon(() => _notch.IsUserHidden);
+        _tray = new TrayIcon(() => _notch.IsUserHidden, () => _settings.Current.Notch.ManualPeekMode);
         _tray.SettingsRequested += (_, _) => ShowSettings();
+        _tray.TogglePeekModeRequested += (_, _) => _settings.Update(s => s.Notch.ManualPeekMode = !s.Notch.ManualPeekMode);
         _tray.ToggleNotchRequested += (_, _) => _notch.IsUserHidden = !_notch.IsUserHidden;
         _tray.ExitRequested += (_, _) =>
         {

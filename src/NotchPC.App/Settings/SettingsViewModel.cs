@@ -35,6 +35,12 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         MoveUpCommand = new RelayCommand<TabRow>(row => Move(row, -1), row => row is not null && Tabs.IndexOf(row) > 0);
         MoveDownCommand = new RelayCommand<TabRow>(row => Move(row, +1), row => row is not null && Tabs.IndexOf(row) < Tabs.Count - 1);
         Rebuild();
+        _settings.Changed += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ManualPeekMode));
+            OnPropertyChanged(nameof(AutoHideForApps));
+            OnPropertyChanged(nameof(AutoHideAppsText));
+        };
         Loc.CultureChanged += (_, _) => Rebuild();
     }
 
@@ -166,6 +172,37 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         set
         {
             _settings.Update(s => s.Notch.HideOnFullscreen = value);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool AutoHideForApps
+    {
+        get => _settings.Current.Notch.AutoHideForApps;
+        set
+        {
+            _settings.Update(s => s.Notch.AutoHideForApps = value);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool ManualPeekMode
+    {
+        get => _settings.Current.Notch.ManualPeekMode;
+        set
+        {
+            _settings.Update(s => s.Notch.ManualPeekMode = value);
+            OnPropertyChanged();
+        }
+    }
+
+    public string AutoHideAppsText
+    {
+        get => string.Join(", ", _settings.Current.Notch.AutoHideApps ?? []);
+        set
+        {
+            var parsed = NotchSettings.ParseAutoHideApps(value);
+            _settings.Update(s => s.Notch.AutoHideApps = parsed);
             OnPropertyChanged();
         }
     }
