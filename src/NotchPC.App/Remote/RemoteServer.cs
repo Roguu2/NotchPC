@@ -104,7 +104,7 @@ internal sealed class RemoteServer : IDisposable
     /// <summary>"http://192.168.1.20:47800" (the address the phone opens), or null when off / no network.</summary>
     public string? Address => IsRunning && LanAddress() is { } ip ? $"http://{ip}:{_port}" : null;
 
-    public int ConnectedCount => _clients.Count;
+    public int ConnectedCount => _clients.Values.Select(c => c.DeviceId).Distinct(StringComparer.Ordinal).Count();
 
     /// <summary>The address with a fresh one-time pairing code (what the QR code contains).</summary>
     public string? PairingUrl()
@@ -305,7 +305,7 @@ internal sealed class RemoteServer : IDisposable
         return ctx.Response.Body.WriteAsync(_files[name]).AsTask();
     }
 
-    /// <summary>POST {code} → {token}: the one-time code from the QR becomes this phone's own token.</summary>
+    /// <summary>POST {code, clientId?, existingToken?} → {token}: pairs the phone, updating any existing entry for the same device so duplicates never pile up.</summary>
     private async Task PairAsync(HttpContext ctx)
     {
         PairRequest? request;
@@ -331,22 +331,83 @@ internal sealed class RemoteServer : IDisposable
         }
 
         var token = RemoteSecrets.NewToken();
-        var device = new PairedDevice
-        {
-            Id = Guid.NewGuid().ToString("N"),
-            Name = LocalNetwork.DeviceName(ctx.Request.Headers.UserAgent.ToString()),
-            TokenHash = RemoteSecrets.Hash(token),
-            PairedAt = DateTimeOffset.Now,
-        };
+        var tokenHash = RemoteSecrets.Hash(token);
+        var deviceName = LocalNetwork.DeviceName(ctx.Request.Headers.UserAgent.ToString());
+        var clientId = string.IsNullOrWhiteSpace(request?.ClientId) ? null : request.ClientId.Trim();
+        var remoteIp = NormalizeIp(ctx.Connection.RemoteIpAddress);
+        var now = DateTimeOffset.Now;
+
         await OnUi(() =>
         {
-            _settings.Update(s => s.Remote.Devices.Add(device));
-            _hub.Post(Loc.Get("Remote.Paired.Title"), Loc.Format("Remote.Paired.Body", device.Name), "", Loc.Get("Tab.phone"));
+            _settings.Update(s =>
+            {
+                var existing = FindMatchingDevice(s.Remote.Devices, request?.ExistingToken, clientId, deviceName, remoteIp);
+                if (existing is not null)
+                {
+                    existing.Name = deviceName;
+                    existing.TokenHash = tokenHash;
+                    existing.ClientId = clientId ?? existing.ClientId;
+                    existing.LastIp = remoteIp ?? existing.LastIp;
+                    existing.PairedAt = now;
+                    existing.LastSeen = now;
+                }
+                else
+                {
+                    s.Remote.Devices.Add(new PairedDevice
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        Name = deviceName,
+                        TokenHash = tokenHash,
+                        ClientId = clientId,
+                        LastIp = remoteIp,
+                        PairedAt = now,
+                        LastSeen = now,
+                    });
+                }
+            });
+            _hub.Post(Loc.Get("Remote.Paired.Title"), Loc.Format("Remote.Paired.Body", deviceName), "", Loc.Get("Tab.phone"));
             StateChanged?.Invoke(this, EventArgs.Empty);
         }).ConfigureAwait(false);
-        AppLog.Info("Phone remote: new device paired");
-        await ctx.Response.WriteAsJsonAsync(new { token, name = device.Name }).ConfigureAwait(false);
+        AppLog.Info($"Phone remote: device paired ({deviceName})");
+        await ctx.Response.WriteAsJsonAsync(new { token, name = deviceName }).ConfigureAwait(false);
     }
+
+    private static PairedDevice? FindMatchingDevice(List<PairedDevice> devices, string? existingToken, string? clientId, string name, string? remoteIp)
+    {
+        if (!string.IsNullOrWhiteSpace(existingToken))
+        {
+            var byToken = devices.FirstOrDefault(d => RemoteSecrets.Matches(existingToken, d.TokenHash));
+            if (byToken is not null)
+            {
+                return byToken;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(clientId))
+        {
+            var byClient = devices.FirstOrDefault(d => string.Equals(d.ClientId, clientId, StringComparison.OrdinalIgnoreCase));
+            if (byClient is not null)
+            {
+                return byClient;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(remoteIp))
+        {
+            var byIpAndName = devices.FirstOrDefault(d =>
+                string.Equals(d.LastIp, remoteIp, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (byIpAndName is not null)
+            {
+                return byIpAndName;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? NormalizeIp(IPAddress? ip) =>
+        ip is null ? null : (ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip).ToString();
 
     private async Task SocketAsync(HttpContext ctx)
     {
@@ -379,7 +440,14 @@ internal sealed class RemoteServer : IDisposable
         }
 
         var client = new Client(device.Id, socket);
+        // Drop any stale/previous WebSocket for this same phone so zombie tabs never pile up.
+        foreach (var stale in _clients.Values.Where(c => c.DeviceId == device.Id))
+        {
+            stale.Abort();
+        }
+
         _clients[client.Id] = client;
+        var remoteIp = NormalizeIp(ctx.Connection.RemoteIpAddress);
         await OnUi(() =>
         {
             _settings.Update(s =>
@@ -387,6 +455,7 @@ internal sealed class RemoteServer : IDisposable
                 if (s.Remote.Devices.FirstOrDefault(d => d.Id == device.Id) is { } d)
                 {
                     d.LastSeen = DateTimeOffset.Now;
+                    d.LastIp = remoteIp ?? d.LastIp;
                 }
             });
             StateChanged?.Invoke(this, EventArgs.Empty);
@@ -401,6 +470,12 @@ internal sealed class RemoteServer : IDisposable
                 if (text is null)
                 {
                     break;
+                }
+
+                if (text.Contains("\"ping\"", StringComparison.Ordinal))
+                {
+                    await client.SendAsync("{\"t\":\"pong\"}").ConfigureAwait(false);
+                    continue;
                 }
 
                 if (RemoteCommand.Parse(text) is { } command)
@@ -879,7 +954,7 @@ internal sealed class RemoteServer : IDisposable
         }
     }
 
-    private sealed record PairRequest(string? Code);
+    private sealed record PairRequest(string? Code, string? ClientId, string? ExistingToken);
 
     private sealed class Client(string deviceId, WebSocket socket) : IDisposable
     {

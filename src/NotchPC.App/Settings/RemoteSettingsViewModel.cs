@@ -53,6 +53,9 @@ internal sealed class RemoteSettingsViewModel : ObservableObject
     public void Remove(DeviceRow row) =>
         _settings.Update(s => s.Remote.Devices.RemoveAll(d => d.Id == row.Id));
 
+    public void RemoveAll() =>
+        _settings.Update(s => s.Remote.Devices.Clear());
+
     private void Rebuild()
     {
         var devices = _settings.Current.Remote.Devices;

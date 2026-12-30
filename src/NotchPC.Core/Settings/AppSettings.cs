@@ -376,6 +376,12 @@ public sealed class PairedDevice
     /// <summary>SHA-256 of the device token (the token itself is only on the phone).</summary>
     public string TokenHash { get; set; } = "";
 
+    /// <summary>Stable browser/PWA client identifier so re-pairing the same phone updates it instead of creating duplicates.</summary>
+    public string? ClientId { get; set; }
+
+    /// <summary>Last LAN IP seen for this phone (fallback deduplication when a browser tab lost localStorage).</summary>
+    public string? LastIp { get; set; }
+
     public DateTimeOffset PairedAt { get; set; }
 
     public DateTimeOffset? LastSeen { get; set; }

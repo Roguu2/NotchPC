@@ -4,7 +4,21 @@
 // talks to the PC over one WebSocket. No external libraries.
 (() => {
   const TOKEN_KEY = 'notchpc.token';
+  const CLIENT_ID_KEY = 'notchpc.clientId';
   const TAB_KEY = 'notchpc.tab';
+  const INSTALL_DISMISSED_KEY = 'notchpc.installDismissed';
+
+  function getClientId() {
+    let id = '';
+    try { id = localStorage.getItem(CLIENT_ID_KEY) || ''; } catch { /* ignore */ }
+    if (!id) {
+      id = (crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      try { localStorage.setItem(CLIENT_ID_KEY, id); } catch { /* ignore */ }
+    }
+    return id;
+  }
 
   const T = {
     pl: {
@@ -31,6 +45,10 @@
       clipsEmpty: 'Brak tekstów w schowku komputera.', clipSent: 'Jest w schowku komputera', clipFailed: 'Schowek komputera jest zajęty, spróbuj jeszcze raz',
       copied: 'Skopiowano', copyFailed: 'Nie udało się skopiować', uploaded: 'Wysłano: {0}', uploadFailed: 'Nie udało się wysłać: {0}',
       downloadFailed: 'Nie udało się pobrać pliku', filesOff: 'Pliki i schowek są wyłączone w ustawieniach NotchPC (Telefon).',
+      installBtn: 'Zainstaluj',
+      installPrompt: 'Dodaj <b>NotchPC</b> na ekran główny, żeby pilot działał jak apka i nie gubił karty.',
+      installIos: '<b>Dodaj jako apkę:</b> stuknij Udostępnij ⎋ na dole Safari → <b>Dodaj do ekranu początkowego</b>.',
+      installAndroid: '<b>Dodaj jako apkę:</b> otwórz menu przeglądarki ⋮ → <b>Dodaj do ekranu głównego</b>.',
     },
     en: {
       welcomeTitle: 'Connect to your PC',
@@ -56,6 +74,10 @@
       clipsEmpty: 'No texts on the PC clipboard.', clipSent: 'It is on the PC clipboard', clipFailed: 'The PC clipboard is busy, try again',
       copied: 'Copied', copyFailed: 'Could not copy', uploaded: 'Sent: {0}', uploadFailed: 'Could not send: {0}',
       downloadFailed: 'Could not download the file', filesOff: 'Files and clipboard are turned off in the NotchPC settings (Phone).',
+      installBtn: 'Install',
+      installPrompt: 'Add <b>NotchPC</b> to your home screen so the remote stays like an app.',
+      installIos: '<b>Add as app:</b> tap Share ⎋ in Safari → <b>Add to Home Screen</b>.',
+      installAndroid: '<b>Add as app:</b> open browser menu ⋮ → <b>Add to Home screen</b>.',
     },
   };
 
@@ -84,6 +106,8 @@
   let ws = null;
   let ready = false;
   let retry = 0;
+  let reconnectTimer = 0;
+  let pongTimer = 0;
   let current = null;
   let state = { overlay: false };
 
@@ -93,34 +117,87 @@
     if (ws && ready && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
   }
 
+  function scheduleReconnect(delayMs) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connect, delayMs);
+  }
+
   function connect() {
+    clearTimeout(reconnectTimer);
+    clearTimeout(pongTimer);
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) { showWelcome(); return; }
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+      try { ws.onclose = null; ws.close(); } catch { /* ignore */ }
+    }
     setStatus('wait');
-    ws = new WebSocket(`ws://${location.host}/ws`);
-    ws.onopen = () => ws.send(JSON.stringify({ t: 'auth', token }));
-    ws.onmessage = (e) => onMessage(JSON.parse(e.data));
-    ws.onclose = () => {
+    const socket = new WebSocket(`ws://${location.host}/ws`);
+    ws = socket;
+    socket.onopen = () => {
+      if (ws !== socket) return;
+      socket.send(JSON.stringify({ t: 'auth', token }));
+    };
+    socket.onmessage = (e) => {
+      if (ws !== socket) return;
+      onMessage(JSON.parse(e.data));
+    };
+    socket.onclose = () => {
+      if (ws !== socket) return;
+      clearTimeout(pongTimer);
       ready = false;
       setStatus('off');
       if (!localStorage.getItem(TOKEN_KEY)) return;
       retry = Math.min(retry + 1, 6);
-      setTimeout(connect, 500 * retry);
+      scheduleReconnect(400 * retry);
     };
   }
 
+  // Wake up immediately when the user unlocks the phone or switches back to the PWA icon.
+  function wakeUpConnection() {
+    if (!localStorage.getItem(TOKEN_KEY)) return;
+    if (!ws || ws.readyState !== WebSocket.OPEN || !ready) {
+      retry = 0;
+      connect();
+      return;
+    }
+    // Verify the TCP socket wasn't frozen in the background by iOS/Android.
+    clearTimeout(pongTimer);
+    try {
+      ws.send(JSON.stringify({ t: 'ping' }));
+      pongTimer = setTimeout(() => {
+        retry = 0;
+        connect();
+      }, 2200);
+    } catch {
+      retry = 0;
+      connect();
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') wakeUpConnection();
+  });
+  window.addEventListener('pageshow', wakeUpConnection);
+  window.addEventListener('focus', wakeUpConnection);
+  window.addEventListener('online', wakeUpConnection);
+
   function onMessage(m) {
     switch (m.t) {
+      case 'pong':
+        clearTimeout(pongTimer);
+        break;
       case 'hello':
+        clearTimeout(pongTimer);
         ready = true;
         retry = 0;
         setStatus('on');
-        if (m.lang === 'pl' || m.lang === 'en') { lang = m.lang; applyTexts(); }
+        if (m.lang === 'pl' || m.lang === 'en') { lang = m.lang; applyTexts(); updateInstallBanner(); }
         $('pc').textContent = m.pc || '';
         renderApps(m.apps || []);
         renderMusic(m.music);
         $('powerHint').textContent = m.powerDelay > 0 ? t('powerDelay', m.powerDelay) : '';
         showTabs();
+        updateInstallBanner();
         if (current === 'game') send({ t: 'stats', on: true });
         if (current === 'files') refreshFiles();
         break;
@@ -150,16 +227,84 @@
 
   async function pair(code) {
     history.replaceState(null, '', '/'); // the code is one-time: do not keep it in the address bar
+    const existingToken = localStorage.getItem(TOKEN_KEY) || undefined;
     try {
-      const r = await fetch('/api/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+      const r = await fetch('/api/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, clientId: getClientId(), existingToken }),
+      });
       if (!r.ok) throw new Error(String(r.status));
       const j = await r.json();
       localStorage.setItem(TOKEN_KEY, j.token);
       connect();
     } catch {
-      showWelcome(t('pairFailed'));
+      // If this phone already has a valid token (e.g. user opened a bookmarked #p=... URL), reconnect smoothly!
+      if (existingToken) {
+        connect();
+      } else {
+        showWelcome(t('pairFailed'));
+      }
     }
   }
+
+  // ---------- PWA install banner (Android + iPhone) ----------
+  let deferredInstall = null;
+  const isStandalone = () =>
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true;
+
+  function updateInstallBanner() {
+    const banner = $('installBanner');
+    if (!banner) return;
+    if (isStandalone() || !localStorage.getItem(TOKEN_KEY)) {
+      banner.hidden = true;
+      return;
+    }
+    try {
+      if (localStorage.getItem(INSTALL_DISMISSED_KEY) === '1') {
+        banner.hidden = true;
+        return;
+      }
+    } catch { /* ignore */ }
+
+    const ua = navigator.userAgent || '';
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const btn = $('installBtn');
+    if (deferredInstall) {
+      $('installText').innerHTML = t('installPrompt');
+      btn.textContent = t('installBtn');
+      btn.hidden = false;
+    } else if (isIos) {
+      $('installText').innerHTML = t('installIos');
+      btn.hidden = true;
+    } else {
+      $('installText').innerHTML = t('installAndroid');
+      btn.hidden = true;
+    }
+    banner.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    updateInstallBanner();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+    $('installBanner').hidden = true;
+  });
+  $('installBtn').addEventListener('click', async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch { /* ignore */ }
+    deferredInstall = null;
+    $('installBanner').hidden = true;
+  });
+  $('installClose').addEventListener('click', () => {
+    try { localStorage.setItem(INSTALL_DISMISSED_KEY, '1'); } catch { /* ignore */ }
+    $('installBanner').hidden = true;
+  });
 
   // ---------- screens ----------
   function showWelcome(error) {

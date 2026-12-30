@@ -193,3 +193,21 @@ textarea {
 textarea:focus { border-color: var(--accent); }
 .list button.clip { white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 14px; padding: 12px 14px; }
 .card[hidden] { display: none; }
+
+.install-banner {
+  margin: 0 16px 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.install-banner[hidden] { display: none; }
+.install-text { color: var(--muted); line-height: 1.35; }
+.install-text b { color: var(--text); }
+.install-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+button.mini.primary { background: var(--accent); color: #000; border-color: transparent; font-weight: 600; font-size: 13px; padding: 7px 12px; }

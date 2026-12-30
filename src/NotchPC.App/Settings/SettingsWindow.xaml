@@ -915,6 +915,8 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <ui:Button Content="Rozłącz wszystkie urządzenia" Margin="0,6,0,0" Click="OnUnpairAllDevices"
+                                       Visibility="{Binding HasDevices, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </ui:Card>
                 </StackPanel>
